@@ -40,7 +40,7 @@ impl Parser<'_> {
 
     fn statement(&mut self) {
         // The body of a macro can have `!` and `` ` `` in it.
-        if self.uses_a_macro() && !self.at_word("Macro") {
+        if self.uses_a_macro() && !self.at_word("Macro") && !self.at_word("Else") {
             self.guess_block();
             return self.set_aside(DiagnosticKind::Unknown, MACRO);
         }
@@ -192,6 +192,11 @@ impl Parser<'_> {
         let here = self.here();
         self.report(kind, &here, message);
         self.node(kinds::UNSUPPORTED, |parser| {
+            // An `Else` ends a statement, but one that comes first must be read, or the
+            // parser would never get past it.
+            if parser.at_word("Else") {
+                parser.bump();
+            }
             while !parser.at_statement_end() {
                 parser.bump();
             }
