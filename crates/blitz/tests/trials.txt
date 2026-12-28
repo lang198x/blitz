@@ -1,0 +1,265 @@
+# What AmiBlitz 3.15.0 did with short programs, on an emulated A1200 (Emu198x), 2026-12-28.
+#
+# Each line has a result, what AmiBlitz 3 printed or said, and the program. ` / ` ends a line
+# of a program. The results are:
+#
+#   accepted  AmiBlitz 3 compiled and ran it
+#   refused   AmiBlitz 3 refused it, and so does the parser
+#   missed    AmiBlitz 3 refused it, and the parser does not notice yet
+accepted|5|a.w=5:NPrint Peek.w(&a)
+accepted|2 5|Dim a.w(3):a.w=2:a(1)=5:NPrint a," ",a(1)
+accepted|70000|NPrint (.w)70000
+accepted|x0|a$="x":NPrint a$,a
+refused|Garbage at the end of line|a.f=7.5:NPrint a Mod 2
+refused|Garbage at the end of line|NPrint 1 LSL7
+refused|Garbage at the end of line|NPrint 5 & Not 1
+refused|Can't convert types|NPrint 1+"a"
+accepted|3|a .w=3:NPrint a . w
+refused|Garbage at the end of line|#s$="hi":NPrint #s$
+accepted|1|a.w=1:NPrint a.w
+refused|You can't get the address of a constant|NPrint &5
+missed|You need 'newsyntax' mode for that|NPrint @"A"," ",@"AB"
+accepted|10|#a=5:#b=#a*2:NPrint #b
+refused|Syntax error!|NPrint 1+
+accepted|255|NPrint $fF
+accepted|-1 -1 -1 0|NPrint 1<=2," ",2=<1," ",1=<2," ",1=<1
+refused|Illegal operator for this type|NPrint -"a"
+accepted|0|NPrint *3
+refused|Syntax error!|NPrint [1+2]
+refused|Illegal operator for this type|NPrint "a"-"b"
+missed|Mismatched types|a.w=1:NPrint a.l
+refused|Syntax error!|a.w=5:NPrint &(a)
+accepted|x  x|a.s="x":NPrint a," ",a$," ",a.s
+refused|Illegal constant expression|a=1:#b=a+1:NPrint #b
+accepted|1000 150|NPrint 1e3," ",1.5E2
+accepted|-1|NPrint ?here<>0 / End / here:
+accepted|3|NPrint {1+2)
+refused|Garbage at the end of line|a.w=0:b.w=0:NPrint Not a And b
+refused|Syntax error!|NPrint +1
+accepted|ab|NPrint "a"+"b"
+refused|Type mismatch|a$="x":NPrint a$*2
+accepted|3|_a=3:NPrint _a
+accepted|3|a'b=3:NPrint a'b
+accepted|5|a.l=5:NPrint (.w) a
+accepted|1|NPrint --1
+refused|Illegal constant expression|#f=1.5:NPrint #f
+refused|Garbage at the end of line|NPrint 1 and 0
+accepted|3|NPrint (1+2}
+refused|'(' or '{' brackets not paired correctly|a.w=1:NPrint (Not a)
+refused|Syntax error!|NPrint 4.," ",.5
+refused|Garbage at the end of line|NPrint "a" And "b"
+refused|Type mismatch|NPrint "a"+1
+refused|Garbage at the end of line|NPrint 1 XOr 3
+accepted|5 5|Dim a.w(3):a(1)=5:NPrint a(1)," ",a.w(1)
+accepted|6|NPrint (.b)5+1
+accepted|3|a1.w=3:NPrint a1
+missed|Illegal operator for this type|a.f=1.5:NPrint a & 1
+refused|Garbage at the end of line|NPrint 1LSL 7
+refused|Garbage at the end of line|a.w=-7:NPrint a Mod 3
+refused|Garbage at the end of line|NPrint Not "a"
+accepted|2 4|NPrint SizeOf.w," ",SizeOf.l
+accepted|-1 -1|NPrint "a"<"b"," ","b"="b"
+accepted|12|NPrint 1 2
+missed|Calls with a return value must be put in brackets, or|NPrint Abs -5
+refused|Syntax error!|NPrint &"x"
+accepted|6|#a=5:#a=6:NPrint #a
+accepted|0|DEFTYPE .w a.w,b:NPrint a
+accepted|x|Dim a$(3):a$(1)="x":NPrint a$(1)
+accepted|5|Let a=5:NPrint a
+refused|Garbage at the end of line|a=1,2:NPrint a
+accepted|1|NPrint NOT NOT 1
+accepted|0|NEWTYPE .t / End NEWTYPE / NPrint SizeOf.t
+accepted|q|NEWTYPE .t / a$:b$ / End NEWTYPE / c.t\a="q":NPrint c\a
+refused|Garbage at the end of line|NPrint 1.5.5
+accepted|8|NEWTYPE .t / x.w / End NEWTYPE / a.t\x=5:*p.t=&a:*p\x=8:NPrint a\x
+accepted|0|NPrint Rnd(0)
+accepted|7|a=4:a/2+5:NPrint a
+refused|Garbage at the end of line|NPrint "a""b"
+accepted|5|NPrint Abs(-5)
+missed|Can't convert types|a.w=5:*p.w=&a:NPrint Peek.w(*p)
+missed|Constant not found|NPrint #nope
+refused|Garbage at the end of line|DEFTYPE .w a(3):NPrint 1
+refused|Syntax error!|Dim a.w():NPrint 1
+accepted|2|NPrint - NOT 1
+accepted|1 2 3|NEWTYPE .t / x.w:y:z.l / End NEWTYPE / DEFTYPE .t a / a\x=1,2,3 / NPrint a\x," ",a\y," ",a\z
+accepted|5|NEWTYPE .t:x.w:y.l:End NEWTYPE:a.t\x=5:NPrint a\x
+accepted|2|NEWTYPE .t / x.w:y.l / End NEWTYPE / NPrint SizeOf.t\y
+refused|Garbage at the end of line|NEWTYPE .t / a$ / End NEWTYPE / c.t\a$="q":NPrint c\a$
+refused|Syntax error!|NPrint 1e
+accepted|-.|a=On:NPrint a
+accepted|0|NPrint Rnd*0
+accepted|xy|a$="x":a$+"y":NPrint a$
+refused|Type mismatch|NPrint "a"=1
+refused|Calls with a return value must be put in brackets, or|NPrint Abs{-5}
+accepted|5|a.w=5:NPrint Peek.w(& a+0)
+accepted|7 8|Dim a.w(3):a(0)=7,8:NPrint a(0)," ",a(1)
+accepted|5|# a=5:NPrint # a
+accepted|0|DEFTYPE .w *a,b:NPrint *a
+refused|Syntax error!|Dim a.w:NPrint 1
+accepted|ab|NPrint Left$("abc",2)
+refused|Syntax error!|NPrint List
+accepted|0|NPrint NOT -1
+accepted|5 10|NEWTYPE .t / x.w[4]:y / End NEWTYPE / a.t\x[2]=5:NPrint a\x[2]," ",SizeOf.t
+accepted|12|#n=3 / NEWTYPE .t / x.w[#n*2] / End NEWTYPE / NPrint SizeOf.t
+accepted|5|NEWTYPE.t / x.w / End NEWTYPE / a.t\x=5:NPrint a \ x
+refused|Garbage at the end of line|NPrint 5 $
+accepted|0|a=3:a*2 AND 1:NPrint a
+refused|Garbage at the end of line|a.w.w=5:NPrint a
+refused|'(' or '{' brackets not paired correctly|NPrint Abs(-5}
+missed|This function call does not support a return value|NPrint Cls
+refused|Garbage at the end of line|#a.w=5:NPrint #a
+accepted|1-32764|DEFTYPE .w a,b:a=1:NPrint a,SizeOf a
+accepted|2|Dim a(3),b.w(4,5):b(3,4)=2:NPrint b(3,4)
+accepted|ab|NPrint Left$ ("abc",2)
+accepted|-20|NPrint 5*NOT 1+2
+refused|Garbage at the end of line|NEWTYPE .t / x.w(4) / End NEWTYPE / NPrint SizeOf.t
+refused|Syntax error!|NEWTYPE t / x.w / End NEWTYPE / NPrint 1
+accepted|0 3.141592|NPrint Null," ",Pi
+refused|Syntax error!|NPrint 4.e2
+refused|Syntax error!|a=3:a=<4:NPrint a
+accepted|2|NPrint SizeOf .w
+refused|Type mismatch|a$=1:NPrint a$
+refused|Garbage at the end of line|a$.s="x":NPrint a$
+missed|Syntax error!|NPrint Abs()
+accepted|5|Dim a.w(3):a(1)=5:NPrint Peek.w(&a(1))
+accepted|-5|NPrint (.w)-5
+refused|Garbage at the end of line|#a=5,6:NPrint #a
+accepted|1|DEFTYPE .w:a=1.5:NPrint a
+accepted|5|Dim List a.w(3):If AddItem(a()) Then a()=5:NPrint a()
+accepted|7 8|Function.w f{x.w,y.w} / Function Return x*y / End Function / NPrint f{2,3}+1," ",f {2,4}
+missed|Garbage at the end of line|a=3:a 5:NPrint a
+refused|Type not found|NEWTYPE .t / x / y.w / End NEWTYPE / NPrint SizeOf.t
+accepted|5|NEWTYPE .t / *n.t:x.w / End NEWTYPE / a.t\x=5:b.t\n=a:NPrint b\n\x
+refused|Can't convert types|a.w="x":NPrint a
+refused|Calls with a return value must be put in brackets, or|a.w=5:NPrint Peek .w (&a)
+missed|Type not found|a.nope=5:NPrint a
+accepted|6|NEWTYPE .t / x.w / End NEWTYPE / a.t\x=5:USEPATH a:\x=6:NPrint \x
+missed|Wrong numbers of parameters or brackets unpaired|NPrint Abs(1,2)
+accepted|hi|a$="hi":NPrint Peek$(&a$)
+refused|Syntax error!|NPrint (.w)(3+4)
+refused|Garbage at the end of line|#a=5:#a+1:NPrint #a
+refused|Syntax error!|DEFTYPE w a:NPrint a
+accepted|5|Dim a(2):a(1)=5:Dim KEEP a(4):NPrint a(1)
+missed|Array not yet dim'd|Function.w f{x.w} / Function Return x / End Function / NPrint f(2)
+refused|Garbage at the end of line|NEWTYPE .t / x.w,y.w / End NEWTYPE / NPrint SizeOf.t
+accepted|9|NEWTYPE .p / x.w / End NEWTYPE / NEWTYPE .t / a.p:b.p[2] / End NEWTYPE / q.t\b[1]\x=9:NPrint q\b[1]\x
+refused|Syntax error!|NPrint 4.
+accepted|5|+a=5:NPrint a
+accepted|5|NEWTYPE .t / x.w / End NEWTYPE / a.t\x=5:*p.t=a:NPrint *p\x
+accepted|5|a=4:a+1:NPrint a
+accepted|16|NEWTYPE .t / x.w / End NEWTYPE / a.t\x=5:USEPATH a:\x+3:NPrint \x*2
+accepted|2208832|NPrint Addr BitMap(0)
+accepted|4|Function.w f{} / Function Return 4 / End Function / NPrint f{}
+accepted|7|NPrint (.w){3+4}
+accepted|x|DEFTYPE .s a:a="x":NPrint a
+accepted|1|x=1:If x Then a=1 Else a=2 / NPrint a
+refused|Syntax error!|NPrint $G
+refused|Illegal constant expression|#a=1.5*2:NPrint #a
+refused|Illegal constant expression|#a=Pi:NPrint #a
+accepted|0|a.w:NPrint a
+refused|No terminating quote|a$="abc / NPrint a$
+missed|Syntax error!|\x=5
+missed|Numeric overflow!|NPrint 4294967295," ",99999999999
+refused|Syntax error!|Function.w f{x.w,y.w} / Function Return 4 / End Function / NPrint f{1,}
+accepted|5|NPrint (.s)5
+refused|Type not found|DEFTYPE .$ a:a="x":NPrint a
+accepted|3|x=0:If x Then a=1:b=2 Else a=3 / NPrint a
+refused|Illegal constant expression|#a=1e3:NPrint #a
+accepted|-3|#a=-3:NPrint #a
+accepted|1|*p.w:NPrint 1
+refused|No terminating quote|NPrint "abc
+accepted|0|BitMap 0,320,200,2:NPrint Used BitMap
+accepted|01|a=5:NPrint a',1
+refused|a bracket } is expected here|Function.w f{x.w} / Function Return x / End Function / NPrint f{2)
+refused|Syntax error!|NEWTYPE .t / x.w / End NEWTYPE / a.t\x=5:*p=&(.t)a:NPrint 1
+refused|Syntax error!|Dim a.w(3,):NPrint 1
+refused|Illegal constant expression|#a="x":NPrint #a
+accepted|2|#a=5/2:NPrint #a
+accepted|1|Dim a(3):a(1):NPrint 1
+accepted|10|NPrint Maximum BitMap
+accepted|1|*p.s="x":NPrint 1
+refused|Garbage at the end of line|a=1 b=2:NPrint a
+refused|Syntax error!|Dim a.w(3,3):NPrint a(1,)
+accepted|6|Function.w f{x.w} / Function Return x / End Function / NPrint f{2}*3
+refused|Syntax error!|NPrint ()
+refused|Syntax error!|a=5:NPrint a==5
+accepted|-1|#a=(1+2)*3=9:NPrint #a
+refused|Illegal constant expression|#a=Len("x"):NPrint #a
+accepted|1|NEWTYPE .t / x.w / End NEWTYPE / a.t\x:NPrint 1
+accepted|5|*p.w=5:NPrint *p
+accepted|-1|here / NPrint ?here<>0
+missed|Syntax error!|Print=3:NPrint 1
+refused|Syntax error!|Dim a.w(3):NPrint a(1}
+accepted|qz|Function.s f{x.w} / Function Return "q" / End Function / NPrint f{2}+"z"
+accepted|9|NPrint ((1+2))*(3)
+refused|Illegal constant expression|NEWTYPE .t / x.w[1.5] / End NEWTYPE / NPrint SizeOf.t
+accepted|2|#a=SizeOf.w:NPrint #a
+accepted|-1 0|a=5:NPrint a< =5," ",a= <5
+missed|Can't convert types|a.w=5:* p.w=&a:NPrint *p=&a
+refused|Garbage at the end of line|NPrint ?Print
+accepted|-1-1|a$="x":NPrint a$<>"y",a$="x"
+missed|Syntax error!|NEWTYPE .t / Print.w:x.w / End NEWTYPE / NPrint SizeOf.t
+accepted|3|a=1:NPrint a & 1 | 2
+refused|Garbage at the end of line|Dim a.w(3):NPrint a[1]
+refused|Garbage at the end of line|Function.w f{x.w} / Function Return x / End Function / NPrint f.w{2}
+refused|Illegal constant expression|n=3 / NEWTYPE .t / x.w[n] / End NEWTYPE / NPrint SizeOf.t
+accepted|-1|#a=On:NPrint #a
+accepted|5|Let a+5:NPrint a
+refused|Garbage at the end of line|NPrint %12
+accepted|10|a.w=5:*p.w=2:NPrint a**p
+refused|Type mismatch|a$="x":NPrint a$ LSL 1
+missed|Offset not found|NEWTYPE .t / x.w / End NEWTYPE / a.t\Print=3
+accepted|6|NEWTYPE .t / x.w ;:@ y.l / End NEWTYPE / NPrint SizeOf.t
+missed|Constant not found|#@k:NPrint #k
+refused|'(' or '{' brackets not paired correctly|a=5:NPrint a}
+missed|Syntax error!|OPTIMIZE 4 / a=1+@@ / 2 / NPrint a
+accepted|6|NEWTYPE .t / x.w ;:@*y.t / End NEWTYPE / NPrint SizeOf.t
+accepted|01|a=#@k:b=#@j:NPrint #k,#j
+missed|You need 'newsyntax' mode for that|a=1+@@ / 2 / NPrint a
+refused|Syntax error!|a.w=5:NPrint Peek.$(&a)
+accepted|1|a=1 ;:@ a=2 / NPrint a
+accepted|5|#6x=5:NPrint #6x
+missed|Syntax error!|NPrint Joyb()
+missed|Syntax error!|OPTIMIZE 4 / a=1+@@ ; note / ; more / 2 / NPrint a
+accepted|1|a=1 ; hello :@a=2 / NPrint a
+accepted|5|#6=5:NPrint #6
+missed|Garbage at the end of line|OPTIMIZE 4 / a=1@@ / +2 / NPrint a
+missed|Garbage at the end of line|Wline 1,2
+accepted|6|NEWTYPE .t / x.w / @y.l / End NEWTYPE / NPrint SizeOf.t
+missed|Garbage at the end of line|OPTIMIZE 4 / NPrint 1,@@ rubbish / 2
+accepted|8|NPrint 1 < < 3
+accepted|1|a=1:@a=2 / NPrint a
+refused|Syntax error!|OPTIMIZE 4 / a=1+@@ /  / 2 / NPrint a
+accepted|-1|a=5:NPrint a> <4
+accepted|1|Dim a(3):Dim a(4):NPrint 1
+missed|'End' condition without condition|a=1:Else:NPrint 1
+accepted|1|#foo_#=5:NPrint 1
+refused|Syntax error!|NEWTYPE .t / *BitMap.l / End NEWTYPE / NPrint SizeOf.t
+accepted|13|a=%11 01:NPrint a
+missed|Array not yet dim'd|a(1)=5:NPrint 1
+refused|Syntax error!|NEWTYPE .t / x.w / End NEWTYPE fri / NPrint 1
+refused|Syntax error!|*BitMap.l=5:NPrint *BitMap
+refused|Garbage at the end of line|ab=5:NPrint a b
+refused|Illegal operator for this type|a$="x":a$-"y":NPrint a$
+refused|Syntax error!|*MUIList=5:NPrint 1
+accepted|6 2|NEWTYPE .t / x.w:y.w / End NEWTYPE / a.t\x=5:a\x+1,2:NPrint a\x," ",a\y
+missed|Garbage at the end of line|a b=5:NPrint ab
+accepted|5|NPrint (.w)"5"
+accepted|1|Macro m / 1,2) / End Macro / NPrint 1
+refused|Syntax error!|*BitMap=5:NPrint 1
+accepted|12 3|Dim a(3):a(0)=5:a(1)=7:a(0)+a(1),3:NPrint a(0)," ",a(1)
+missed|Type not found|NPrint SizeOf.t
+missed|Procedure not found|NPrint nofun{1}
+refused|Syntax error!|NEWTYPE .t / x.w / NPrint 1
+accepted|6|a=3*Abs(-2):NPrint a
+accepted|1000|a=1 000:NPrint a
+accepted|1|#foo / NPrint 1
+accepted|1|Let a.w:NPrint 1
+missed|Procedure not found|nofun{1}
+accepted|1.5|a=1 .5:NPrint a
+accepted|6|NEWTYPE .t / x.w ;:@*Next.l / End NEWTYPE / NPrint SizeOf.t
+accepted|6|NEWTYPE .t / x.w ;:@ Next.l / End NEWTYPE / NPrint SizeOf.t
+accepted|8|NEWTYPE .t / x.w ;:@ y.l:Print.w / End NEWTYPE / NPrint SizeOf.t
+accepted|1|a=1 ;:@ NPrint 5 / NPrint a
+accepted|1|a=1 ;:@ rubbish 1 2 ( / NPrint a
+missed|You need 'newsyntax' mode for that|a=1:@ rubbish 1 2 ( / NPrint a

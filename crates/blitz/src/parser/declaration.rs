@@ -1,0 +1,106 @@
+//! Reading `DEFTYPE`, `Dim` and `NEWTYPE`.
+
+use lang198x_syntax::DiagnosticKind;
+
+use super::statement::{MACRO, is_separator};
+use super::{Parser, Skip};
+use crate::kinds;
+
+impl Parser<'_> {
+    pub(super) fn deftype(&mut self) -> Result<(), Skip> {
+        self.node(kinds::DEFTYPE, |parser| {
+            parser.bump();
+            parser.type_name()?;
+            if parser.at_statement_end() {
+                return Ok(());
+            }
+            loop {
+                parser.node(kinds::VARIABLE, Self::typed_name)?;
+                if !parser.eat(kinds::COMMA) {
+                    return Ok(());
+                }
+            }
+        })
+    }
+
+    pub(super) fn dim(&mut self) -> Result<(), Skip> {
+        self.node(kinds::DIM, |parser| {
+            parser.bump();
+            if parser.at_word("KEEP") {
+                parser.bump();
+            }
+            loop {
+                if parser.at_word("List") {
+                    parser.bump();
+                }
+                let start = parser.checkpoint();
+                parser.node(kinds::VARIABLE, Self::typed_name)?;
+                if !parser.at(kinds::L_PAREN) {
+                    return Err(parser.unexpected("the size of the array is missing"));
+                }
+                parser.node_at(start, kinds::ARRAY_ITEM, |parser| {
+                    parser.arguments(kinds::R_PAREN)
+                })?;
+                if !parser.eat(kinds::COMMA) {
+                    return Ok(());
+                }
+            }
+        })
+    }
+
+    pub(super) fn newtype(&mut self) -> Result<(), Skip> {
+        self.node(kinds::NEWTYPE, |parser| {
+            let start = parser.here();
+            parser.bump();
+            parser.type_name()?;
+            let mut has_type = false;
+            while let Some(kind) = parser.peek(0) {
+                if is_separator(kind) {
+                    parser.bump();
+                } else if parser.at_word("End") && parser.is(1, kinds::WORD, "NEWTYPE") {
+                    parser.bump();
+                    parser.bump();
+                    return Ok(());
+                } else if parser.uses_a_macro() {
+                    parser.set_aside(DiagnosticKind::Unknown, MACRO);
+                    has_type = true;
+                } else if kind == kinds::WORD {
+                    let message = format!("{} is not read yet", parser.peek_text(0));
+                    parser.unsupported(&message);
+                } else {
+                    let result = parser.field(has_type);
+                    if result.is_ok() && !parser.at_statement_end() {
+                        parser.unexpected("the end of the item is missing");
+                    }
+                    has_type = true;
+                    parser.skip();
+                }
+            }
+            parser.report(DiagnosticKind::Invalid, &start, "End NEWTYPE is missing");
+            Err(Skip)
+        })
+    }
+
+    /// Reads one item. One without a type has the type of the item before it.
+    fn field(&mut self, has_type: bool) -> Result<(), Skip> {
+        self.node(kinds::FIELD_DEFINITION, |parser| {
+            // This is left from `;:@`, which hides an item from older versions.
+            parser.eat(kinds::AT);
+            let name = parser.here();
+            let has_dollar = parser.peek_text(0).ends_with('$');
+            let typed = has_dollar || {
+                let skip = usize::from(parser.at_operator("*"));
+                parser.peek(skip + 1) == Some(kinds::DOT)
+            };
+            parser.typed_name()?;
+            if !(typed || has_type) {
+                parser.invalid(&name, "the first item needs a type");
+            }
+            if parser.eat(kinds::L_BRACK) {
+                parser.constant_expression()?;
+                parser.expect(kinds::R_BRACK, "] is missing")?;
+            }
+            Ok(())
+        })
+    }
+}

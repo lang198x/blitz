@@ -42,6 +42,8 @@ jobs:
           persist-credentials: false
       - name: Split every program
         run: cargo run --release --example words -- target/amiblitz3
+      - name: Read every program
+        run: cargo run --release --example check -- target/amiblitz3 > target/invalid.txt
       - name: Compare the table of words
         run: |
           python3 scripts/amiblitz-words.py target/amiblitz3 > target/words.rs

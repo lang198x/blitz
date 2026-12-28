@@ -1,0 +1,135 @@
+//! Reading variables, as `getparameter` and `calcvar` do in AmiBlitz 3's compiler.
+
+use lang198x_syntax::SyntaxKind;
+
+use super::{Parser, Skip, Type};
+use crate::kinds;
+
+/// A variable that was read.
+pub(super) struct Variable {
+    pub(super) holds: Type,
+    /// Whether other items follow it in memory, so it can take several values.
+    pub(super) has_neighbours: bool,
+}
+
+impl Parser<'_> {
+    /// Reads a variable, an item of an array, or an item of a `NEWTYPE`.
+    pub(super) fn variable(&mut self) -> Result<Variable, Skip> {
+        let start = self.checkpoint();
+        let mut found = Variable {
+            holds: Type::Unknown,
+            has_neighbours: false,
+        };
+        if !self.at(kinds::BACKSLASH) {
+            found.holds = self.node(kinds::VARIABLE, Self::typed_name)?;
+            if self.at(kinds::L_PAREN) {
+                found.has_neighbours = true;
+                // A list has empty brackets.
+                self.node_at(start, kinds::ARRAY_ITEM, |parser| {
+                    parser.any_arguments(kinds::R_PAREN)
+                })?;
+            }
+        }
+        while self.at(kinds::BACKSLASH) {
+            found = Variable {
+                holds: Type::Unknown,
+                has_neighbours: true,
+            };
+            self.node_at(start, kinds::FIELD, |parser| {
+                parser.bump();
+                // `\\x` uses the second path, from `USEPATH2`.
+                if parser.touches(kinds::BACKSLASH) {
+                    parser.bump();
+                }
+                parser.plain_name("the name of an item is missing")?;
+                if parser.eat(kinds::L_BRACK) {
+                    parser.expression()?;
+                    parser.expect(kinds::R_BRACK, "] is missing")?;
+                }
+                Ok(())
+            })?;
+        }
+        Ok(found)
+    }
+
+    /// Reads a name with its `*` and its type, and says what it holds.
+    pub(super) fn typed_name(&mut self) -> Result<Type, Skip> {
+        let is_pointer = self.at_operator("*");
+        if is_pointer {
+            self.bump();
+        }
+        let has_dollar = self.peek_text(0).ends_with('$');
+        // AmiBlitz 3 takes even `*3` as a name.
+        if !(is_pointer && self.eat(kinds::INTEGER)) {
+            self.name("the name of a variable is missing")?;
+        }
+        let holds = if has_dollar {
+            Type::Text
+        } else if self.at(kinds::DOT) {
+            self.type_name()?
+        } else {
+            Type::Unknown
+        };
+        // What a pointer holds is an address, whatever its type.
+        Ok(if is_pointer { Type::Unknown } else { holds })
+    }
+
+    fn name(&mut self, message: &str) -> Result<(), Skip> {
+        self.expect(kinds::IDENT, message)?;
+        // A name can hold an apostrophe after its first letter.
+        while self.touches(kinds::APOSTROPHE) {
+            self.bump();
+            if self.touches(kinds::IDENT) || self.touches(kinds::INTEGER) {
+                self.bump();
+            }
+        }
+        Ok(())
+    }
+
+    /// Reads a name that cannot end with a `$`.
+    pub(super) fn plain_name(&mut self, message: &str) -> Result<(), Skip> {
+        if self.at(kinds::IDENT) && self.peek_text(0).ends_with('$') {
+            return Err(self.unexpected("this name cannot have a $"));
+        }
+        self.name(message)
+    }
+
+    /// Reads `.w`, and says what a variable of that type holds.
+    pub(super) fn type_name(&mut self) -> Result<Type, Skip> {
+        self.node(kinds::TYPE_NAME, |parser| {
+            parser.expect(kinds::DOT, "a type is missing")?;
+            let holds = match parser.peek_text(0) {
+                "b" | "w" | "l" | "q" | "f" | "d" => Type::Number,
+                "s" => Type::Text,
+                _ => Type::Unknown,
+            };
+            parser.plain_name("the name of a type is missing")?;
+            Ok(holds)
+        })
+    }
+
+    /// Reads values in brackets, which can be empty.
+    pub(super) fn any_arguments(&mut self, end: SyntaxKind) -> Result<(), Skip> {
+        if self.peek(1) != Some(end) {
+            return self.arguments(end);
+        }
+        self.node(kinds::ARGUMENTS, |parser| {
+            parser.bump();
+            parser.bump();
+        });
+        Ok(())
+    }
+
+    /// Reads one value or more in brackets, up to `end`.
+    pub(super) fn arguments(&mut self, end: SyntaxKind) -> Result<(), Skip> {
+        self.node(kinds::ARGUMENTS, |parser| {
+            parser.bump();
+            loop {
+                parser.expression()?;
+                if !parser.eat(kinds::COMMA) {
+                    return parser.expect(end, "a comma or the closing bracket is missing");
+                }
+            }
+        })
+    }
+}

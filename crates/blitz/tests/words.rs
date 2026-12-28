@@ -1,7 +1,7 @@
 //! What the splitter makes of short programs.
 //!
-//! The rules come from reading AmiBlitz 3's source. None has been tried in AmiBlitz 3
-//! itself yet.
+//! The rules come from reading AmiBlitz 3's source. Trials in AmiBlitz 3.15.0 confirmed
+//! those for capital letters, digits next to words, and comments that end early.
 
 use lang198x_blitz::{Profile, kinds, lex};
 use lang198x_syntax::SyntaxKind;
@@ -248,4 +248,25 @@ proptest! {
     ) {
         covers(&source);
     }
+}
+
+#[test]
+fn a_comment_can_end_before_its_line() {
+    // No word is looked for after a `;`, even when the comment has ended.
+    assert_eq!(
+        shown("; note :@Next\r\nNext"),
+        [
+            "COMMENT ; note ",
+            "COLON :",
+            "AT @",
+            "IDENT Next",
+            "NEWLINE \r\n",
+            "WORD Next"
+        ]
+    );
+}
+
+#[test]
+fn two_at_signs_are_one_symbol() {
+    assert_eq!(shown("1,@@"), ["INTEGER 1", "COMMA ,", "CONTINUATION @@"]);
 }
