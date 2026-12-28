@@ -130,6 +130,12 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3f9eec918d3f24069decb9af1554cad7c880e2da24a9afd88aca000531ab82c1"
 
 [[package]]
+name = "format198x-commodore-amiga-blitz"
+version = "0.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "c0c0069e40492ee234eabc67bb5ff8a13e2e81b2d1d01d65f8d98704b3d6aa44"
+
+[[package]]
 name = "getrandom"
 version = "0.4.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -161,6 +167,7 @@ dependencies = [
 name = "lang198x-blitz"
 version = "0.1.3"
 dependencies = [
+ "format198x-commodore-amiga-blitz",
  "lang198x-syntax",
  "proptest",
 ]

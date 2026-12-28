@@ -31,7 +31,8 @@ const MAX_DEPTH: usize = 128;
 
 /// Reads a program into a syntax tree, with what is wrong and what is not supported.
 ///
-/// The tree holds the whole text, whatever is in it.
+/// The tree holds the whole text, whatever is in it. Only AmiBlitz 3's grammar is read so
+/// far, so a program for [`Profile::BLITZ_BASIC_2_10`] is reported as unsupported.
 ///
 /// ```
 /// use lang198x_blitz::{Profile, parse};
@@ -62,9 +63,13 @@ pub fn parse(text: &str, profile: Profile) -> Result<Parse, ParseError> {
         profile,
     };
     parser.tree.start_node(kinds::SOURCE_FILE);
-    parser.statements();
-    parser.end_blocks();
-    parser.end_names();
+    if profile.has_a_grammar() {
+        parser.statements();
+        parser.end_blocks();
+        parser.end_names();
+    } else {
+        parser.leave_unread();
+    }
     parser.spaces();
     parser.tree.finish_node();
     let tree = parser.tree.finish().map_err(ParseError::Build)?;
@@ -222,6 +227,21 @@ impl<'t> Parser<'t> {
     fn checkpoint(&mut self) -> Checkpoint {
         self.spaces();
         self.tree.checkpoint()
+    }
+
+    /// Puts the whole program in one node, for a version whose grammar is not known here.
+    fn leave_unread(&mut self) {
+        let here = self.here();
+        if here.is_empty() {
+            return;
+        }
+        let message = format!("the grammar of {} is not read yet", self.profile.name());
+        self.report(DiagnosticKind::Unsupported, &here, message);
+        self.node(kinds::UNSUPPORTED, |parser| {
+            while parser.next < parser.tokens.len() {
+                parser.one();
+            }
+        });
     }
 
     /// Puts what `inside` reads in a node.

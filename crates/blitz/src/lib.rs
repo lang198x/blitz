@@ -1,8 +1,7 @@
 //! The Blitz Basic family for Lang198x.
 //!
-//! [`lex`] splits a program into words as AmiBlitz 3 does, without losing any of its
-//! text. [`Profile::word`] says whether AmiBlitz 3 knows a word, and which library it
-//! comes from.
+//! [`lex`] splits a program into words as AmiBlitz 3 or Blitz Basic 2.10 does, without
+//! losing any of its text. [`Profile::word`] says whether that version knows a word.
 //!
 //! ```
 //! use lang198x_blitz::{Profile, kinds, lex};
@@ -12,20 +11,21 @@
 //! assert_eq!(tokens[0].kind(), kinds::WORD);
 //! assert_eq!(tokens[2].kind(), kinds::IDENT);
 //!
-//! // Capital letters matter: `nprint` is a name, and not a command.
+//! // Capital letters matter in AmiBlitz 3: `nprint` is a name, and not a command.
 //! assert!(profile.word("NPrint").is_some());
 //! assert!(profile.word("nprint").is_none());
+//! assert!(Profile::BLITZ_BASIC_2_10.word("nprint").is_some());
 //! ```
 //!
-//! [`parse`] builds a syntax tree, and says what is wrong and what is not read yet. It
-//! reads expressions, assignments, variables, constants, `DEFTYPE`, `Dim`, `NEWTYPE`,
+//! [`parse`] builds a syntax tree, and says what is wrong and what is not read yet. For
+//! AmiBlitz 3 it reads expressions, assignments, variables, constants, `DEFTYPE`, `Dim`, `NEWTYPE`,
 //! blocks, labels, jumps, procedures, macros, conditional compiling, commands and functions.
 //! [`ast`] has a typed view of each. Blocks can overlap in Blitz, so the tree has no node for a whole block:
 //! each `If`, `Next` or `End Select` is a statement of its own.
 //!
 //! [`Profile::command`] says what a command takes and gives.
 //!
-//! Source arrives as text. AmiBlitz 3 reads bytes, so decode a file with
+//! Source arrives as text. Blitz reads bytes, so decode a file with
 //! [`lang198x_syntax::decode`] and [`Latin1`](lang198x_syntax::CharSet::Latin1) first.
 
 pub mod ast;

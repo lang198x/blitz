@@ -1,0 +1,1756 @@
+print 1	«Print» 1
+PRINT 1	«Print» 1
+pRiNt 1	«Print» 1
+Printer	Printer
+print1	«Print»1
+print_1	print_1
+1print	1«Print»
+1LSL10	1«LSL»10
+1LSL 10	1«LSL» 10
+1 LSL 10	1 «LSL» 10
+aLSL10	aLSL10
+a LSLb	a LSLb
+$1fLSL2	$1fLSL2
+$1gLSL2	$1g«LSL»2
+$1FLSL2	$1FLSL2
+$LSL	$LSL
+%1LSL2	%1«LSL»2
+_print	_print
+.print	.print
+\print	\print
+x.print	x.print
+x\print	x\print
+ print	 «Print»
+-print	-«Print»
+(print)	(«Print»)
+#print	#«Print»
+#end	#«End»
+!print	!«Print»
+`print	`«Print»
+@print	@«Print»
+?print	?«Print»
+*print	*«Print»
+{print}	{«Print»}
+print$	«Print»$
+Str$(1)	«Str$»(1)
+str$(1)	«Str$»(1)
+Str(1)	Str(1)
+Str	Str
+left$("a",1)	«Left$»("a",1)
+"print" print	"print" «Print»
+"print	"print
+'print' print	'«Print»' «Print»
+; print	; print
+: ; print	: ; print
+print ; print	«Print» ; print
+rem print	rem «Print»
+if a=1 then end	«If» a=1 «Then» «End»
+IFa=1THENend	IFa=1THENend
+endif	«EndIf»
+End If	«End» «If»
+EndIfs	EndIfs
+newtype .ship	«NEWTYPE» .ship
+NEWTYPE.ship	«NEWTYPE».ship
+stop	«Stop»
+STOP	«Stop»
+Stop	«Stop»
+and	«AND»
+And	«AND»
+AND	«AND»
+not a	«NOT» a
+mod	«MOD»
+MOD	«MOD»
+move.l d0,d1	«MOVE».l d0,d1
+MOVE.l d0,d1	«MOVE».l d0,d1
+Move d0,d1	«MOVE» d0,d1
+dc.w 1	«Dc».w 1
+Dc.b 1	«Dc».b 1
+jimi	«Jimi»
+delay_ 1	«Delay_» 1
+Delay_(1)	«Delay_»(1)
+Delay_ 1	«Delay_» 1
+delay 1	delay 1
+WaitTOF_	«WaitTOF_»
+waittof	waittof
+runerrson	«Runerrson»
+RunErrsOn	«Runerrson»
+Runerrson	«Runerrson»
+bitmap 0,1,1,1	«BitMap» 0,1,1,1
+BitMap#	«BitMap»#
+use bitmap 0	«Use» «BitMap» 0
+print:print	«Print»:«Print»
+print,print	«Print»,«Print»
+print.print	«Print».print
+print\print	«Print»\print
+print!print	«Print»!«Print»
+print$print	«Print»$print
+print#print	«Print»#«Print»
+a$print	a$print
+a$ print	a$ «Print»
+a#print	a#«Print»
+1.print	1.print
+1.5print	1.5«Print»
+1eprint	1eprint
+$print	$print
+$ print	$ «Print»
+$aprint	$aprint
+$gprint	$g«Print»
+exit	exit
+Exit	Exit
+exec	exec
+to	«To»
+forto	forto
+for i=1to10	«For» i=1«To»10
+next i	«Next» i
+a.print.b	a.print.b
+a._print	a._print
+x_print	x_print
+_x print	_x «Print»
+x_ print	x_ «Print»
+.x print	.x «Print»
+.x.print	.x.print
+\x print	\x «Print»
+\x\print	\x\print
+"a"print	"a"«Print»
+"a" _print	"a" _print
+"a".print	"a".print
+;"print	;"print
+"a;print	"a;print
+"a";print	"a";print
+[print]	[«Print»]
+<print>	<«Print»>
+a=print	a=«Print»
+~print	~«Print»
+|print	|«Print»
+&print	&«Print»
+^print	^«Print»
+/print	/«Print»
++print	+«Print»
+>print	>«Print»
+%print	%«Print»
+99print	99«Print»
+9_print	9_print
+9.print	9.print
+VWait1	«VWait»1
+VWait 1	«VWait» 1
+WAITTOF_	«WaitTOF_»
+Even4	«Even4»
+Even8	«Even8»
+even	«Even»
+EVEN	«Even»
+SHARED	«SHARED»
+Shared	«SHARED»
+include "x"	«INCLUDE» "x"
+INCLUDE"x"	«INCLUDE»"x"
+xinclude	«XINCLUDE»
+Used	«Used»
+Use	«Use»
+Used BitMap	«Used» «BitMap»
+UseBitMap	UseBitMap
+List	«List»
+List$	«List»$
+Dim List a(1)	«Dim» «List» a(1)
+Newtype	«NEWTYPE»
+End NEWTYPE	«End» «NEWTYPE»
+Pi	«Pi»
+pi*2	«Pi»*2
+xpi	xpi
+On	«On»
+one	one
+Off	«Off»
+offset	offset
+Addr BitMap	«Addr» «BitMap»
+AddrBitMap	AddrBitMap
+Case	«Case»
+casE1	«Case»1
+DEFTYPE.w	«DEFTYPE».w
+deftype .w	«DEFTYPE» .w
+Default	«Default»
+BitTst	«BitTst»
+bittst	«BitTst»
+LSR	«LSR»
+ASL	«ASL»
+ROL	«ROL»
+<<	<<
+Macro x	«Macro» x
+End Macro	«End» «Macro»
+macro	«Macro»
+AsmExit	«AsmExit»
+{Next}	{«Next»}
+Nextx	Nextx
+Next_	Next_
+Next.x	«Next».x
+Next\x	«Next»\x
+Next$	«Next»$
+Next#	«Next»#
+Next1	«Next»1
+Next`1	«Next»`1
+Next!x	«Next»!x
+Next"x"	«Next»"x"
+$12Next	$12N«EXT»
+$12gNext	$12g«Next»
+$g12Next	$g12«Next»
+$_Next	$_«Next»
+$.Next	$.«Next»
+$$Next	$$«Next»
+$1.Next	$1.«Next»
+$1_Next	$1_«Next»
+$1"Next"	$1"«Next»"
+$"Next"	$"«Next»"
+$1;Next	$1;«Next»
+$1 Next	$1 «Next»
+%101Next	%101«Next»
+1Next2Next3	1«Next»2«Next»3
+a1Next	a1«Next»
+a1 Next	a1 «Next»
+a$1Next	a$1N«EXT»
+a$aNext	a$aN«EXT»
+a$ gNext	a$ gNext
+edit	«Edit»
+edit$	«Edit$»
+Edit$(1)	«Edit$»(1)
+log	«Log»
+log10	«Log10»
+Log10(1)	«Log10»(1)
+log1	«Log»1
+amiga	«AMIGA»
+amiga2date_	«AMIGA»2date_
+Amiga2Date_ 1	«AMIGA»2Date_ 1
+date2amiga_	«Date2Amiga_»
+setrgb4_	«SetRGB4_»
+setrgb32_	«SetRGB32_»
+SetRGB4CM_	«SetRGB4CM_»
+loadrgb4_ 1	«LoadRGB4_» 1
+setbplcon0 1	«SetBPLCON0» 1
+setbplcon	setbplcon
+even4x	«Even»4x
+even8_	«Even»8_
+even5	«Even»5
+STOP	«Stop»
+jimi	«Jimi»
+smult32_	«SMult32_»
+splog10_(1)	«SPLog10_»(1)
+ieeedpexp_	«IEEEDPExp_»
+gfxspare1_	«GfxSpare1_»
+gfxspare2_	«GfxSpare2_»
+readpixelline8_	«ReadPixelLine8_»
+print :@print	«Print» :@«Print»
+;x:@print	;x:@print
+print @@	«Print» @@
+print<<1	«Print»<<1
+print>>1	«Print»>>1
+rem"print	rem"print
+"a""print"print	"a""print"«Print»
+$"print"print	$"«Print»"print
+a$"print"print	a$"«Print»"print
+$1"print"print"print	$1"«Print»"print"«Print»
+$;print	$;«Print»
+x$;print;print	x$;«Print»;print
+$1;print	$1;«Print»
+$\print	$\«Print»
+x$.print	x$.«Print»
+$ab.print	$ab.«Print»
+$ab_print	$ab_«Print»
+x$_print	x$_«Print»
+print4aLSL!$ifamiga2date_	«Print»4aLSL!$ifamiga2date_
+<}even	<}«Even»
+log10 amiga10amiga2date_;^left$log10#	«Log10» «AMIGA»10«AMIGA»2date_;^left$log10#
+.:log10!if@+print=.$	.:«Log10»!«If»@+«Print»=.$
+LSL$	«LSL»$
+#]/9x	#]/9x
+;<zleft$>amiga"2*delay_12	;<zleft$>amiga"2*delay_12
+?>delay_[	?>«Delay_»[
+Str$~$	«Str$»~$
+edit$evenif@WaitTOF_\.2<<2}	«Edit»$evenif@«WaitTOF_»\.2<<2}
+ &	 &
+Str$/	«Str$»/
+!>WaitTOF_editextnextnext_	!>WaitTOF_editextnextnext_
+ even8< LSLprint-Print?	 «Even8»< LSLprint-«Print»?
+@LSL:^> amiga2date_**even=	@«LSL»:^> «AMIGA»2date_**«Even»=
+( even4_!* even4"	( «Even»4_!* «Even4»"
+:10"$^LSL2 WaitTOF_	:10"$^LSL2 WaitTOF_
+evenlog10LSLLSL?g (	evenlog10LSLLSL?g (
+extx10_&&]>~to[	extx10_&&]>~«To»[
+|(0}Printeven8	|(0}Printeven8
+"|	"|
+ z%print	 z%«Print»
+1%( :10Str$|	1%( :10«Str$»|
+-+@next $.WaitTOF_2$/	-+@«Next» $.«WaitTOF_»2$/
+' =even4"	' =«Even4»"
+log amigag$Str$[.	«Log» amigag$Str$[.
+edit}	«Edit»}
+nexteven49evenleft$[edit$to 0	nexteven49evenleft$[«Edit»$to 0
+='+even492left$.-left$	='+«Even4»92«Left$».-«Left$»
+%z|$0toif	%z|$0toif
+"$ LSL+LSL "	"$ LSL+LSL "
+`extdelay_Str$delay_[^|	`extdelay_Str$delay_[^|
+xxzeven	xxzeven
+10if[to=feeven4;`	10«If»[«To»=feeven4;`
+10@-	10@-
+^next_*xzfe~4	^next_*xzfe~4
+}!Print'LSL&?edit$next>	}!«Print»'«LSL»&?«Edit»$n«EXT»>
+ amigaeven<<	 amigaeven<<
+left$=	«Left$»=
+(?	(?
+^LSLeven.'aLSL;~left$	^LSLeven.'aLSL;~left$
+"edit$abfe>) $	"edit$abfe>) $
+.next=/##	.next=/##
+(edit	(«Edit»
+, edit$	, «Edit$»
+a$# =&*2	a$# =&*2
+LSLStr$delay_.amiga2date_Print{even4*>Print	LSLStr$delay_.amiga2date_Print{«Even4»*>«Print»
+"12if/	"12if/
+><log10#;	><«Log10»#;
+)Str$\>edit~$ #	)«Str$»\>«Edit»~$ #
+,\ >"%	,\ >"%
+=`%	=`%
+ ;"	 ;"
+&z($^~	&z($^~
+~[ifedit|=/delay_delay_	~[ifedit|=/delay_delay_
+#*_	#*_
+ ~xLSL10&Print [	 ~xLSL10&«Print» [
+log10?]<<iflog101	«Log10»?]<<iflog101
+; amiga.	; amiga.
+to:"edit$	«To»:"edit$
+WaitTOF_&<<|^>edit"g&~	«WaitTOF_»&<<|^>«Edit»"g&~
+)=	)=
+2<_.;|	2<_.;|
+amiga-<<x!110~	«AMIGA»-<<x!110~
+|delay_LSL.print10?	|delay_LSL.print10?
+]4g\,x@exttoto1	]4g\,x@exttoto1
+1( @fe,End)^}	1( @fe,«End»)^}
+%'log`|<(	%'«Log»`|<(
+$|$~9eveneven8,	$|$~9eveneven8,
+=log10	=«Log10»
+;tonextLSL)$9Endnext,	;tonextLSL)$9Endnext,
+logPrintedit	logPrintedit
+a"&&log10aprint#a	a"&&log10aprint#a
+.xax,extz	.xax,extz
+1^%1|	1^%1|
+even:	«Even»:
+}2Str$.#$<'amiga2date_?`	}2«Str$».#$<'«AMIGA»2date_?`
+extnexteven8a9.	extnexteven8a9.
+ WaitTOF_=;?".`10	 «WaitTOF_»=;?".`10
+delay_edit$	delay_edit$
+ab/	ab/
+"9=	"9=
+12@({amiga}	12@({«AMIGA»}
+.even4nextfexEndprintlogEnd#^	.even4nextfexEndprintlogEnd#^
+[nextdelay_	[nextdelay_
+)|\.<]  12_	)|\.<]  12_
+x^<\$LSL-"1ext.	x^<\$LSL-"1ext.
+$Str$amiga10edit.;:)(left$	$Str$amiga10«Edit».;:)(left$
+4%-"%"feamiga{	4%-"%"feamiga{
+tolog10if	tolog10«If»
+"| #/}%print	"| #/}%print
+if&<^	«If»&<^
+9<<@ abStr$g10aLSL	9<<@ abStr$g10aLSL
+fe left$!/<	fe «Left$»!/<
+]<<	]<<
+ 12to#	 12«To»#
+.even8 ;"log!%*	.even8 ;"log!%*
+print$ifamiga(amiga2date_()	«Print»$ifamiga(«AMIGA»2date_()
+amiga2date_0\^<`$]=	«AMIGA»2date_0\^<`$]=
+=<<Print1gEnd](left$	=<<«Print»1gEnd](«Left$»
+-{= End+End!	-{= «End»+«End»!
+WaitTOF_delay_{WaitTOF_End"	WaitTOF_delay_{WaitTOF_End"
+ delay_"]2Str$edit$	 «Delay_»"]2Str$edit$
+{even8<< 0$amiga2date_"/	{«Even8»<< 0$amiga2date_"/
+{&log*.Print12	{&«Log»*.Print12
+^]amiga2date_% `{fexeven4edit	^]«AMIGA»2date_% `{fexeven4«Edit»
+1Str$#|>aaWaitTOF_`log"	1«Str$»#|>aaWaitTOF_`«Log»"
+End# log0~`#logtog	«End»# «Log»0~`#logtog
+<<9End	<<9«End»
+z`;]	z`;]
+1ab""	1ab""
+]/,/1ext	]/,/1«EXT»
+log109/"edit$g\	«Log10»9/"edit$g\
+$`even4_xPrintEnd	$`«Even»4_xPrintEnd
+"even8<.even8	"even8<.even8
+"|amiga2date_{even4*!	"|amiga2date_{even4*!
+ ]#-/delay_	 ]#-/«Delay_»
+12left$] ,<x	12«Left$»] ,<x
+12} amigaeven4}"WaitTOF_!	12} amigaeven4}"WaitTOF_!
+(LSL:?even8edit	(«LSL»:?«Even»8«Edit»
+/{log10	/{«Log10»
+log10even?\	«Log»10«Even»?\
+{x?LSL\-	{x?«LSL»\-
+12 ~"edit$	12 ~"edit$
+Print"LSL*	«Print»"LSL*
+logEndWaitTOF_}.$12:z	logEndWaitTOF_}.$12:z
+even4*-?|	«Even4»*-?|
+fe=*9x<<".printab	fe=*9x<<".printab
+Printleft$End fe	Printleft$End fe
+>$Str$/<edit$%"0$4	>$Str$/<«Edit$»%"0$4
+g^	g^
+=~edit	=~«Edit»
+~log_WaitTOF_log10"if_`/even8	~log_WaitTOF_log10"if_`/even8
+]$#	]$#
+edit$even4'	«Edit»$even4'
+/"_]delay_	/"_]delay_
+&Printdelay_ +x	&Printdelay_ +x
+[,<delay_)	[,<«Delay_»)
+Str$_"!+10"	Str$_"!+10"
+amiga|"&@#$edit	«AMIGA»|"&@#$edit
+@delay_2	@«Delay_»2
+#&	#&
+$edit$10;to$+	$edit$10;«To»$+
+ -[nextdelay_<<End=4=12	 -[nextdelay_<<«End»=4=12
+,}|"	,}|"
+#feStr$	#feStr$
+)delay_	)«Delay_»
+-404_	-404_
+log10/End $;4	«Log10»/«End» $;4
+x$<<if<fe,$.even8	x$<<«If»<fe,$.«Even8»
+Print`@ext<Endeven8if=.	«Print»`@«EXT»<Endeven8«If»=.
+log10<	«Log10»<
+*:[  *	*:[  *
+delay_<ext	«Delay_»<«EXT»
+_"'	_"'
+(amiga	(«AMIGA»
+edit~<<left$"	«Edit»~<<«Left$»"
+even4`=~z feeven	«Even4»`=~z feeven
+ab$,	ab$,
+-nextprint	-nextprint
+amiga2date_%	«AMIGA»2date_%
+edit-	«Edit»-
+>..even"delay_if +	>..even"delay_if +
+ End2	 «End»2
+:_ x	:_ x
+-printStr$2?[}next/	-printStr$2?[}«Next»/
+}]\?amiga2date_aleft$.End	}]\?«AMIGA»2date_aleft$.«End»
+$g	$g
+delay_!left$EndWaitTOF_ext '1g`	«Delay_»!left$EndWaitTOF_ext '1g`
+)]{_(	)]{_(
+;]+$	;]+$
+\^	\^
+).* delay_\End.	).* «Delay_»\End.
+{"![print$End	{"![print$End
+_x	_x
+amiga2date_>ifedit0	«AMIGA»2date_>ifedit0
+even4amiga2date_>@2{	«Even»4«AMIGA»2date_>@2{
+;&4WaitTOF_&%<;~,4	;&4WaitTOF_&%<;~,4
+:/=editzedit1	:/=editzedit1
+-editfex"print[/)"	-editfex"print[/)"
+}WaitTOF_if]log *a"<<even	}WaitTOF_if]«Log» *a"<<even
+:zif$!]	:zif$!]
+<<, Print'10 $#	<<, «Print»'10 $#
+10Print^"__	10«Print»^"__
+9$' abStr$ fe$~	9$' abStr$ fe$~
+next|.!-edit$~'"	«Next»|.!-«Edit$»~'"
+ delay_left$/	 delay_left$/
+10:^fex@`LSL,{	10:^fex@`«LSL»,{
+ ztoeven	 ztoeven
+g'&" 1010$_	g'&" 1010$_
+ 2toto edit$logdelay_%	 2toto «Edit»$logdelay_%
+#":z"to	#":z"«To»
+/ .printlog101WaitTOF_edit~	/ .printlog101WaitTOF_edit~
+^_"=:[left$	^_"=:[left$
+-if10z<	-«If»10z<
+}log10g;"	}«Log»10g;"
+/{	/{
+,?$Print),even8(delay_$(	,?$Print),«Even8»(«Delay_»$(
+}=12`<=	}=12`<=
+}.left$ [),	}.left$ [),
+log10@Str$.*0	«Log10»@«Str$».*0
+!Str$End!edit|/10print	!Str$End!«Edit»|/10«Print»
+LSL x	«LSL» x
+&|$fe	&|$fe
+print=	«Print»=
+ Printif	 Printif
+-/ext'#	-/«EXT»'#
+even#10.*End)even4_fe	«Even»#10.*«End»)«Even»4_fe
+10}<<	10}<<
+'>	'>
+-$[-?log104if$if	-$[-?«Log10»4«If»$if
+xlog#	xlog#
+2delay_].felog":	2«Delay_»].felog":
+#evenedit10@	#evenedit10@
+Str$print'Str$	Str$print'«Str$»
+]/editamiga2date_;log`# )even8	]/editamiga2date_;log`# )even8
+anextfePrint	anextfePrint
+} even8`]	} «Even8»`]
+""*21~fe!!}"	""*21~fe!!}"
+even4next2	«Even»4«Next»2
+=g	=g
+}!	}!
+zext	zext
+Print0extEndleft$1<<g;	«Print»0extEndleft$1<<g;
+!#WaitTOF_}*"$xprint	!#«WaitTOF_»}*"$xprint
+ edit$]{"%(?)	 «Edit$»]{"%(?)
+WaitTOF_)amiga2date_edit$print	«WaitTOF_»)«AMIGA»2date_edit$print
+210%|?	210%|?
+print?print	«Print»?«Print»
+delay_'	«Delay_»'
+.Print$even8	.Print$even8
+1amiga"+<1~1edit	1«AMIGA»"+<1~1edit
+even4g	«Even»4g
+"_End]<2amiga2date_^	"_End]<2amiga2date_^
+Str$11\10@even8?$10	«Str$»11\10@«Even8»?$10
+!_(	!_(
+:.$log10<<End%left$amiga2date_[edit	:.$log10<<«End»%left$amiga2date_[«Edit»
+ evenStr$	 evenStr$
+{x	{x
+if(	«If»(
+0printx} ~	0printx} ~
+anext9	anext9
+^End//,	^«End»//,
+12*@logeven8%edit$<<LSL	12*@logeven8%«Edit$»<<«LSL»
+$"-$10	$"-$10
+log10even4$9@910	«Log»10«Even4»$9@910
+nexttoedit}<=	nexttoedit}<=
+.#\Print'"ab*Printlog10a	.#\Print'"ab*Printlog10a
+2to^End4ext10/ab'	2«To»^«End»4«EXT»10/ab'
+x 2	x 2
+x1ext9$$editStr$to[_	x1«EXT»9$$editStr$to[_
+)"delay_;	)"delay_;
+*,,next( <ab?(	*,,«Next»( <ab?(
+& WaitTOF_(log10 g	& «WaitTOF_»(«Log10» g
+Print-? even8-	«Print»-? «Even8»-
+ 4	 4
+Print$Str$12 log10{.delay_'	«Print»$Str$12 «Log10»{.delay_'
+editdelay_+even4	editdelay_+«Even4»
+|2*?' 10=amiga2date_^+	|2*?' 10=«AMIGA»2date_^+
+:amiga2date_	:«AMIGA»2date_
+}/"za 4if/	}/"za 4if/
+$9	$9
+'9{z=a	'9{z=a
+x)"fe	x)"fe
+fe 1<<!even8[`even4to	fe 1<<!«Even8»[`«Even»4«To»
+!$"%.`(.{\	!$"%.`(.{\
++"fe.|,2	+"fe.|,2
+nextedit$,0	nextedit$,0
+edit,amiga122%print;	«Edit»,«AMIGA»122%«Print»;
+<ab	<ab
+=^#	=^#
+/edit~,left$End"	/«Edit»~,left$End"
+delay_amiga _PrintStr$@End"	delay_amiga _PrintStr$@«End»"
+$ <print[~"=|	$ <«Print»[~"=|
+nextlog10{<amiga	nextlog10{<«AMIGA»
+even8*)_|{even8 12]ext	«Even8»*)_|{«Even8» 12]«EXT»
+a"!@End%%44_	a"!@End%%44_
+,,x%	,,x%
+&10$Print4/	&10$Print4/
+9>?= &"fe?	9>?= &"fe?
+<<"{>12	<<"{>12
+left$#]x	«Left$»#]x
+_Endamigaab+.	_Endamigaab+.
+<<.12^_left$#*z|_	<<.12^_left$#*z|_
+x.{@amiga>9	x.{@«AMIGA»>9
+_(;-$	_(;-$
+editto	editto
+edit$9if|$%	«Edit$»9«If»|$%
+;amiga2date_9to.ext	;amiga2date_9to.ext
+)~amiga2date_"9` nextg$	)~«AMIGA»2date_"9` nextg$
+>log10End@* 122	>«Log»10«End»@* 122
+<-^log10 log10?Str$/;	<-^«Log10» «Log10»?«Str$»/;
+~12	~12
+_ifleft$even8._g	_ifleft$even8._g
+.if12;=<	.if12;=<
+log10LSL2!@$>|&4Str$	«Log»10«LSL»2!@$>|&4«Str$»
+4"	4"
+End&%z`<delay_	«End»&%z`<«Delay_»
+,amiga	,«AMIGA»
+&WaitTOF_&<left$	&«WaitTOF_»&<«Left$»
+$LSLeven4edit) &ab	$LSLeven4«Edit») &ab
+`?.101edit$*'	`?.101«Edit$»*'
+<<Print#End&	<<«Print»#«End»&
+WaitTOF_ even4x*	«WaitTOF_» «Even»4x*
+next&"delay_"LSL>0':	«Next»&"delay_"«LSL»>0':
+x/$'_<</1	x/$'_<</1
+`],	`],
+logeven8even8<<'9zEnd	logeven8«Even8»<<'9zEnd
+^to]-	^«To»]-
+$ +[9printfeEnd^:.	$ +[9printfeEnd^:.
+1=to\`"zfe	1=«To»\`"zfe
+delay_%to(fe}>Str$	«Delay_»%«To»(fe}>«Str$»
+_z#left$[|&extfe4	_z#«Left$»[|&extfe4
+-!delay_<-12}log10@</	-!«Delay_»<-12}«Log10»@</
+!9%$9;#"	!9%$9;#"
+!if$next	!«If»$n«EXT»
+$fe	$fe
+if//ab12Print/1next12	«If»//ab12«Print»/1«Next»12
+xamiga	xamiga
+;g1^) edit%"	;g1^) edit%"
+to*.!|g(even4_)	«To»*.!|g(«Even»4_)
+{$+even8` extdelay_editedit9	{$+«Even8»` extdelay_editedit9
+^{-g	^{-g
+print<<fe	«Print»<<fe
+,2{10$}@.	,2{10$}@.
+WaitTOF_12	«WaitTOF_»12
+/ab	/ab
+print+fe	«Print»+fe
+ >	 >
+amiga2,	«AMIGA»2,
+-Endeven8evennext	-Endeven8evennext
+|gedit$gtoleft$	|gedit$gtoleft$
+[$ab2next'(<<*	[$ab2n«EXT»'(<<*
+=if	=«If»
+printEnd<<^`edit$". _	printEnd<<^`«Edit$»". _
++ #%]|x	+ #%]|x
+{Endnextiflog@`	{Endnextiflog@`
+even8amiga2date_aedit	«Even»8«AMIGA»2date_aedit
+_if/edit$next4"~ifab_	_if/«Edit»$n«EXT»4"~ifab_
+]Print	]«Print»
+^to}*log104editeven8(#	^«To»}*«Log10»4editeven8(#
+10a(zto exteven4 )*	10a(zto exteven4 )*
+{]<<left$=	{]<<«Left$»=
+>;	>;
+;Str$; |!__	;Str$; |!__
+$WaitTOF_ even4abag	$WaitTOF_ «Even»4abag
+['10<<| ) log-End	['10<<| ) «Log»-«End»
+>10,amiganext0'~	>10,amiganext0'~
+$_0;	$_0;
+to% &~"WaitTOF_;	«To»% &~"WaitTOF_;
+1!even412to"edit$	1!«Even4»12«To»"edit$
+edit$evenprintlog10 toprint	«Edit»$evenprintlog10 toprint
+Print`	«Print»`
+/Str$])	/«Str$»])
+-nextzleft$	-nextzleft$
+$$-.	$$-.
+{= xto	{= xto
+<<0fe )"%$$&even8	<<0fe )"%$$&even8
+g$4+abdelay_WaitTOF_\print	g$4+abdelay_WaitTOF_\print
+ext^xEnd0	«EXT»^xEnd0
+Str$zextto%amigaleft$	Str$zextto%amigaleft$
+ xlog10(log10+>}even89	 xlog10(«Log10»+>}«Even8»9
+amigaamiga(WaitTOF_\even4Printprint	amigaamiga(«WaitTOF_»\even4Printprint
+?1<<9log_|->-	?1<<9log_|->-
+evennext!left$$End> ^	evennext!«Left$»$End> ^
+`4)amiga/$log10$9log/	`4)«AMIGA»/$log10$9log/
+$41/amiga2date_amiga,	$41/«AMIGA»2date_amiga,
+0^>logStr$delay_$amiga_@log	0^>logStr$delay_$amiga_@«Log»
+log $ )+	«Log» $ )+
+"&	"&
+even8?1 "=	«Even8»?1 "=
+,2[)Print	,2[)«Print»
+ ]9>-	 ]9>-
+LSL^12 .	«LSL»^12 .
+]="	]="
+!print$	!«Print»$
+(feeven8$!	(feeven8$!
+  *0	  *0
+  aLSLx$	  aLSLx$
+ab1!if[	ab1!«If»[
+`(1<<edit$"to[	`(1<<«Edit$»"to[
+" edit$9log;	" edit$9log;
+amigalog	amigalog
+even8LSL#<	«Even»8«LSL»#<
+#log10if<^*\?10=\	#«Log»10«If»<^*\?10=\
+nextPrint"g" Str$next$$	nextPrint"g" Str$n«EXT»$$
+9_editabext	9_editabext
+"LSL extfeamigadelay_edit	"LSL extfeamigadelay_edit
+ ,next even8(to<<print	 ,«Next» «Even8»(«To»<<«Print»
+$End+	$End+
+g$	g$
+zext0	zext0
+"ab,edit@'ab  &	"ab,edit@'ab  &
+%)='2`1next.anext	%)='2`1«Next».anext
+Print?ext	«Print»?«EXT»
+; fe	; fe
+afeStr$even8* }>even8#'	afeStr$even8* }>«Even8»#'
+print@	«Print»@
+<<#>~	<<#>~
+edit'left$even4	«Edit»'left$even4
+.left$!1amigaLSLStr$	.left$!1amigaLSLStr$
+.Print$"!amiga2date_{print	.Print$"!«AMIGA»2date_{«Print»
+* even	* «Even»
+edit$ _log$+	«Edit$» _log$+
+[|}	[|}
+fePrint[..\'	fePrint[..\'
+]/Str$->~,$`)$	]/«Str$»->~,$`)$
+1{delay_|Str$	1{«Delay_»|«Str$»
+x[if&_?2 ^	x[«If»&_?2 ^
+-=_	-=_
+,\toLSL#	,\toLSL#
+$to%,^<`  \fe	$to%,^<`  \fe
+1editamiga2date_=,<<edit$	1editamiga2date_=,<<«Edit$»
+10`<<=4/amiga2date_g	10`<<=4/«AMIGA»2date_g
+?$	?$
+10:@a	10:@a
+)abeven4"$(amiga2date_<<2<<	)abeven4"$(amiga2date_<<2<<
+PrintLSL99'>"@	PrintLSL99'>"@
+,<<	,<<
+0?	0?
+%^+(+1amiga2date_"print2	%^+(+1«AMIGA»2date_"print2
+edit$$}"nextedit	«Edit$»$}"nextedit
+fe([?End-;0even8?	fe([?«End»-;0even8?
+left$amiga2date_",$/	left$amiga2date_",$/
+ %\log1012editedit1	 %\log1012editedit1
+even8"Printlog10exteven<# amiga2date_	«Even8»"Printlog10exteven<# amiga2date_
+amiga$$edit&<	«AMIGA»$$«Edit»&<
+delay_-editamiga2date_10log10even4/`	«Delay_»-editamiga2date_10«Log»10«Even4»/`
+$`%[	$`%[
+nextifPrint	nextifPrint
+9fe.{~/`even4amiga<12	9fe.{~/`«Even»4«AMIGA»<12
+;2%even8edit	;2%even8edit
+1-#2;	1-#2;
+.4\1even4 LSLamiga	.4\1«Even4» LSLamiga
+ab\;aWaitTOF_("|	ab\;aWaitTOF_("|
+.(*%LSL~1left$	.(*%«LSL»~1«Left$»
+fe[?print: ext	fe[?«Print»: «EXT»
+#)zedit$10>even8LSL=<amiga	#)zedit$10>«Even»8«LSL»=<«AMIGA»
+  tolog	  tolog
+.'|^a	.'|^a
+12*left$	12*«Left$»
+$adelay_(	$adelay_(
+gamiga=};}9}!next	gamiga=};}9}!next
+toext1abPrint+'	toext1abPrint+'
++"Print@extEnd$	+"Print@extEnd$
+,"print"!1`	,"print"!1`
+log10|4\ @__ "$	«Log10»|4\ @__ "$
+*<<	*<<
+ even@Str$_\LSL)4	 «Even»@Str$_\LSL)4
+x((	x((
+g-	g-
+]log10.edit/x"_.:next	]«Log10».edit/x"_.:next
+fe&	fe&
+Str$x^next	Str$x^«Next»
+ @<if1ext~2{even4	 @<«If»1«EXT»~2{«Even4»
+:!%9_delay_$ ?	:!%9_delay_$ ?
+WaitTOF_>	«WaitTOF_»>
+End~even4	«End»~«Even4»
+@2_2fe	@2_2fe
+&Str$44	&«Str$»44
+LSL$	«LSL»$
+){	){
+extEnd:%}a>print	extEnd:%}a>«Print»
+12+[*amiga&	12+[*«AMIGA»&
+log* to1_ $edit|	«Log»* «To»1_ $edit|
+\log^.<]_/$'	\log^.<]_/$'
+next|	«Next»|
+gif?	gif?
+ 2)even8-|10=	 2)«Even8»-|10=
+"~x110print)feprint$	"~x110print)feprint$
+>9&^even4!Print;+feif	>9&^«Even4»!«Print»;+feif
+,10	,10
+{122edit$,*"4a	{122«Edit$»,*"4a
+!editz	!editz
+{<<.},12extab'	{<<.},12extab'
+<<amiga2date_"to9[	<<«AMIGA»2date_"to9[
+even8,	«Even8»,
+End}	«End»}
+>=a9{	>=a9{
+10WaitTOF_/edit9to	10«WaitTOF_»/«Edit»9«To»
+ &)alog10%+	 &)alog10%+
+ g?log10^`Endtoz)End	 g?«Log10»^`Endtoz)«End»
+(left$*amiga2date_amiga2date_	(«Left$»*«AMIGA»2date_amiga2date_
+ & \~ext@Print	 & \~«EXT»@«Print»
+aStr$print- to1%	aStr$print- «To»1%
+editif	editif
+edit$Print edit$even4	«Edit»$Print «Edit»$even4
+$,[	$,[
+=,?`"	=,?`"
+_End[|"#	_End[|"#
+$ logdelay_9:next_;print	$ logdelay_9:next_;print
+' if]log}WaitTOF_`_|	' «If»]«Log»}«WaitTOF_»`_|
+0LSL<~"abxedit$amiga10;	0«LSL»<~"abxedit$amiga10;
+ ^ %|EndPrint?	 ^ %|EndPrint?
+even4z+4.amiga0?	«Even»4z+4.amiga0?
+10	10
++,&-&"even4Print-	+,&-&"even4Print-
+ ~4edit$LSLprint*,#	 ~4«Edit»$LSLprint*,#
+* 1even_	* 1even_
+!delay_	!«Delay_»
+%LSLabeven8	%LSLabeven8
+"abStr$@even %WaitTOF_1_	"abStr$@even %WaitTOF_1_
+log=..-x	«Log»=..-x
+x:"+9log$WaitTOF_~to	x:"+9log$WaitTOF_~to
+?<4Str$	?<4«Str$»
+extnextEndprint/>.even4^	extnextEndprint/>.even4^
+LSL _<left$-even8 even4)	«LSL» _<«Left$»-«Even8» «Even4»)
+>toeven<^amiga2date_0:	>toeven<^«AMIGA»2date_0:
+ab4log2edit$	ab4«Log»2«Edit$»
+/;ab9	/;ab9
+?:@logfe'?even4	?:@logfe'?«Even4»
+LSL.	«LSL».
+10editnext.fe1LSLnextnextStr$	10editnext.fe1LSLnextnextStr$
+to$LSL	«To»$LSL
+,ext	,«EXT»
+ext!even4if_delay_ifdelay_"^@	«EXT»!«Even»4if_delay_ifdelay_"^@
+(=#left$[<	(=#«Left$»[<
+delay_ even8next0;log	«Delay_» «Even»8«Next»0;log
+;4(=+)	;4(=+)
+amiga2date_*;:printPrint<ab	«AMIGA»2date_*;:printPrint<ab
+g<<%even4	g<<%«Even4»
+/#left$	/#«Left$»
+Endnext0-~	Endnext0-~
+:xfe#}.	:xfe#}.
+#2'.2  .1	#2'.2  .1
+even8left$*"_|&[}	«Even»8«Left$»*"_|&[}
+zeven8extext	zeven8extext
+'%if_<<	'%if_<<
+even410	«Even4»10
+?xleft$_g	?xleft$_g
+\10>Print2=	\10>«Print»2=
+<<"<	<<"<
+"] even	"] even
+%End*log10\	%«End»*«Log10»\
+x4edit\;	x4«Edit»\;
+|`	|`
+1a	1a
+Str$"";;	«Str$»"";;
+@'	@'
+.?#'	.?#'
+{#gamiga:printlog|a00	{#gamiga:printlog|a00
+"delay_abg'a12amiga2date_>amiga2date_	"delay_abg'a12amiga2date_>amiga2date_
+)( edit|/edit$"=_"	)( «Edit»|/«Edit$»"=_"
+}LSL*Print`delay_}	}«LSL»*«Print»`«Delay_»}
+a:fenextWaitTOF_);&	a:fenextWaitTOF_);&
+"amiga}delay_2	"amiga}delay_2
+left$ab.-"z~;g	left$ab.-"z~;g
+10next&aleft$Str$	10«Next»&aleft$Str$
+next.;%Str$,	«Next».;%Str$,
+amiga2date__ amiga2date_print/edit9<<\log	«AMIGA»2date__ «AMIGA»2date_print/«Edit»9<<\log
+even4ab.	«Even»4ab.
+1*left$	1*«Left$»
+Print"	«Print»"
+"edit$.End&Str$/]{(amiga	"edit$.End&Str$/]{(amiga
+adelay_'x~edit amiga2date_2?.	adelay_'x~«Edit» «AMIGA»2date_2?.
+ ] 10=g	 ] 10=g
+2+a(	2+a(
+_Str$?$edit2	_Str$?$edit2
+9log	9«Log»
+,(?"WaitTOF_{]Print[	,(?"WaitTOF_{]Print[
+.?next	.?«Next»
+amigadelay_.+	amigadelay_.+
+ gedit$$	 gedit$$
+.*ext>x	.*«EXT»>x
+to$@?amiga2date_<<evena%even(	«To»$@?«AMIGA»2date_<<evena%«Even»(
+$<;.ext12 editedit`	$<;.ext12 editedit`
+;'*+4|'$	;'*+4|'$
+04.if;^log10	04.if;^log10
+%+$<./feedit$edit$)	%+$<./feedit$edit$)
+/=0	/=0
+,zPrinttodelay_a	,zPrinttodelay_a
+End"LSL	«End»"LSL
+<gedit$	<gedit$
+;^[	;^[
+#+"	#+"
+Print?delay_g	«Print»?delay_g
+(+	(+
+_+even8Printeven8("[ext)	_+«Even»8Printeven8("[ext)
+}ab	}ab
+!'<}even8\\amiga	!'<}«Even8»\\amiga
+@]10$|9[print	@]10$|9[«Print»
+(next	(«Next»
+[@&)=ab10[	[@&)=ab10[
+"$even4$?)${LSLeven4	"$even4$?)${LSLeven4
+<$$[edit	<$$[«Edit»
+_|_	_|_
+/$	/$
+xamiga}_	xamiga}_
+<[left$toLSL12.z	<[left$toLSL12.z
+(#1^	(#1^
+$_	$_
+_%	_%
+@~aabStr$_\@)	@~aabStr$_\@)
+1_1!even4%|nextevenx10	1_1!«Even4»%|nextevenx10
+a' |<<1109	a' |<<1109
+even4$edit~_g	«Even4»$edit~_g
+even\2- ifStr$]}x	«Even»\2- ifStr$]}x
+even4z<:{ 212.[	«Even»4z<:{ 212.[
+?$ext1	?$ext1
+ feStr$}Str$!	 feStr$}«Str$»!
+z`(z,|~4>if	z`(z,|~4>«If»
+ ,= log10/	 ,= «Log10»/
+";$xlog	";$xlog
+;\%amiga2date_/$*ifab	;\%amiga2date_/$*ifab
+-next1edit($~to	-«Next»1«Edit»($~«To»
+.[0[left$extleft$ !+]	.[0[left$extleft$ !+]
+?$	?$
+='%?0.delay_Str$left$	='%?0.delay_Str$left$
+?(WaitTOF_*?10x-	?(«WaitTOF_»*?10x-
+*|/if=	*|/«If»=
+nexteven4*{ .)+	nexteven4*{ .)+
+;Str$	;Str$
+log10_a	«Log»10_a
+amiga$Str$x%=to/to	«AMIGA»$Str$x%=«To»/«To»
+# `toStr$Str$z)"	# `toStr$Str$z)"
+12a@1!_ext"ifz{	12a@1!_ext"ifz{
+]/@{x10g120	]/@{x10g120
+ log%g$))&	 «Log»%g$))&
+"&4next|-_>:%	"&4next|-_>:%
+&edit$delay_if12*_even8{next#	&«Edit»$delay_if12*_even8{«Next»#
+ $$even4=`editdelay_	 $$«Even4»=`editdelay_
+%=ifStr$even4	%=ifStr$even4
+'!\'	'!\'
+logEnd+	logEnd+
+ \WaitTOF_	 \WaitTOF_
+LSLPrint(edit-LSL=WaitTOF_Str${	LSLPrint(«Edit»-«LSL»=WaitTOF_Str${
+abif>log10:	abif>«Log10»:
+|fe &next<<0editz(	|fe &«Next»<<0editz(
+*{9	*{9
++10_even4}[$WaitTOF_:a	+10_even4}[$WaitTOF_:a
+even.felog10#%[	«Even».felog10#%[
+}LSL	}«LSL»
+log10?	«Log10»?
+/\=feStr$	/\=feStr$
+:printto$],	:printto$],
+]`log10^10 log10__`	]`«Log10»^10 «Log»10__`
+left$+{<	«Left$»+{<
+0 10z|~fe[	0 10z|~fe[
+'|=LSL9 zamiga2date_	'|=«LSL»9 zamiga2date_
+Printprint&	Printprint&
+=""_ (10[<"_	=""_ (10[<"_
+:Str$z	:Str$z
+10x	10x
+feg[" log	feg[" log
+-,{<ifxg ~'	-,{<ifxg ~'
+ext"$~	«EXT»"$~
+41even8left$even	41«Even»8left$even
+{$	{$
+to?a	«To»?a
+!ab/,.ab12 WaitTOF_+	!ab/,.ab12 «WaitTOF_»+
+delay_._	«Delay_»._
+129$+-=even4@?edit$	129$+-=«Even4»@?«Edit$»
+`Print!&%"[){	`«Print»!&%"[){
+even4left$LSL	«Even»4left$LSL
+-a$ext* End.?	-a$ext* «End».?
+@_z>fe	@_z>fe
+{even8	{«Even8»
+"zfe	"zfe
+ log10`	 «Log10»`
+End#/	«End»#/
+fe%left$&a4even8	fe%«Left$»&a4«Even8»
+nextnexteven8<2=$End#{(	nextnexteven8<2=$End#{(
+--	--
+" glog10#ab;&>2~	" glog10#ab;&>2~
+zext	zext
+/{End^2"10ab}	/{«End»^2"10ab}
+printfe."<edit).	printfe."<edit).
+@<printdelay_~/.]	@<printdelay_~/.]
+09fe	09fe
+delay_even4;\"</10<<	delay_even4;\"</10<<
+^}xWaitTOF_""\fe$End	^}xWaitTOF_""\fe$End
+to"0even4 {\	«To»"0even4 {\
+x~"$`delay_	x~"$`delay_
+_left$("	_left$("
+Print<<	«Print»<<
+xifeven4	xifeven4
+;ab	;ab
+Print"	«Print»"
+$")"4Print	$")"4Print
+#g_~")	#g_~")
+z_left$.Print"amiga2date_amiga=	z_left$.«Print»"amiga2date_amiga=
+..>{10)amigaprint	..>{10)amigaprint
+ifeven	ifeven
+<g <<Print[	<g <<«Print»[
+ab?.End[0print	ab?.End[0«Print»
+%_	%_
+WaitTOF_}edit$amiga2date_(End<<	«WaitTOF_»}«Edit»$amiga2date_(«End»<<
+[_"&edit$_	[_"&edit$_
+:\%extprint"xlog	:\%extprint"xlog
+->/`}g	->/`}g
+left$!xabfeEnd#*`	«Left$»!xabfeEnd#*`
+[left$+_}{amiga	[«Left$»+_}{«AMIGA»
+a*~"even8	a*~"even8
+4#!,print*edit$	4#!,«Print»*«Edit$»
+$|amiga "~.	$|«AMIGA» "~.
+\&log<delay_even8left$>	\&«Log»<delay_even8«Left$»>
++print9'.+	+«Print»9'.+
+delay_?edit$ WaitTOF_.$"	«Delay_»?«Edit$» «WaitTOF_».$"
+edit' /]<	«Edit»' /]<
++print;)$left$x_Print	+«Print»;)$left$x_Print
+Print%012	«Print»%012
+ext12>edit] {ext?'	«EXT»12>«Edit»] {«EXT»?'
+*`~9{?edit$]	*`~9{?«Edit$»]
+$4>edit$Endifab'Str$even8	$4>«Edit»$Endifab'Str$even8
+10^10ext	10^10«EXT»
+(`-^49}	(`-^49}
++amiga2date_even% @}Endleft$	+«AMIGA»2date_even% @}Endleft$
+print |left$;Str$fe left$	«Print» |«Left$»;Str$fe left$
+|"_*-End	|"_*-End
+2to; LSL:]/)	2«To»; LSL:]/)
+Str$4even8[	«Str$»4«Even8»[
+ifa%2?@amiga2date_if%z	ifa%2?@«AMIGA»2date_if%z
+g^zeven4LSLamiga2date_*evenleft$	g^zeven4LSLamiga2date_*evenleft$
+WaitTOF_$	«WaitTOF_»$
+/<<to	/<<«To»
+ifeven4	ifeven4
+#+44[	#+44[
+2\if_?print:?left$12	2\if_?«Print»:?«Left$»12
+4left$'ext.%	4«Left$»'«EXT».%
++'amiga .to10_ifamiga2date_log	+'«AMIGA» .to10_ifamiga2date_log
+$%\print,edit	$%\print,«Edit»
+<}]'$log10even8[](	<}]'$log10«Even8»[](
+>-left$log);Print?feWaitTOF_	>-left$log);Print?feWaitTOF_
+fe}|felog01	fe}|felog01
+"ab9\%_edit$"	"ab9\%_edit$"
+Str$*amiga2date_/!edit$	«Str$»*«AMIGA»2date_/!«Edit$»
+ifa%10	ifa%10
+ab2	ab2
+10(.9fe2to.ext'	10(.9fe2«To».ext'
+even4=<&	«Even4»=<&
+amiga.z=,	«AMIGA».z=,
+a{left$next"{	a{left$n«EXT»"{
+)'a[edit	)'a[«Edit»
+2Str$|12&	2«Str$»|12&
+ /	 /
+edit".Print$\even8to10<<	«Edit»".Print$\even8to10<<
+even4x	«Even»4x
+even8'^even8!-%	«Even8»'^«Even8»!-%
+  <2'LSL]amiga%ext	  <2'«LSL»]«AMIGA»%«EXT»
+`0amiga	`0«AMIGA»
+'!	'!
+"LSLPrintprintlog10? ~	"LSLPrintprintlog10? ~
+@even>.even4 zLSL	@«Even»>.even4 zLSL
+9nextext$	9nextext$
+ifeditPrint=	ifeditPrint=
+|Printeven<+4	|Printeven<+4
+'{!	'{!
+[4<< Str$}/4g'	[4<< «Str$»}/4g'
+next"<amiga2date_!>|log10(/	«Next»"<amiga2date_!>|log10(/
+gedit$amiga2date_{	gedit$amiga2date_{
+/9"& &geven8if@	/9"& &geven8if@
+'^@"%$2=	'^@"%$2=
+?x{$&{	?x{$&{
+"%\amiga2date_even8exteven	"%\amiga2date_even8exteven
+`"4=++%	`"4=++%
+delay_4^print"aba'zto	«Delay_»4^«Print»"aba'zto
+,=feamiga2date_WaitTOF_",(print*@	,=feamiga2date_WaitTOF_",(print*@
+`next}ifz_	`«Next»}ifz_
+)even4Str$ 0^][<"log10	)«Even»4«Str$» 0^][<"log10
+&@LSL<even4)	&@«LSL»<«Even4»)
+:.amiga'	:.amiga'
+$]delay_End%extEnd	$]delay_End%extEnd
+even4>ext1	«Even4»>«EXT»1
+even8 }$'[/ !	«Even8» }$'[/ !
+amiga10	«AMIGA»10
+LSL%(	«LSL»%(
+delay_,_%~{even8z	«Delay_»,_%~{«Even»8z
+$even$912!	$even$912!
+LSL&* .#abeven8)if2	«LSL»&* .#abeven8)«If»2
+"<delay_! printprint	"<delay_! printprint
+,%,10LSL print	,%,10«LSL» «Print»
+editedit10log10edit<<z%+	editedit10«Log»10«Edit»<<z%+
+amiga2date_10WaitTOF_	«AMIGA»2date_10«WaitTOF_»
+edit\amiga2date_	«Edit»\amiga2date_
+ za next["	 za «Next»["
+}`{/left$#$toWaitTOF_	}`{/«Left$»#$toWaitTOF_
+)even4^<!\:even=	)«Even4»^<!\:«Even»=
+*even$fe`/$9 \	*«Even»$fe`/$9 \
+fe^	fe^
+.2/	.2/
+WaitTOF_[&12a; ab	«WaitTOF_»[&12a; ab
+delay_@next?\}WaitTOF_\	«Delay_»@«Next»?\}«WaitTOF_»\
+\^ifWaitTOF_*"|4,'	\^ifWaitTOF_*"|4,'
+amiga2date_log	«AMIGA»2date_log
+LSLlog10ext	LSLlog10«EXT»
+-xif	-xif
+g19~ab	g19~ab
+"to2Str$?ab#x	"to2Str$?ab#x
+10edit122:delay_{10-edit	10«Edit»122:«Delay_»{10-«Edit»
+~ print#	~ «Print»#
+121010<log10amiga2date__~$<<	121010<«Log»10«AMIGA»2date__~$<<
+printif:#Str$a{amiga^	printif:#Str$a{«AMIGA»^
++extfe	+extfe
+Str$2feto.$'	«Str$»2feto.$'
+"a+fe	"a+fe
+&""}amiga2date_	&""}«AMIGA»2date_
+10)z'|'	10)z'|'
+$200edit$edit	$200edit$edit
+amiga.a /}$'0	«AMIGA».a /}$'0
+|even8evenamiga>evenamiga@Print	|«Even»8evenamiga>evenamiga@«Print»
+}fe1todelay_LSLeven4nextevenedit&	}fe1todelay_LSLeven4nextevenedit&
+-Printfe*	-Printfe*
+"left$Printprint]0_	"left$Printprint]0_
+"left$to	"left$to
+2next	2«Next»
+$ ab~;	$ ab~;
+edit$g._x)~	«Edit»$g._x)~
+"z <</$	"z <</$
+ext nexteven4WaitTOF_amiga]left${|if	«EXT» nexteven4WaitTOF_amiga]«Left$»{|«If»
+`left$even=,z`	`left$even=,z`
+!extifLSL~_next(	!extifLSL~_next(
+edit$}eveneven4$	«Edit$»}eveneven4$
+ext$ext`abeven@	«EXT»$ext`abeven@
+log WaitTOF_#	«Log» «WaitTOF_»#
+9if*	9«If»*
+log10feleft$	«Log»10feleft$
+2printamiga2date_;LSL<	2printamiga2date_;LSL<
+-evenedit$"ext12 /	-evenedit$"«EXT»12 /
+,~:if	,~:«If»
+delay_z +to	delay_z +«To»
+]"(20-;"amiga	]"(20-;"«AMIGA»
+even4-;LSL0amiga	«Even4»-;LSL0amiga
+9WaitTOF_log$;_	9WaitTOF_log$;_
+amiga2date_\fe^10x	«AMIGA»2date_\fe^10x
+4 1	4 1
+<<;^evenlog"^'	<<;^evenlog"^'
+next!;ab]`){.	«Next»!;ab]`){.
+$ _*	$ _*
+feWaitTOF_even8log9fetoax-.	feWaitTOF_even8«Log»9fetoax-.
+1+ab	1+ab
+print$if edit$even4%delay_even8	«Print»$if «Edit»$even4%delay_even8
+ aPrint" +=%~	 aPrint" +=%~
+?}print	?}«Print»
+"zLSL	"zLSL
+}-Endg.2_LSLeven4Print	}-Endg.2_LSLeven4«Print»
+10z	10z
+amiga\"20ext$	«AMIGA»\"20ext$
+$LSLx}next<<0	$LSLx}«Next»<<0
+amiga(>|x)9]_:	«AMIGA»(>|x)9]_:
+amigaStr$	amigaStr$
+]\	]\
+9even8	9«Even8»
+{&| Str$[`LSLnext'	{&| «Str$»[`LSLnext'
+"x*	"x*
+( edit$amiga2date_	( «Edit»$amiga2date_
+ab0log10&\	ab0«Log10»&\
+[>1	[>1
+<log10ab010,	<«Log»10ab010,
+{End<even8_#.	{«End»<«Even»8_#.
+even4=4	«Even4»=4
+ @"log	 @"log
+End&<<	«End»&<<
+]log10to.zedit$g	]«Log»10«To».zedit$g
+%even4even$12}print	%«Even»4«Even»$12}«Print»
+if0even8<<=[]left$.=_	«If»0«Even8»<<=[]«Left$».=_
+10Print$22\	10«Print»$22\
+~ab_log10_Str$/	~ab_log10_Str$/
+Print12{	«Print»12{
+)~z10/ifto$a	)~z10/ifto$a
+ $Printamiga^	 $Printamiga^
+$even4+ext [next$.4&	$even4+«EXT» [«Next»$.4&
+10log10edit$`|$even,>	10«Log»10«Edit$»`|$even,>
+#\EndWaitTOF_10}	#\EndWaitTOF_10}
+/) Str$%"logamiga2date_	/) «Str$»%"logamiga2date_
+>gStr$z.,if	>gStr$z.,«If»
+gStr$"'WaitTOF_&~$	gStr$"'«WaitTOF_»&~$
+edit$ ifg	«Edit$» ifg
+<print+WaitTOF_0	<«Print»+«WaitTOF_»0
+edit$ log_@fedelay_'^"$	«Edit$» log_@fedelay_'^"$
+fe!|.zext9	fe!|.zext9
+amigaedit%"<<z"editeven8(Print	amigaedit%"<<z"editeven8(«Print»
+.'ext.@*[	.'«EXT».@*[
+}'	}'
+<<-	<<-
+if &left$10left$}aeditabeven8	«If» &«Left$»10«Left$»}aeditabeven8
+_.Str$	_.Str$
+even4g	«Even»4g
+!<<delay_;	!<<«Delay_»;
+$PrintWaitTOF_$WaitTOF_even8even8EndPrintextx	$PrintWaitTOF_$WaitTOF_even8«Even»8EndPrintextx
+gext:print,WaitTOF_	gext:«Print»,«WaitTOF_»
+<<geven8amiga2date_gedit$print	<<geven8«AMIGA»2date_gedit$print
+0 &.[*)ab"even410	0 &.[*)ab"even410
+:left$ext'Endprinteven8	:left$ext'Endprinteven8
+  [%amiga[$ab#	  [%«AMIGA»[$ab#
+10 *delay_g	10 *delay_g
+-even812WaitTOF_}	-«Even8»12«WaitTOF_»}
+{even4/%a,	{«Even4»/%a,
+,;	,;
+(even4("/Str$$-2amiga+	(«Even4»("/Str$$-2amiga+
+=2!edit$even8&$	=2!«Edit»$even8&$
+12>even4z^edit.	12>«Even»4z^«Edit».
+@End}(even8Str$'<amigaeven4	@«End»}(«Even»8«Str$»'<amigaeven4
+12>$next	12>$n«EXT»
+,10x9even	,10x9«Even»
+";$"amiga	";$"«AMIGA»
+ifaleft$]9-)	ifaleft$]9-)
+to-Str$.-	«To»-«Str$».-
+#_^101	#_^101
+@.?%@"WaitTOF_z	@.?%@"WaitTOF_z
+012-LSL$/	012-«LSL»$/
+-WaitTOF_log	-WaitTOF_log
+(End	(«End»
+logEndg{delay_fedelay_ (4	logEndg{delay_fedelay_ (4
+{End<; $"edit$	{«End»<; $"edit$
+edit<<amiga	«Edit»<<«AMIGA»
+even_$even4_	even_$even4_
+Str$|"}even8%"+extlog	«Str$»|"}even8%"+extlog
+fe_	fe_
+4<	4<
+2$x~log"1 Str$"	2$x~«Log»"1 Str$"
+WaitTOF__to=$g 2?	WaitTOF__to=$g 2?
+`amiga2date_ifif"/<<	`«AMIGA»2date_ifif"/<<
+log10amigaamiga2date_}*	«Log»10amigaamiga2date_}*
+~g|	~g|
+12$*$,=/	12$*$,=/
+log10*<exteven=	«Log10»*<exteven=
+LSL@"@"~	«LSL»@"@"~
+even4+"%~ {<nexteven8"	«Even4»+"%~ {<nexteven8"
+, _.End_< !	, _.End_< !
+10"*	10"*
+0$if>print=.*#	0$if>«Print»=.*#
+~left$delay_ ^z&.<<	~left$delay_ ^z&.<<
+^edit ();	^«Edit» ();
+0log10evenedit$End	0«Log»10evenedit$End
+,"Endextx`=+12print	,"Endextx`=+12print
+left$*delay_	«Left$»*«Delay_»
+>amigaprintleft$	>amigaprintleft$
+a%;abamiga2date_(>	a%;abamiga2date_(>
+"ext_Str$",`z	"ext_Str$",`z
+"&LSL	"&LSL
+ delay_$}edit&@>#	 «Delay_»$}«Edit»&@>#
+if@|12@End,log10	«If»@|12@«End»,«Log10»
++even.even8ab*9~"WaitTOF_even8	+«Even».even8ab*9~"WaitTOF_even8
+& even8even=.	& «Even»8«Even»=.
+*LSLeditStr$"$$=_|12	*LSLeditStr$"$$=_|12
+_+(2left$$12\)	_+(2«Left$»$12\)
+$^	$^
+z`End]	z`«End»]
+amigaa "	amigaa "
+log10 Str$*even amiga2date_	«Log10» «Str$»*«Even» «AMIGA»2date_
+even4aLSL""?amiga	«Even»4aLSL""?«AMIGA»
+(`"Endzamigaz$$}	(`"Endzamigaz$$}
+ "delay_"x?/!_	 "delay_"x?/!_
+")0even4editprintEnd	")0even4editprintEnd
+delay_~1;:WaitTOF_.,	«Delay_»~1;:WaitTOF_.,
+&(^	&(^
+x<#	x<#
+)amiga2date_ Print	)«AMIGA»2date_ «Print»
+WaitTOF_logStr$@~10<<	WaitTOF_logStr$@~10<<
+log10left$log10<	«Log»10left$log10<
+"editEndeveng0	"editEndeveng0
+., #/" ifEnd=	., #/" ifEnd=
+]?	]?
+editLSL}[,0 (Str$nextto	editLSL}[,0 (Str$nextto
+[ feg	[ feg
+*$`0]extPrintedit_0	*$`0]extPrintedit_0
+amiga2date_"4ext2	«AMIGA»2date_"4ext2
+:even8edit${2_?`$log4	:«Even»8«Edit$»{2_?`$log4
+9x#	9x#
+!LSL$$	!«LSL»$$
+2`'@exteven8#	2`'@exteven8#
+ab`<<-	ab`<<-
+!'9edit	!'9«Edit»
+|End]	|«End»]
+print-LSL log	«Print»-«LSL» «Log»
+x `$g!&,	x `$g!&,
+amiga2date_g12	«AMIGA»2date_g12
+ &_ to2_g?	 &_ «To»2_g?
+`log	`«Log»
+;.edit edit$	;.edit edit$
+exteven4left$$delay_ext12+ even	exteven4«Left$»$delay_ext12+ «Even»
+gPrint<amiga2date_<}/+	gPrint<«AMIGA»2date_<}/+
+._even8@12print	._even8@12«Print»
+ End_12`log10	 End_12`«Log10»
+$]<<>/9$<	$]<<>/9$<
+}'edit$#*	}'«Edit$»#*
+0if_..if	0if_..if
+z<<ab<\/	z<<ab<\/
+log0?	«Log»0?
+$0ab'amiga:.`2$End	$0ab'«AMIGA»:.`2$End
+|-	|-
+*ab<even8`|/]	*ab<«Even8»`|/]
+even8$2]	«Even8»$2]
+40< left$)	40< «Left$»)
+logamiga10<<??\;fe<<if	logamiga10<<??\;fe<<if
+x^amiga$LSL 1next >;	x^«AMIGA»$LSL 1«Next» >;
+print%a	«Print»%a
+4$9%}a! `~Str$	4$9%}a! `~«Str$»
+)delay_ _|{x^	)«Delay_» _|{x^
+WaitTOF_$}&WaitTOF_*	«WaitTOF_»$}&«WaitTOF_»*
+:amiga$):End"($/]	:«AMIGA»$):«End»"($/]
+10)%+<<.	10)%+<<.
+))<<("!"	))<<("!"
+ext10 .	«EXT»10 .
+">-{.WaitTOF_left$	">-{.WaitTOF_left$
+ab$ 9	ab$ 9
+'to# <ext	'«To»# <«EXT»
+>"amiga{!	>"amiga{!
+1_	1_
+,12amiga2date_log.$(,WaitTOF_next>	,12«AMIGA»2date_log.$(,WaitTOF_next>
+2WaitTOF_nextEnd$+	2WaitTOF_nextEnd$+
+ext}1012],left$?	«EXT»}1012],«Left$»?
+even4editlog102log>even)]	«Even»4editlog102«Log»>«Even»)]
+_12\End	_12\End
+>$\|amiga|,	>$\|«AMIGA»|,
+#$za	#$za
+ '[/ab?#*0	 '[/ab?#*0
+nextfe!_\>.}amiga	nextfe!_\>.}«AMIGA»
+!g>@\_	!g>@\_
+>edit . "$	>«Edit» . "$
+~; .'amiga2date_>next	~; .'amiga2date_>next
+/1log	/1«Log»
+),Str$|if$	),«Str$»|«If»$
+$<_{^|ab	$<_{^|ab
+{zLSL`	{zLSL`
+)amiga2date_	)«AMIGA»2date_
+extevenab	extevenab
+ }\ Print$%$	 }\ «Print»$%$
+$?ab	$?ab
+@@End/WaitTOF_amiga2date_End0even4print	@@«End»/WaitTOF_amiga2date_End0«Even»4«Print»
+extz&&.fe	extz&&.fe
+feEnd2;LSLStr$LSL	feEnd2;LSLStr$LSL
+WaitTOF_-even40.g[($,4	«WaitTOF_»-«Even4»0.g[($,4
+even8}={to1	«Even8»}={«To»1
+zif.]~even410&	zif.]~«Even4»10&
+log10if]fe	«Log»10«If»]fe
+-feeven__`~"$	-feeven__`~"$
+z$<ab0printleft$	z$<ab0printleft$
+even4even	«Even»4«Even»
+edit${)	«Edit$»{)
+x,"_1<<editz	x,"_1<<editz
+&!|	&!|
+)LSL<<12ext%^2:aab	)«LSL»<<12«EXT»%^2:aab
+delay_;<<"_amiga">"$amiga2date_	«Delay_»;<<"_amiga">"$amiga2date_
+End;"delay_.abeven10Str$~	«End»;"delay_.abeven10Str$~
+log#,#1amiga2date_Print	«Log»#,#1«AMIGA»2date_Print
+edita'$g}^ WaitTOF_log10/	edita'$g}^ WaitTOF_log10/
+4.,gamiga$<<	4.,gamiga$<<
+%~print&2evenLSL<<10{End	%~«Print»&2evenLSL<<10{«End»
+.amiga$toamiga2date_,Str$.	.amiga$toamiga2date_,«Str$».
+^-to	^-«To»
+a!nexteven8]amiga	a!nexteven8]«AMIGA»
+_12$g	_12$g
+$WaitTOF_,log10next%1left$z{	$WaitTOF_,«Log»10«Next»%1left$z{
+&even8^4fe?<<_	&«Even8»^4fe?<<_
+10"lognext9amiga2date_>!	10"lognext9amiga2date_>!
+delay_@	«Delay_»@
+ '\;%_"log10	 '\;%_"log10
+"#if|	"#if|
+2ext LSL{z;"129>	2«EXT» «LSL»{z;"129>
++{fe@_$$2>	+{fe@_$$2>
+EndamigaPrint]amiga2date_2nexta]$	EndamigaPrint]«AMIGA»2date_2nexta]$
+\amiga2date_ g]/ext<< Str$if	\amiga2date_ g]/«EXT»<< Str$if
+:if`	:«If»`
+'01	'01
+*even810(End"	*«Even8»10(«End»"
+-12.\End*<<`..	-12.\End*<<`..
+Str$;}ab	«Str$»;}ab
+]log10$left$WaitTOF_ }>&]	]«Log10»$left$WaitTOF_ }>&]
+g"Endifeven}[	g"Endifeven}[
+}next^	}«Next»^
+a< fe$edit$9@*	a< fe$edit$9@*
+_log{:}xLSL<<:	_log{:}xLSL<<:
+>(@%,! ]'$if	>(@%,! ]'$if
+,>10	,>10
+/log10$Print`LSLlog10	/«Log10»$Print`LSLlog10
+*Printprintz	*Printprintz
+print}print12$'109	«Print»}«Print»12$'109
+;fe^$<.next|?	;fe^$<.next|?
+Print.$amiga2date_@}	«Print».$amiga2date_@}
+End+} -2'edit$	«End»+} -2'«Edit$»
+12@.log10?=Endamiga2date_delay_"	12@.log10?=Endamiga2date_delay_"
+12\	12\
+amiga2date_10$/	«AMIGA»2date_10$/
+eveneven%g[	eveneven%g[
+ .[:\amiga2date_	 .[:\amiga2date_
+abedit{	abedit{
+04_z^x<<ifWaitTOF_	04_z^x<<ifWaitTOF_
+~<<2*even	~<<2*«Even»
+,../	,../
+End  |::$1!	«End»  |::$1!
+x+: amiga2date_9	x+: «AMIGA»2date_9
+10"~1@1even4/]9	10"~1@1even4/]9
+a/>"/delay_[%printLSL	a/>"/delay_[%printLSL
+to^,+1amigato	«To»^,+1amigato
+edit$\Print!$delay_\delay_*WaitTOF_	«Edit$»\Print!$delay_\delay_*«WaitTOF_»
+`nextprintWaitTOF_%ab+$"ext	`nextprintWaitTOF_%ab+$"«EXT»
+@@fePrint	@@fePrint
+=WaitTOF_	=«WaitTOF_»
++@1}$"edit$.	+@1}$"«Edit$».
+;4\,"	;4\,"
+g`{	g`{
+ tolog10>even100	 tolog10>«Even»100
+amiga$4,1)	«AMIGA»$4,1)
+editeditlog`=!nextdelay_if	editeditlog`=!nextdelay_if
+edit$log<<left$12"even81log]left$	«Edit»$log<<«Left$»12"even81log]left$
+xdelay_:	xdelay_:
+ablog^"	ablog^"
+=4	=4
+$LSLleft$"=x~gprinteven4,	$LSLleft$"=x~gprinteven4,
+)log10edit	)«Log»10«Edit»
+?+	?+
+10if]^edit"	10«If»]^«Edit»"
+$WaitTOF_~412 4amiga2date_#@	$WaitTOF_~412 4«AMIGA»2date_#@
+%{"{	%{"{
+ log10editfe|if;_	 «Log»10editfe|«If»;_
+print 1zWaitTOF_/9WaitTOF_ext	«Print» 1zWaitTOF_/9WaitTOF_ext
+abStr$left$!}]Endab{==	abStr$left$!}]Endab{==
+evenz4"to{.-log10[	evenz4"to{.-log10[
+ log	 «Log»
+"$) feLSL if	"$) feLSL if
+".LSL_delay_log10a	".LSL_delay_log10a
+x=)&Str$glog10^next	x=)&Str$g«Log10»^«Next»
+%.`WaitTOF_`"@ amigafe	%.`«WaitTOF_»`"@ amigafe
+  LSL<<edit$..ifgaedit	  «LSL»<<«Edit$»..ifgaedit
+.0[/WaitTOF_if.End	.0[/WaitTOF_if.End
+)/=2?-even[even8%	)/=2?-«Even»[«Even8»%
+@.edit$WaitTOF_a$_}	@.edit$WaitTOF_a$_}
+LSLto	LSLto
+;1$delay_ _	;1$delay_ _
+even8LSL.left$fe<1a10)if	«Even»8«LSL».left$fe<1a10)«If»
+4|9-	4|9-
+<<LSL:-@.a %;even4	<<«LSL»:-@.a %;even4
+evenxlogleft$to2")	evenxlogleft$to2")
+LSL2gg@4!=	«LSL»2gg@4!=
+left$}*$[12	«Left$»}*$[12
+ ext4even8`\	 «EXT»4«Even8»`\
+:iflog10|g)LSL|4"	:iflog10|g)«LSL»|4"
+evenz%log10=WaitTOF_	evenz%«Log10»=«WaitTOF_»
+LSL*@&)extWaitTOF_	«LSL»*@&)extWaitTOF_
+amiga2date_z|*log10	«AMIGA»2date_z|*«Log10»
+next>.12left$12_@$*log10	«Next»>.12«Left$»12_@$*«Log10»
+delay_delay_if929{-.	delay_delay_if929{-.
+9\^x:	9\^x:
+}>:feab10~WaitTOF_amiga2date_amiga2date_amiga2date_	}>:feab10~WaitTOF_amiga2date_amiga2date_amiga2date_
+>|}%^"}},	>|}%^"}},
+%!]" even4g<]4	%!]" even4g<]4
+_if&"	_if&"
+."|#End>even8fe 1	."|#End>even8fe 1
+x{abedit$^amiga(_?left$"	x{abedit$^«AMIGA»(_?«Left$»"
+Printzeven4LSL)2	Printzeven4«LSL»)2
+=xab ; ~94<	=xab ; ~94<
+#~ab|fe. delay_Printext	#~ab|fe. delay_Printext
+delay_\ ~(	«Delay_»\ ~(
+ext\%^	«EXT»\%^
+$}|9,	$}|9,
+"4delay_[}|$exteven8	"4delay_[}|$exteven8
+^LSL"(	^«LSL»"(
+?log10amiga2date_@Str$	?«Log»10«AMIGA»2date_@«Str$»
+$felog10edit$9even4'+	$felog10«Edit$»9«Even4»'+
+'>edit\;=fe	'>«Edit»\;=fe
+12evendelay_~$$if	12evendelay_~$$«If»
+edit$9	«Edit$»9
+|^{{	|^{{
+ LSLto	 LSLto
+log10'next<>logleft$=ext*	«Log10»'«Next»<>logleft$=«EXT»*
+~1)log10?]]<<@amiga2date_	~1)«Log10»?]]<<@«AMIGA»2date_
+Str$?	«Str$»?
+"=edit\"<< ext	"=edit\"<< «EXT»
+"|*Endnextg@	"|*Endnextg@
+amiga$ even4to4	«AMIGA»$ «Even»4«To»4
+=&!$$	=&!$$
+*! \%/edit"	*! \%/«Edit»"
+0even4even8	0«Even»4«Even8»
+> '*End$-=amiga2date_	> '*«End»$-=«AMIGA»2date_
+[to_}amiga	[to_}«AMIGA»
+: *_	: *_
+ext,]>%%evenlog10	«EXT»,]>%%evenlog10
+ '*10.%edit"	 '*10.%«Edit»"
+a&left$	a&«Left$»
+left$Str$Str$Print`edita120LSL	left$Str$Str$Print`edita120«LSL»
+$}>;)9=.-Str$even	$}>;)9=.-Str$even
+=log10print	=«Log»10«Print»
+[>"\	[>"\
+gStr$left$"|End	gStr$left$"|«End»
+([gLSL1..z10log10}	([gLSL1..z10«Log10»}
+WaitTOF_10&4$-	«WaitTOF_»10&4$-
+@-{'|10LSL.'~	@-{'|10«LSL».'~
+_+}to_amiga:."	_+}to_amiga:."
+`-xPrint End$}""\	`-xPrint «End»$}""\
+",<<2(	",<<2(
+ <?feeven~	 <?feeven~
+ @xLSL#	 @xLSL#
+-a_Print[*gg12editWaitTOF_	-a_Print[*gg12editWaitTOF_
+g"	g"
+#} 12_WaitTOF_&WaitTOF_4even8a	#} 12_WaitTOF_&«WaitTOF_»4«Even»8a
+^x_	^x_
+@'12 toedit$&even8$	@'12 toedit$&«Even8»$
+[<amiga/ even/1a<~	[<«AMIGA»/ «Even»/1a<~
+"!iffe$<<.\	"!iffe$<<.\
+printeditamiga2date_ *_"End	printeditamiga2date_ *_"End
+$>Print'-0ext+	$>«Print»'-0«EXT»+
+^"feab`_next<<&?	^"feab`_next<<&?
+1 ^1even8)even8^[~/	1 ^1«Even8»)«Even8»^[~/
+~$log%Str$$ext	~$log%«Str$»$ext
+edit edit$~to02	«Edit» «Edit$»~«To»02
+even<<even8a@10g(	«Even»<<«Even»8a@10g(
+#-4:`left$.~	#-4:`«Left$».~
+~{"\editamiga#'delay_$*	~{"\editamiga#'delay_$*
+4z1amigalog10	4z1amigalog10
+-even$9zto-.to	-«Even»$9z«To»-.to
+*@	*@
+&.left$nextPrintedit"amiga2date_even"$	&.left$nextPrintedit"amiga2date_even"$
+12/	12/
+WaitTOF_[even4	«WaitTOF_»[«Even4»
+1abPrint<<.2amiga2date_/2	1abPrint<<.2«AMIGA»2date_/2
+[amiga|tolog10)*2	[«AMIGA»|tolog10)*2
+aeven4{".=	aeven4{".=
+x'#	x'#
+?,amiganext	?,amiganext
+ Enddelay_"%2?	 Enddelay_"%2?
+Str$+delay_extlog	«Str$»+delay_extlog
+^edit@	^«Edit»@
+!,10even8*&WaitTOF_printedit#	!,10«Even8»*&WaitTOF_printedit#
+_fe$even<<Print$edit$	_fe$even<<«Print»$edit$
+ even8$even4]amiga2date_even	 «Even8»$even4]«AMIGA»2date_even
+ab";amiga2date_.4even8delay_1 >	ab";amiga2date_.4even8delay_1 >
+#/LSL9_^Print_	#/«LSL»9_^Print_
+ext>+'if?	«EXT»>+'«If»?
+2$&toif	2$&toif
+even80iflog10>a}4	«Even8»0iflog10>a}4
+ next,fe2left$edit$x#xa	 «Next»,fe2left$edit$x#xa
+_?LSL=0LSL$	_?«LSL»=0«LSL»$
+a"gnextab*log	a"gnextab*log
+ ~-	 ~-
+ !End,'	 !«End»,'
+nextto,LSLab, &[print	nextto,LSLab, &[«Print»
+xext1(! "#^nextamiga	xext1(! "#^nextamiga
+^4"	^4"
+toWaitTOF_fe<-even8	toWaitTOF_fe<-«Even8»
+ _next<!$$10*+	 _next<!$$10*+
+log)Printiffe|_=	«Log»)Printiffe|_=
+#"> @ab]	#"> @ab]
+4fenext$print@#@	4fenext$print@#@
+left$ 92even4`_!	«Left$» 92«Even4»`_!
+log10<<12	«Log10»<<12
+fe12*$9'	fe12*$9'
+ab!:+	ab!:+
+LSL$/evenEnd	«LSL»$/evenEnd
+if:), edit$>	«If»:), «Edit$»>
+:;));:next	:;));:next
+%<<if.\even8%>WaitTOF_`	%<<«If».\even8%>«WaitTOF_»`
+$even8;}9$:$	$even8;}9$:$
+0WaitTOF_^*	0«WaitTOF_»^*
+<print/]&x?!09Print	<«Print»/]&x?!09«Print»
+]xifg.!{	]xifg.!{
+ ./!$	 ./!$
+4@*if	4@*«If»
+[amiga2date_even4`';editprint	[«AMIGA»2date_even4`';editprint
+}|	}|
+feg$next0log:10_even8	feg$n«EXT»0«Log»:10_even8
+to<<"\/nextlog10^to.!	«To»<<"\/nextlog10^to.!
+ext2_""left$x	«EXT»2_""left$x
+"z	"z
+["to\nextif*0`ext	["to\nextif*0`ext
+WaitTOF_,0	«WaitTOF_»,0
+Endab$_?^ 1}toamiga	Endab$_?^ 1}toamiga
+ /even4\_ ,	 /«Even4»\_ ,
+1-fenext	1-fenext
+edit$<<<	«Edit$»<<<
+]*<_	]*<_
+z]12&zamiga>log10	z]12&zamiga>«Log10»
+10]log$	10]«Log»$
+<<|\:edit$,delay_:=<<	<<|\:«Edit$»,«Delay_»:=<<
+LSL$ext{12	«LSL»$ext{12
+Print[1a^edit$even	«Print»[1a^«Edit»$even
+,<12~0to|a	,<12~0«To»|a
+'<z"./ *	'<z"./ *
+log1amiga2date_	«Log»1«AMIGA»2date_
+even412log%12aStr$#!	«Even4»12«Log»%12aStr$#!
+.9<<$logamiga})[Str$	.9<<$logamiga})[«Str$»
+x Endprint!2editamiga2date_even?delay_	x Endprint!2editamiga2date_even?«Delay_»
+amigaeditLSL1*2;=[	amigaeditLSL1*2;=[
+ x,""WaitTOF_WaitTOF_>even4WaitTOF_	 x,""WaitTOF_WaitTOF_>«Even»4«WaitTOF_»
+^+amiga	^+«AMIGA»
+00ablog1log10Endprint)next	00ablog1«Log»10Endprint)«Next»
+{0next .to,<"~	{0«Next» .to,<"~
+= $~ab${if	= $~ab${«If»
+log9"WaitTOF_!!\-	«Log»9"WaitTOF_!!\-
+^left$~edit$10edit$logalogab	^«Left$»~«Edit$»10«Edit»$logalogab
+if ]amiga2date_$_$(	«If» ]«AMIGA»2date_$_$(
+log."editdelay_editlog	«Log»."editdelay_editlog
+$even4	$even4
+>~+editPrint\+$	>~+editPrint\+$
+edit"ext|LSL/Str$.toStr$even8	«Edit»"ext|LSL/Str$.toStr$even8
+,"/"	,"/"
+extdelay_{[.	extdelay_{[.
+fe$edit9 edit$	fe$edit9 «Edit$»
+feLSLWaitTOF_$,log|even4,10	feLSLWaitTOF_$,«Log»|«Even4»,10
+$.Str$__if10$log10	$.Str$__if10$log10
+even,	«Even»,
+%$&9^	%$&9^
+:*?End[/	:*?«End»[/
+10+)$$log.	10+)$$«Log».
+%left$!"	%«Left$»!"
+%if@$	%«If»@$
+LSL@edit$left$|log10^""*|	«LSL»@«Edit»$left$|«Log10»^""*|
+left$"#LSL`0\\|	«Left$»"#LSL`0\\|
+even8fe	«Even»8fe
+,LSL>\even8even4	,«LSL»>\even8«Even4»
+1WaitTOF_next;delay_End`$-	1WaitTOF_next;delay_End`$-
+ ?log10nextEnd"abz;	 ?«Log»10nextEnd"abz;
+;"End_z,	;"End_z,
+ext>">	«EXT»>">
+amiga`@ even4{Print@^	«AMIGA»`@ «Even4»{«Print»@^
+?[.delay_"0%log10print"	?[.delay_"0%log10print"
+ ,amiga<	 ,«AMIGA»<
+2 4(0^amiga]even8&	2 4(0^«AMIGA»]«Even8»&
+/edit$Str$?.>^1	/«Edit»$Str$?.>^1
+:1{&	:1{&
+log10ext_	«Log»10ext_
+-12]	-12]
+10amiga~WaitTOF_	10«AMIGA»~«WaitTOF_»
+"?4zfe110:	"?4zfe110:
+4 ,/-LSL""4	4 ,/-«LSL»""4
+[fe0?Print#log10%amiga2date_$End	[fe0?«Print»#«Log10»%«AMIGA»2date_$End
+WaitTOF_'edit99]	«WaitTOF_»'«Edit»99]
+2amiga2date_edit?? 2LSL	2«AMIGA»2date_edit?? 2«LSL»
+aamigaEndto&even<<x~	aamigaEndto&«Even»<<x~
+Endzprint|'`9}1:	Endzprint|'`9}1:
+(WaitTOF_$%WaitTOF_"=	(«WaitTOF_»$%«WaitTOF_»"=
+Print,End	«Print»,«End»
+?End &"amigafe? $	?«End» &"amigafe? $
+&printto+>ab\	&printto+>ab\
+ ^	 ^
+ab?) Str$	ab?) «Str$»
+?.-"#.ab	?.-"#.ab
+_)9*next,	_)9*«Next»,
+!\log10	!\log10
+even12	«Even»12
+amiga2date_edit$=@delay_even4next<<"	«AMIGA»2date_edit$=@delay_even4«Next»<<"
+109."	109."
+_ log10evenlog1012if"=zprint	_ «Log»10evenlog1012«If»"=zprint
+":printlog10 .	":printlog10 .
+ @??[|'ab-;	 @??[|'ab-;
+12:+WaitTOF_End_left$\~LSL	12:+WaitTOF_End_left$\~«LSL»
+log10log.if[ifprint/+	«Log»10«Log».if[ifprint/+
+evenedit$^]+even&/	evenedit$^]+«Even»&/
++_*)!"<	+_*)!"<
+{LSL_" ab"if/	{LSL_" ab"«If»/
+Str$%^	«Str$»%^
+&to0,[124	&«To»0,[124
+@$fe129 <<	@$fe129 <<
+`if.log10.even, !a	`«If».log10.even, !a
+=12Endamigax	=12Endamigax
+^ `if	^ `«If»
+2_ "|amiga	2_ "|amiga
+$"to	$"«To»
+even4?(	«Even4»?(
+!edit$	!«Edit$»
+if/	«If»/
+&$	&$
+even8##.$}0print_delay_	«Even8»##.$}0print_delay_
+left$#^<<a g	«Left$»#^<<a g
+"!edit$"even"	"!edit$"«Even»"
+']	']
+ 10amiga@;evenEnd10	 10«AMIGA»@;evenEnd10
+extedit$9End%.`<<z >	extedit$9End%.`<<z >
+(amiga])&<{/log""	(«AMIGA»])&<{/«Log»""
+print|>9#,*0	«Print»|>9#,*0
+.~iflog10<<>[	.~iflog10<<>[
+LSL !	«LSL» !
+"even8edit?adelay_1",toto	"even8edit?adelay_1",toto
+;:edit$	;:edit$
+;fezz`Str$amiga2date_910fe@	;fezz`Str$amiga2date_910fe@
+0fe_^$1	0fe_^$1
+1.(Print}12]feto	1.(«Print»}12]feto
+ ]edit$to* amiga2date_	 ]«Edit»$to* «AMIGA»2date_
+$LSLWaitTOF_{print +amigaeven8WaitTOF_4	$LSLWaitTOF_{«Print» +amigaeven8«WaitTOF_»4
+/.4_|to	/.4_|«To»
+? '19=)<[LSL(	? '19=)<[«LSL»(
+#Print)~",left$print+log10	#«Print»)~",left$print+log10
+.' &+|$%12	.' &+|$%12
+$geven4zdelay_	$g«Even»4zdelay_
+,{/9%	,{/9%
+=0(2	=0(2
++\@fe|'xeven	+\@fe|'xeven
+fex	fex
+"to$End%&	"to$End%&
+even:^Endedit<<|/~if$	«Even»:^Endedit<<|/~«If»$
+fe-felog;LSL`	fe-felog;LSL`
+/&next; $$Print$_	/&«Next»; $$Print$_
+$delay_ `log0LSL	$delay_ `«Log»0«LSL»
+End}9edit10	«End»}9«Edit»10
+&"amiga2date_ [	&"amiga2date_ [
+ printleft$nexteven8	 printleft$nexteven8
+-edit$$^ /left$edit%	-«Edit$»$^ /left$edit%
+;*??[_even8.fe/	;*??[_even8.fe/
+Endprint!	Endprint!
+~even8	~«Even8»
+log10_print1~"	«Log»10_print1~"
+~\even4^$1>if	~\even4^$1>«If»
+Str$xamiga2date_#edit$_`<_@	Str$x«AMIGA»2date_#«Edit»$_`<_@
+Print<?gext	«Print»<?gext
+\~9-.	\~9-.
+1>"(aeven},<Printedit$	1>"(aeven},<Printedit$
+=,|	=,|
+">$	">$
+'Endfe,!	'Endfe,!
+ amigafeg	 amigafeg
+edit print/\abamiga9fe'@	«Edit» «Print»/\abamiga9fe'@
+even8>even8(even8># Print)fe	«Even8»>«Even8»(«Even8»># «Print»)fe
+_9ext,"End	_9«EXT»,"End
+even42%	«Even4»2%
+;ab"_1;Str$amiga2date_`(	;ab"_1;Str$amiga2date_`(
+$$12*.<2a	$$12*.<2a
+even$	«Even»$
+(#g=g. fe"	(#g=g. fe"
+.'delay_	.'«Delay_»
+ [amiga2date_ z@12zextWaitTOF_:	 [«AMIGA»2date_ z@12zextWaitTOF_:
+'@(=>"	'@(=>"
+zlog `log$&;edit$	zlog `«Log»$&;edit$
+Print$edit[x)-LSL@	«Print»$edit[x)-«LSL»@
+ -"	 -"
+_\WaitTOF_:Str$$%, ?	_\WaitTOF_:«Str$»$%, ?
+12*Str$amiga^)'Str$Str$	12*Str$amiga^)'Str$Str$
+'!extg^!edit$LSL	'!extg^!«Edit»$LSL
+~:"g"2<<=even4	~:"g"2<<=«Even4»
+zfe?@log10fe)]x	zfe?@«Log»10fe)]x
+to1left$({.-even84next4	«To»1«Left$»({.-«Even8»4«Next»4
+tofe	tofe
+even4^+__	«Even4»^+__
+$"4amigaprintloggg	$"4amigaprintloggg
+.fe	.fe
+ab^]LSL$g=	ab^]«LSL»$g=
+?$&(|Str$ ($	?$&(|«Str$» ($
+0_= >even8edit	0_= >«Even»8«Edit»
+print) \WaitTOF_	«Print») \WaitTOF_
+gxEnd@$4	gxEnd@$4
+*+(+_.log10amiganext^	*+(+_.log10amiganext^
+1(<amigaedit$!|+	1(<amigaedit$!|+
+<edit=Printeven=$Str$9"delay_	<«Edit»=Printeven=$Str$9"«Delay_»
+_$amigalog10edit9`"a"	_$amigalog10«Edit»9`"a"
+gifa_	gifa_
+}\|101print	}\|101«Print»
+9Str$edit$delay_ >=-	9Str$edit$delay_ >=-
+LSL#\/x] even8even8zStr$	«LSL»#\/x] «Even»8«Even»8zStr$
+-gg@$	-gg@$
+/_}	/_}
++10{''	+10{''
+a"[12amiga2date_9_a|\	a"[12amiga2date_9_a|\
+}[10	}[10
+if^;<#x!	«If»^;<#x!
+even8:amiga%even4delay_	«Even8»:«AMIGA»%«Even»4«Delay_»
+LSLif*next	LSLif*«Next»
+Str$log10'amiga2date_	Str$log10'«AMIGA»2date_
+<<amiga	<<«AMIGA»
+log10(delay_	«Log10»(«Delay_»
+% printznext $z	% printznext $z
+Str$"even412to+ *printif10	«Str$»"even412to+ *printif10
+aStr$g?fe extedit	aStr$g?fe extedit
+10=even	10=«Even»
+$^za-_log	$^za-_log
+  {_/#+?($	  {_/#+?($
+even4+*=delay_nextab@%"	«Even4»+*=delay_nextab@%"
+"even4extleft$!{log10<<even8\?	"even4extleft$!{log10<<even8\?
+~.-_'	~.-_'
+\fe	\fe
+/edit$[=extevenEnd	/«Edit$»[=extevenEnd
+_logg> .{"(0+	_logg> .{"(0+
+ :	 :
+g #0amiga2date_'_'10	g #0«AMIGA»2date_'_'10
+10~amiga2date_	10~«AMIGA»2date_
+#to$/-"2	#«To»$/-"2
+=even4printlog10LSLnextfeEnd[	=«Even»4printlog10LSLnextfeEnd[
+edit_?	edit_?
+left$End"left$_10	left$End"left$_10
+^12.{%	^12.{%
+9$ ?-fe_	9$ ?-fe_
+ +/~Print	 +/~«Print»
+>$;/g"edit$'	>$;/g"edit$'
+WaitTOF_even8'$+/<<Str$	WaitTOF_even8'$+/<<«Str$»
+. '_	. '_
+@#!next|:even	@#!«Next»|:«Even»
+??even4Printext|{1	??«Even»4Printext|{1
+] $["even8&	] $["even8&
+even8next amiga2date_%#.	«Even»8«Next» «AMIGA»2date_%#.
+even4.	«Even4».
+0fe@z'2g@if>$	0fe@z'2g@«If»>$
+[Str$-toWaitTOF_)-$:2	[«Str$»-toWaitTOF_)-$:2
+" Str$.0delay_`amigaedit$gdelay_	" Str$.0delay_`amigaedit$gdelay_
+$to010LSL.^*4?	$to010«LSL».^*4?
+10$	10$
+~edit$Str$<<*`	~«Edit»$Str$<<*`
+%\]WaitTOF_??	%\]«WaitTOF_»??
+} ` fenextleft$2	} ` fenextleft$2
+delay_#=ato	«Delay_»#=ato
+zif*evenStr$edit$a&End +	zif*evenStr$edit$a&«End» +
+\ ]./abamigafe	\ ]./abamigafe
+#=z[amiga2date_",#edit%	#=z[«AMIGA»2date_",#edit%
+:WaitTOF_x	:WaitTOF_x
+z"^/`[left$a%	z"^/`[left$a%
+left$even8next"next/}	left$even8«Next»"next/}
+ /even4	 /«Even4»
++^g=	+^g=
+,+edit$!(	,+«Edit$»!(
+delay_toEndifgz	delay_toEndifgz
+amiga2date_&9"~log[	«AMIGA»2date_&9"~log[
+4{10'amiga2date_	4{10'«AMIGA»2date_
+$$"even4@_amiga2date_22	$$"even4@_amiga2date_22
+left$12to@	«Left$»12«To»@
+even_WaitTOF_,	even_WaitTOF_,
