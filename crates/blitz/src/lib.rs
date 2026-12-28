@@ -17,8 +17,8 @@
 //! assert!(Profile::BLITZ_BASIC_2_10.word("nprint").is_some());
 //! ```
 //!
-//! [`parse`] builds a syntax tree, and says what is wrong and what is not read yet. For
-//! AmiBlitz 3 it reads expressions, assignments, variables, constants, `DEFTYPE`, `Dim`, `NEWTYPE`,
+//! [`parse`] builds a syntax tree, and says what is wrong and what is not read yet. For both
+//! versions it reads expressions, assignments, variables, constants, `DEFTYPE`, `Dim`, `NEWTYPE`,
 //! blocks, labels, jumps, procedures, macros, conditional compiling, commands and functions.
 //! [`ast`] has a typed view of each. Blocks can overlap in Blitz, so the tree has no node for a whole block:
 //! each `If`, `Next` or `End Select` is a statement of its own.

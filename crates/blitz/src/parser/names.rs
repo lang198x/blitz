@@ -49,10 +49,10 @@ pub(super) struct Signature {
 }
 
 impl Names {
-    pub(super) fn new(text: &str, tokens: &[Token]) -> Self {
+    pub(super) fn new(tokens: &[Token]) -> Self {
         let has = |word: &str| {
-            let mut tokens = tokens.iter();
-            tokens.any(|token| token.kind() == kinds::WORD && &text[token.range()] == word)
+            let mut words = tokens.iter().filter_map(Token::word);
+            words.any(|one| one.name() == word)
         };
         Self {
             has_macros: tokens.iter().any(|token| token.kind() == kinds::BANG),
@@ -161,8 +161,14 @@ impl Parser<'_> {
             })?;
             let name = &parser.text[at.clone()];
             let found = parser.names.procedures.get(name);
-            if needs_value && found.is_some_and(|found| !found.has_value && !found.optional) {
+            let has_value = found
+                .filter(|found| !found.optional)
+                .map(|found| found.has_value);
+            if needs_value && has_value == Some(false) {
                 parser.invalid(&at, "a Statement does not give a value");
+            }
+            if parser.is_blitz_basic_2() && !needs_value && has_value == Some(true) {
+                parser.invalid(&at, "Blitz Basic 2 needs a use for the value of a Function");
             }
             Ok(parser.check_call(name, &given, &at))
         })

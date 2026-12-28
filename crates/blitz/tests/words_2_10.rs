@@ -5,7 +5,7 @@
 //! The first lines are cases that we chose, and the rest were made at random.
 
 use lang198x_blitz::{Profile, Word, kinds, lex, parse};
-use lang198x_syntax::{DiagnosticKind, SyntaxKind};
+use lang198x_syntax::SyntaxKind;
 use proptest::prelude::*;
 
 const PROFILE: Profile = Profile::BLITZ_BASIC_2_10;
@@ -101,24 +101,6 @@ fn the_profile_lists_its_words() {
     assert!(PROFILE.words().is_sorted_by_key(Word::name));
     let word = PROFILE.word("nprint").unwrap();
     assert_eq!((word.name(), word.library()), ("NPrint", None));
-    assert_eq!(PROFILE.command("NPrint"), None);
-    assert_eq!(PROFILE.commands().count(), 0);
-}
-
-#[test]
-fn the_grammar_is_reported_as_not_read() {
-    let source = "If a=1\n  Print 1\n";
-    let found = parse(source, PROFILE).unwrap();
-    assert_eq!(found.tree().text(), source);
-    let [problem] = found.diagnostics() else {
-        panic!("{:?}", found.diagnostics());
-    };
-    assert_eq!(problem.kind(), DiagnosticKind::Unsupported);
-    assert_eq!(
-        problem.message(),
-        "the grammar of Blitz Basic 2.10 is not read yet"
-    );
-    assert!(parse("", PROFILE).unwrap().diagnostics().is_empty());
 }
 
 proptest! {

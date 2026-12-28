@@ -28,6 +28,10 @@ const OPERATORS: [&[&str]; 8] = [
 ];
 const COMPARISONS: usize = 2;
 
+/// The operators that Blitz Basic 2.10 does not have. It works out the others in the same
+/// order.
+const ONLY_IN_AMIBLITZ: [&str; 4] = ["ROL", "ROR", "<<", ">>"];
+
 impl<'t> Parser<'t> {
     /// How soon the operator that is `skip` after the next token is worked out, from 1
     /// for the last. It is `None` for anything else.
@@ -36,6 +40,9 @@ impl<'t> Parser<'t> {
             return None;
         }
         let text = self.peek_text(skip);
+        if self.is_blitz_basic_2() && ONLY_IN_AMIBLITZ.contains(&text) {
+            return None;
+        }
         let place = OPERATORS.iter().position(|group| group.contains(&text))?;
         Some(place + 1)
     }
@@ -46,8 +53,10 @@ impl<'t> Parser<'t> {
         let first = self.peek_text(0);
         if self.at(kinds::OPERATOR) && self.peek(1) == Some(kinds::OPERATOR) {
             let split = OPERATORS.iter().enumerate().find_map(|(place, group)| {
-                let is_split =
-                    |whole: &&&'static str| whole.strip_prefix(first) == Some(self.peek_text(1));
+                let is_split = |whole: &&&'static str| {
+                    whole.strip_prefix(first) == Some(self.peek_text(1))
+                        && !(self.is_blitz_basic_2() && ONLY_IN_AMIBLITZ.contains(whole))
+                };
                 group.iter().find(is_split).map(|&whole| (whole, place + 1))
             });
             if split.is_some() {
@@ -151,7 +160,11 @@ impl<'t> Parser<'t> {
 
     pub(super) fn operand(&mut self) -> Result<Type, Skip> {
         match self.peek(0) {
-            Some(kinds::L_PAREN) if self.peek(1) == Some(kinds::DOT) => self.cast(),
+            _ if self.is_a_split_number() => self.literal(),
+            Some(kinds::L_PAREN) if self.peek(1) == Some(kinds::DOT) => {
+                self.not_in_blitz_basic_2("Blitz Basic 2 cannot change the type of a value")?;
+                self.cast()
+            }
             Some(kinds::L_PAREN | kinds::L_BRACE) => self.node(kinds::PAREN, |parser| {
                 parser.bump();
                 let inside = parser.expression()?;
@@ -172,6 +185,7 @@ impl<'t> Parser<'t> {
             }
             // `@#name` asks whether there is such a constant.
             Some(kinds::AT) if self.peek(1) == Some(kinds::HASH) => {
+                self.not_in_blitz_basic_2("Blitz Basic 2 cannot ask for a constant like this")?;
                 self.node(kinds::CONSTANT, |parser| {
                     parser.bump();
                     parser.constant_name()
@@ -209,7 +223,9 @@ impl<'t> Parser<'t> {
         if kind == Some(kinds::UNTERMINATED_STRING) {
             self.unexpected("the closing quote is missing");
         }
-        if kind == Some(kinds::DECIMAL) && self.peek_text(0).ends_with('.') {
+        let ends_with_a_point = kind == Some(kinds::DECIMAL) && self.peek_text(0).ends_with('.');
+        let has_more = self.is_blitz_basic_2() && self.peek(1) == Some(kinds::INTEGER);
+        if ends_with_a_point && !has_more {
             return Err(self.unexpected("a digit is missing after the point"));
         }
         let gives = match kind {
@@ -217,6 +233,7 @@ impl<'t> Parser<'t> {
             _ => Type::Number,
         };
         let is_binary = self.peek_text(0).starts_with('%');
+        let is_hexadecimal = self.peek_text(0).starts_with('$');
         self.node(kinds::LITERAL, |parser| {
             parser.bump();
             // Blitz ignores spaces inside a number, so `1 000` is a thousand.
@@ -232,13 +249,62 @@ impl<'t> Parser<'t> {
             if kind == Some(kinds::INTEGER) && parser.peek_text(0).starts_with('.') {
                 parser.eat(kinds::DECIMAL);
             }
+            if parser.is_blitz_basic_2() {
+                parser.rest_of_a_number(is_hexadecimal);
+            }
         });
         Ok(gives)
+    }
+
+    /// Reads what is left of a number that has spaces in it, which Blitz Basic 2 ignores
+    /// anywhere: `$ff ff`, `1 . 5` or `1e 3`.
+    fn rest_of_a_number(&mut self, is_hexadecimal: bool) {
+        let is_part =
+            |text: &str| !text.is_empty() && text.bytes().all(|digit| digit.is_ascii_hexdigit());
+        if is_hexadecimal {
+            while matches!(self.peek(0), Some(kinds::INTEGER | kinds::IDENT))
+                && is_part(self.peek_text(0))
+            {
+                self.bump();
+            }
+            return;
+        }
+        for (kind, text) in [(kinds::DOT, "."), (kinds::IDENT, "e")] {
+            if self.is(0, kind, text) && self.peek(1) == Some(kinds::INTEGER) {
+                self.bump();
+            }
+            self.eat(kinds::INTEGER);
+        }
+    }
+
+    /// Whether a `$` or a `%` comes next with a space between it and its digits.
+    fn is_a_split_number(&self) -> bool {
+        self.is_blitz_basic_2()
+            && match self.peek(0) {
+                Some(kinds::DOLLAR) => {
+                    matches!(self.peek(1), Some(kinds::INTEGER | kinds::IDENT))
+                        && self
+                            .peek_text(1)
+                            .bytes()
+                            .all(|digit| digit.is_ascii_hexdigit())
+                }
+                _ => {
+                    self.peek_text(0) == "%"
+                        && self.peek(1) == Some(kinds::INTEGER)
+                        && self
+                            .peek_text(1)
+                            .bytes()
+                            .all(|digit| matches!(digit, b'0' | b'1'))
+                }
+            }
     }
 
     /// Reads a constant's name with its `#`.
     pub(super) fn constant_name(&mut self) -> Result<(), Skip> {
         self.expect(kinds::HASH, "# is missing")?;
+        if self.is_blitz_basic_2() {
+            return self.plain_name("the name of a constant is missing");
+        }
         // `#@name` gives the constant the next free number.
         self.eat(kinds::AT);
         // The name can start with a digit, as no other name can.
@@ -296,11 +362,15 @@ impl<'t> Parser<'t> {
                 Ok(Type::Number)
             }),
             Some(kinds::AT) if self.peek(1) == Some(kinds::STRING) => {
+                self.not_in_blitz_basic_2("Blitz Basic 2 cannot turn a string into a number")?;
                 self.node(kinds::LITERAL, |parser| {
                     parser.bump();
                     parser.bump();
                 });
                 Ok(Type::Number)
+            }
+            Some(kinds::IDENT) if self.peek_text(0).starts_with('_') && self.is_blitz_basic_2() => {
+                Err(self.unexpected("a value cannot start with _ in Blitz Basic 2"))
             }
             Some(kinds::IDENT) if self.is_call() => self.call(true),
             Some(kinds::IDENT | kinds::BACKSLASH) => self.variable().map(|found| found.holds),

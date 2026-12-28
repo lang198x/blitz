@@ -3,7 +3,7 @@
 
 use std::ops::Range;
 
-use lang198x_syntax::DiagnosticKind;
+use lang198x_syntax::{DiagnosticKind, SyntaxKind};
 
 use super::structure::After;
 use super::{Parser, Skip, Type};
@@ -182,7 +182,10 @@ impl Parser<'_> {
             },
             // These two read one letter or digit, and AmiBlitz 3 takes anything there.
             "SYNTAX" | "Stop" => |parser: &mut Self| {
-                if !parser.at_statement_end() && parser.peek_text(0).len() == 1 {
+                if !parser.is_blitz_basic_2()
+                    && !parser.at_statement_end()
+                    && parser.peek_text(0).len() == 1
+                {
                     parser.bump();
                 }
                 Ok(())
@@ -200,6 +203,10 @@ impl Parser<'_> {
                     return Err(parser.unexpected("= is missing"));
                 }
                 parser.bump();
+                if parser.is_blitz_basic_2() {
+                    // Version 2.10 takes a string here too.
+                    return parser.expression().map(|_| ());
+                }
                 parser.number()
             },
             "Exchange" => |parser: &mut Self| {
@@ -254,6 +261,28 @@ impl Parser<'_> {
         Err(self.unexpected("the name of a kind of object is missing"))
     }
 
+    /// Reads the strings of `Data$` in Blitz Basic 2. One without quotes goes on to the next
+    /// comma, whatever is in it, so it can hold a colon.
+    fn text_data(&mut self) -> Result<(), Skip> {
+        loop {
+            if self.at(kinds::STRING) || self.at(kinds::UNTERMINATED_STRING) {
+                self.operand()?;
+            } else {
+                self.node(kinds::LITERAL, |parser| {
+                    while !matches!(
+                        parser.peek(0),
+                        None | Some(SyntaxKind::NEWLINE | kinds::COMMA)
+                    ) {
+                        parser.bump();
+                    }
+                });
+            }
+            if !self.eat(kinds::COMMA) {
+                return Ok(());
+            }
+        }
+    }
+
     /// Reads the type and the values of `Data`. Each value is on its own, not a sum.
     fn data(&mut self) -> Result<(), Skip> {
         let holds = if self.touches(kinds::DOLLAR) {
@@ -264,11 +293,17 @@ impl Parser<'_> {
         } else {
             Type::Number
         };
+        if self.is_blitz_basic_2() && holds == Type::Text {
+            return self.text_data();
+        }
         loop {
             if matches!(self.peek(0), Some(kinds::L_PAREN | kinds::QUESTION))
                 || self.at_operator("&")
             {
                 return Err(self.unexpected("Data takes only numbers, constants and strings"));
+            }
+            if self.at(kinds::HASH) {
+                self.not_in_blitz_basic_2("Data cannot use constants in Blitz Basic 2")?;
             }
             let (found, at) = self.measured(Self::operand)?;
             // AmiBlitz 3 takes any text as a string here.

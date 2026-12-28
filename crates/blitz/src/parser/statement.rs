@@ -5,7 +5,10 @@ use lang198x_syntax::{DiagnosticKind, SyntaxKind};
 use super::blocks::Condition;
 use super::structure::After;
 use super::{Parser, Skip, Type};
-use crate::kinds;
+use crate::{Token, kinds};
+
+/// What is said of a statement with a command that only has its number.
+const UNNAMED: &str = "this uses a command from a library that we do not have";
 
 /// What is said of a statement that uses a macro.
 pub(super) const MACRO: &str = "this depends on what a macro stands for";
@@ -43,6 +46,10 @@ impl Parser<'_> {
         if self.uses_a_macro() && !self.at_word("Macro") && !self.at_word("Else") {
             self.guess_block();
             return self.set_aside(DiagnosticKind::Unknown, MACRO);
+        }
+        if self.has_an_unnamed_command() && !self.at_word("Else") {
+            self.guess_block();
+            return self.set_aside(DiagnosticKind::Unknown, UNNAMED);
         }
         let result = match self.peek(0) {
             _ if self.is_label() => self.label(),
@@ -125,6 +132,19 @@ impl Parser<'_> {
         })
     }
 
+    /// Whether the statement has a command that a listing shows as its number, such as
+    /// `?$9B01?`. It is from a library that we do not have.
+    fn has_an_unnamed_command(&self) -> bool {
+        let kind = |at: usize| self.tokens.get(at).map(Token::kind);
+        self.is_blitz_basic_2()
+            && self.rest_has(|parser, at| {
+                kind(at) == Some(kinds::QUESTION)
+                    && kind(at + 1) == Some(kinds::INTEGER)
+                    && kind(at + 2) == Some(kinds::QUESTION)
+                    && parser.text[parser.tokens[at + 1].range()].starts_with('$')
+            })
+    }
+
     /// Whether any token of the rest of the statement passes a test.
     fn rest_has(&self, test: impl Fn(&Self, usize) -> bool) -> bool {
         (self.next..self.tokens.len())
@@ -163,7 +183,7 @@ impl Parser<'_> {
         match self.peek_text(0) {
             "If" => {
                 let is_then =
-                    |parser: &Self, one: usize| &parser.text[parser.tokens[one].range()] == "Then";
+                    |parser: &Self, one: usize| parser.spelled(&parser.tokens[one]) == "Then";
                 let kind = if self.rest_has(is_then) {
                     Condition::LineIf
                 } else {
@@ -219,6 +239,9 @@ impl Parser<'_> {
         let whole = self.checkpoint();
         // A `+` in front turns off the check of types.
         let checked = !self.at_operator("+");
+        if !checked {
+            self.not_in_blitz_basic_2("a statement cannot start with + in Blitz Basic 2")?;
+        }
         let has_let = self.at_word("Let");
         if !checked || has_let {
             self.bump();
