@@ -3,13 +3,13 @@
 [![CI](https://github.com/lang198x/blitz/actions/workflows/ci.yml/badge.svg)](https://github.com/lang198x/blitz/actions/workflows/ci.yml)
 
 Reads Blitz Basic source for [Lang198x](https://github.com/lang198x), for command-line
-tools and editors. It starts with **AmiBlitz 3**. **Blitz Basic 2** will follow as a
-second dialect of the same parser.
+tools and editors. It reads **AmiBlitz 3** in full, and splits **Blitz Basic 2** into
+words. The grammar of Blitz Basic 2 comes next.
 
 The [design](https://github.com/lang198x/lang198x/blob/main/docs/plans/blitz-front-end.md)
 says what will be built, in which order, and what is left out.
 
-Status: early. It reads the Blitz language and the commands of AmiBlitz 3's libraries. It
+Status: early. For AmiBlitz 3.15.0 it reads the Blitz language and the commands of AmiBlitz 3's libraries. It
 keeps assembly but does not check it.
 
 ## What it does
@@ -33,6 +33,19 @@ keeps assembly but does not check it.
 
 AmiBlitz 3's words depend on capital letters: `Print` is a command and `print` is a name.
 A digit next to a word hides it, so AmiBlitz 3 does not see the `LSL` in `1LSL 7`.
+
+## Blitz Basic 2.10
+
+`Profile::BLITZ_BASIC_2_10` splits a program as the original editor does, with the 1,821
+words that version 2.10 has. `parse` reports such a program as unsupported, because its
+grammar is not read yet. The words follow other rules than in AmiBlitz 3:
+
+- **Capital letters do not matter.** `print` is `Print`.
+- **A digit does not hide the word after it.** `1LSL10` has the word `LSL`.
+- **The character after a hexadecimal number is skipped.** `$12Next` has the word `EXT`, so
+  put a space there.
+- **The first word in the editor's list wins.** `AMIGA` comes before `Amiga2Date_`, so
+  nobody can type `Amiga2Date_`.
 
 `parse` sorts what it finds into three kinds:
 
@@ -77,6 +90,14 @@ A digit next to a word hides it, so AmiBlitz 3 does not see the `LSL` in `1LSL 7
 - **Against programs that a Blitz editor had tokenised.** AmiBlitz 3 comes with 134 of
   them, with 2,337 words. We missed 501: 495 touch a digit, which the older editor
   allowed, and 6 are in comments.
+- **Against Blitz Basic 2.10 itself.** We loaded 1,756 lines into its editor in Emu198x, and
+  had it save them. We find the same words in every line.
+  [`words-2.10.tsv`](crates/blitz/tests/words-2.10.tsv) records them. We leave out 20 words
+  that the editor finds inside strings and comments.
+- **Against programs that Blitz Basic 2 saved.** CI lists the public programs in
+  [nitrologic/blitz2](https://github.com/nitrologic/blitz2), splits them again, and checks
+  that we find every command that has a name. We also find some that the files do not hold,
+  mostly names such as `date$` that are commands in 2.10.
 - **Nothing is lost.** CI splits every text program that comes with AmiBlitz 3, and
   checks that no byte is missing.
 - **Against AmiBlitz 3 itself.** We compiled and ran 857 small programs in AmiBlitz 3.15.0,
@@ -93,6 +114,11 @@ too big.
 ## Licence
 
 GPL-2.0-or-later. See [`LICENSE`](LICENSE).
+
+The words of Blitz Basic 2.10 come from
+[`format198x-commodore-amiga-blitz`](https://crates.io/crates/format198x-commodore-amiga-blitz),
+which has only names, numbers and the types of values. Nothing is copied from the source of
+Blitz Basic 2, which states no licence.
 
 The tables of words and commands, with their help, are made from
 [AmiBlitz 3](https://github.com/AmiBlitz/AmiBlitz3), which is also GPL-2.0-or-later, by

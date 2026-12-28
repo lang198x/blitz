@@ -1,12 +1,14 @@
-//! Splitting a program into words, as AmiBlitz 3 does.
+//! Splitting a program into words, as AmiBlitz 3 and Blitz Basic 2 do.
 //!
 //! Source: `preproc_Tokenize` in AmiBlitz 3's `preprocessor.include.ab3` for words,
-//! strings and comments, and `getelement2` in its compiler for numbers.
+//! strings and comments, and `getelement2` in its compiler for numbers. The words of
+//! Blitz Basic 2 follow its own editor instead: see [`blitz_basic`].
 
-use std::ops::Range;
+use std::{iter::Peekable, ops::Range, vec::IntoIter};
 
 use lang198x_syntax::SyntaxKind;
 
+use crate::words::blitz_basic;
 use crate::{Profile, Word, kinds};
 
 /// A piece of a program: what it is, and where.
@@ -44,11 +46,17 @@ impl Token {
 /// [`UNKNOWN`](kinds::UNKNOWN) token.
 #[must_use]
 pub fn lex(text: &str, profile: Profile) -> Vec<Token> {
+    let places = if profile.is_blitz_basic_2() {
+        blitz_basic::places(text)
+    } else {
+        Vec::new()
+    };
     let mut lexer = Lexer {
         text,
         profile,
         at: 0,
         after_a_comment: false,
+        places: places.into_iter().peekable(),
     };
     let mut tokens = Vec::new();
     while lexer.at < text.len() {
@@ -70,6 +78,8 @@ struct Lexer<'t> {
     /// Whether this line has had a `;`. Blitz looks for no words after one, even where
     /// `:@` ends the comment.
     after_a_comment: bool,
+    /// The words that Blitz Basic 2's editor finds, and where. Empty for AmiBlitz 3.
+    places: Peekable<IntoIter<(Range<usize>, Word)>>,
 }
 
 impl<'t> Lexer<'t> {
@@ -105,10 +115,13 @@ impl<'t> Lexer<'t> {
             }
             b';' => {
                 self.after_a_comment = true;
-                // `:@` ends a comment too, so that older versions skip what follows it.
                 let rest = self.rest();
                 let line = rest.find('\n').unwrap_or(rest.len());
-                self.at += rest[..line].find(":@").unwrap_or(line);
+                // In AmiBlitz 3 `:@` ends a comment too, so that older versions skip what
+                // follows it.
+                let early = rest[..line].find(":@");
+                let early = early.filter(|_| !self.profile.is_blitz_basic_2());
+                self.at += early.unwrap_or(line);
                 // The `\r` of a line ending belongs to the newline.
                 if self.peek(0) == b'\n' && self.text.as_bytes()[self.at - 1] == b'\r' {
                     self.at -= 1;
@@ -118,7 +131,7 @@ impl<'t> Lexer<'t> {
             b'"' => self.string(),
             b'0'..=b'9' => self.decimal(),
             b'.' if self.peek(1).is_ascii_digit() && !self.follows_a_name() => self.decimal(),
-            b'$' if self.peek(1).is_ascii_hexdigit() => {
+            b'$' if self.peek(1).is_ascii_hexdigit() && !self.is_a_place(self.at + 1) => {
                 self.at += 1;
                 self.skip_while(|byte| byte.is_ascii_hexdigit());
                 kinds::INTEGER
@@ -128,7 +141,9 @@ impl<'t> Lexer<'t> {
                 self.skip_while(|byte| matches!(byte, b'0' | b'1'));
                 kinds::INTEGER
             }
-            b'`' if self.peek(1).is_ascii_alphanumeric() || self.peek(1) == b'@' => {
+            b'`' if (self.peek(1).is_ascii_alphanumeric() || self.peek(1) == b'@')
+                && !self.is_a_place(self.at + 1) =>
+            {
                 self.take(2, kinds::MACRO_PARAMETER)
             }
             b' ' => self.space(),
@@ -236,6 +251,9 @@ impl<'t> Lexer<'t> {
     /// Blitz looks a word up each time it could end. `#` and `$` can end one, and can be
     /// part of one, as in `Left$`. A `$` is tried as part of the word first.
     fn name(&mut self) -> (SyntaxKind, Option<Word>) {
+        if self.profile.is_blitz_basic_2() {
+            return self.name_or_place();
+        }
         if self.peek(0) != b'_' && !self.after_a_comment && self.can_start_a_word() {
             let mut length = 0;
             loop {
@@ -264,7 +282,32 @@ impl<'t> Lexer<'t> {
         (kinds::IDENT, None)
     }
 
-    /// Whether Blitz would look for one of its words here. It does not after a digit, a
+    /// Whether Blitz Basic 2's editor finds a word at `start`, which is not behind us.
+    fn is_a_place(&mut self, start: usize) -> bool {
+        // A place can be inside a string or a comment, which this has passed.
+        while self.places.next_if(|(at, _)| at.start < self.at).is_some() {}
+        self.places.peek().is_some_and(|(at, _)| at.start == start)
+    }
+
+    /// A word where Blitz Basic 2's editor finds one, or a name that ends before the next.
+    fn name_or_place(&mut self) -> (SyntaxKind, Option<Word>) {
+        if self.is_a_place(self.at)
+            && let Some((range, word)) = self.places.next()
+        {
+            self.at = range.end;
+            return (kinds::WORD, Some(word));
+        }
+        let next = self.places.peek().map_or(usize::MAX, |(at, _)| at.start);
+        let room = next - self.at;
+        let length = self.rest().bytes().take(room);
+        self.at += length.take_while(|&byte| is_name(byte)).count();
+        if self.at < next && self.peek(0) == b'$' {
+            self.at += 1;
+        }
+        (kinds::IDENT, None)
+    }
+
+    /// Whether AmiBlitz 3 would look for one of its words here. It does not after a digit, a
     /// name, or a symbol that says that a name comes next.
     fn can_start_a_word(&self) -> bool {
         self.before().is_none_or(|byte| {

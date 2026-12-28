@@ -1,6 +1,7 @@
 //! The words that each version knows, and the libraries they come from.
 
 pub(crate) mod amiblitz;
+pub(crate) mod blitz_basic;
 
 /// The numbers from here up belong to libraries. Those below are the compiler's own, and
 /// fill the space of two libraries.
@@ -36,15 +37,15 @@ impl Word {
 
     /// The library that the word comes from, as AmiBlitz 3 names it.
     ///
-    /// It is `None` for a word that is built in, and for the words of the one library
-    /// that AmiBlitz 3's own list does not name.
+    /// It is `None` for a word that is built in, for the words of the one library that
+    /// AmiBlitz 3's own list does not name, and for every word of Blitz Basic 2.
     #[must_use]
     pub const fn library(self) -> Option<&'static str> {
         self.library
     }
 }
 
-/// The words of one version.
+/// The words of a version that needs their capital letters to be right.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) struct Vocabulary {
     /// Sorted by name.

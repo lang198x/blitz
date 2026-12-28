@@ -50,3 +50,21 @@ jobs:
           diff target/words.rs crates/blitz/src/words/amiblitz.rs
           python3 scripts/amiblitz-commands.py target/amiblitz3 > target/commands.rs
           diff target/commands.rs crates/blitz/src/commands/amiblitz.rs
+
+  # These programs are public, but have no licence, so they are only read here.
+  saved-programs:
+    name: Blitz Basic 2 programs
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          repository: nitrologic/blitz2
+          ref: 06bed9053624a17a6883f5d66cad0500e5995d38
+          path: target/blitz2
+          persist-credentials: false
+      - name: Find the words of every saved program
+        run: cargo run --release --example saved -- target/blitz2 > target/saved.txt
