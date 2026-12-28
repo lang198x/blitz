@@ -359,6 +359,17 @@ fn deep_nesting_is_not_supported() {
     assert_eq!(statements(&long).len(), 1);
 }
 
+#[test]
+fn an_else_in_the_wrong_place_does_not_stop_the_parser() {
+    for source in [
+        "NEWTYPE .t\nx.w\nElse\nEnd NEWTYPE",
+        "NEWTYPE .t\nElse !a\nx.w:Else y",
+        "If 1\nElse !a\nEnd If",
+    ] {
+        found(source);
+    }
+}
+
 proptest! {
     #[test]
     fn any_text_has_a_tree(source in any::<String>()) {

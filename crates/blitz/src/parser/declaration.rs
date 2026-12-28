@@ -57,6 +57,8 @@ impl Parser<'_> {
             while let Some(kind) = parser.peek(0) {
                 if is_separator(kind) {
                     parser.bump();
+                } else if parser.at_word("Else") {
+                    parser.unsupported("Else is not read yet");
                 } else if parser.at_word("End") && parser.is(1, kinds::WORD, "NEWTYPE") {
                     parser.bump();
                     parser.bump();
