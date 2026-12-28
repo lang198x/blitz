@@ -10,7 +10,16 @@ All notable changes to `lang198x-blitz` are recorded here. The format is based o
 
 ### Added
 
-- read AmiBlitz 3 expressions and declarations
+- **Reads expressions, assignments and declarations.** `parse` builds a syntax tree in
+  AmiBlitz 3's own order of arithmetic, and says what AmiBlitz 3 would refuse. `ast` has
+  typed views of the tree. The rules were tried in AmiBlitz 3.15.0
+  ([#3](https://github.com/lang198x/blitz/pull/3)).
+
+### Fixed
+
+- **Comments end at `:@`,** as they do in AmiBlitz 3. `lex` gives what follows as code, and
+  gives `@@`, which joins two lines, as one symbol
+  ([#3](https://github.com/lang198x/blitz/pull/3)).
 
 ## [0.1.0](https://github.com/lang198x/blitz/releases/tag/lang198x-blitz-v0.1.0) - 2026-12-28
 
