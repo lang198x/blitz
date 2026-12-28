@@ -6,8 +6,8 @@
 #   accepted  AmiBlitz 3 compiled and ran it
 #   refused   AmiBlitz 3 refused it, and so does the parser
 #   missed    AmiBlitz 3 refused it, and the parser does not notice yet
-#   strict    AmiBlitz 3 accepted it, because it does not read the part of a CNIF that it
-#             leaves out. The parser reads both parts, and refuses it
+#   strict    AmiBlitz 3 accepted it, and the parser refuses it. AmiBlitz 3 does not read the
+#             part of a CNIF that it leaves out, and it takes a number as a variable's name
 accepted|5|a.w=5:NPrint Peek.w(&a)
 accepted|2 5|Dim a.w(3):a.w=2:a(1)=5:NPrint a," ",a(1)
 accepted|70000|NPrint (.w)70000
@@ -62,7 +62,7 @@ refused|Garbage at the end of line|NPrint Not "a"
 accepted|2 4|NPrint SizeOf.w," ",SizeOf.l
 accepted|-1 -1|NPrint "a"<"b"," ","b"="b"
 accepted|12|NPrint 1 2
-missed|Calls with a return value must be put in brackets, or|NPrint Abs -5
+refused|Calls with a return value must be put in brackets, or|NPrint Abs -5
 refused|Syntax error!|NPrint &"x"
 accepted|6|#a=5:#a=6:NPrint #a
 accepted|0|DEFTYPE .w a.w,b:NPrint a
@@ -108,7 +108,7 @@ refused|Garbage at the end of line|NPrint 5 $
 accepted|0|a=3:a*2 AND 1:NPrint a
 refused|Garbage at the end of line|a.w.w=5:NPrint a
 refused|'(' or '{' brackets not paired correctly|NPrint Abs(-5}
-missed|This function call does not support a return value|NPrint Cls
+refused|This function call does not support a return value|NPrint Cls
 refused|Garbage at the end of line|#a.w=5:NPrint #a
 accepted|1-32764|DEFTYPE .w a,b:a=1:NPrint a,SizeOf a
 accepted|2|Dim a(3),b.w(4,5):b(3,4)=2:NPrint b(3,4)
@@ -122,7 +122,7 @@ refused|Syntax error!|a=3:a=<4:NPrint a
 accepted|2|NPrint SizeOf .w
 refused|Type mismatch|a$=1:NPrint a$
 refused|Garbage at the end of line|a$.s="x":NPrint a$
-missed|Syntax error!|NPrint Abs()
+refused|Syntax error!|NPrint Abs()
 accepted|5|Dim a.w(3):a(1)=5:NPrint Peek.w(&a(1))
 accepted|-5|NPrint (.w)-5
 refused|Garbage at the end of line|#a=5,6:NPrint #a
@@ -136,7 +136,7 @@ refused|Can't convert types|a.w="x":NPrint a
 refused|Calls with a return value must be put in brackets, or|a.w=5:NPrint Peek .w (&a)
 missed|Type not found|a.nope=5:NPrint a
 accepted|6|NEWTYPE .t / x.w / End NEWTYPE / a.t\x=5:USEPATH a:\x=6:NPrint \x
-missed|Wrong numbers of parameters or brackets unpaired|NPrint Abs(1,2)
+refused|Wrong numbers of parameters or brackets unpaired|NPrint Abs(1,2)
 accepted|hi|a$="hi":NPrint Peek$(&a$)
 refused|Syntax error!|NPrint (.w)(3+4)
 refused|Garbage at the end of line|#a=5:#a+1:NPrint #a
@@ -190,7 +190,7 @@ refused|Illegal constant expression|#a=Len("x"):NPrint #a
 accepted|1|NEWTYPE .t / x.w / End NEWTYPE / a.t\x:NPrint 1
 accepted|5|*p.w=5:NPrint *p
 accepted|-1|here / NPrint ?here<>0
-missed|Syntax error!|Print=3:NPrint 1
+refused|Syntax error!|Print=3:NPrint 1
 refused|Syntax error!|Dim a.w(3):NPrint a(1}
 accepted|qz|Function.s f{x.w} / Function Return "q" / End Function / NPrint f{2}+"z"
 accepted|9|NPrint ((1+2))*(3)
@@ -200,7 +200,7 @@ accepted|-1 0|a=5:NPrint a< =5," ",a= <5
 missed|Can't convert types|a.w=5:* p.w=&a:NPrint *p=&a
 refused|Garbage at the end of line|NPrint ?Print
 accepted|-1-1|a$="x":NPrint a$<>"y",a$="x"
-missed|Syntax error!|NEWTYPE .t / Print.w:x.w / End NEWTYPE / NPrint SizeOf.t
+refused|Syntax error!|NEWTYPE .t / Print.w:x.w / End NEWTYPE / NPrint SizeOf.t
 accepted|3|a=1:NPrint a & 1 | 2
 refused|Garbage at the end of line|Dim a.w(3):NPrint a[1]
 refused|Garbage at the end of line|Function.w f{x.w} / Function Return x / End Function / NPrint f.w{2}
@@ -221,7 +221,7 @@ missed|You need 'newsyntax' mode for that|a=1+@@ / 2 / NPrint a
 refused|Syntax error!|a.w=5:NPrint Peek.$(&a)
 accepted|1|a=1 ;:@ a=2 / NPrint a
 accepted|5|#6x=5:NPrint #6x
-missed|Syntax error!|NPrint Joyb()
+refused|Syntax error!|NPrint Joyb()
 missed|Syntax error!|OPTIMIZE 4 / a=1+@@ ; note / ; more / 2 / NPrint a
 accepted|1|a=1 ; hello :@a=2 / NPrint a
 accepted|5|#6=5:NPrint #6
@@ -371,7 +371,7 @@ accepted|--- /private/tmp/claude-501/s/952328647494/scratchpad/keep/wb/rs2/d1.re
 accepted|1|Function.w two{} / Function Return 2 / End Function / two{} / NPrint 1
 refused|Can't convert types|Function.w two{} / Function Return "x" / End Function / NPrint two{}
 refused|Label not found|a=2 / On a Goto x, / x: / NPrint 1
-missed|Bad data|Data / NPrint 1
+refused|Bad data|Data / NPrint 1
 refused|Garbage at the end of line|Goto here NPrint 1 / here: / NPrint 2
 refused|Label not found|Goto nowhere
 refused|Garbage at the end of line|Return 5
@@ -656,4 +656,212 @@ accepted|3|a=0 / While a<3 Then a+1 / NPrint a
 refused|Syntax error!|Statement hi{SearchString$} / NPrint 1 / End Statement / hi{"a"}
 accepted|1 1 1|For 1 To 3 / NPrint 1 / Next
 accepted|a|Statement hi{b$} / NPrint b$ / End Statement / hi{"a"}
-missed|Return value needed for this function call|SearchString$="a" / NPrint SearchString$
+refused|Return value needed for this function call|SearchString$="a" / NPrint SearchString$
+accepted|12a|NPrint 1,2,"a"
+refused|'({})' brackets are not allowed in BlitzLib statement|InitBank(0,100,65536) / NPrint 1
+refused|Syntax error!|NPrint Bank()
+refused|'({})' brackets are not allowed in BlitzLib statement|NPrint Mid$("abc")
+accepted|5a|NPrint Str$(5)+"a"
+accepted|1|a.w=7 / Poke &a,5 / NPrint 1
+refused|Garbage at the end of line|Print 1 NPrint 2
+accepted|1|InitBank (0),100,65536 / NPrint 1
+refused|Wrong numbers of parameters or brackets unpaired|NPrint
+refused|Calls with a return value must be put in brackets, or|NPrint Bank
+refused|'({})' brackets are not allowed in BlitzLib statement|a$="abc" / Mid$(a$,2,1)="x" / NPrint a$
+accepted|97A|NPrint Asc("a"),Chr$(65)
+accepted|1|a$="x" / Poke$ &a$,"y" / NPrint 1
+accepted|1|Dim a(3) / a(0)=3 / a(1)=2 / Sort a() / NPrint 1
+refused|Return value needed for this function call|Bank 0 / NPrint 1
+missed|Can't convert types|x=Mid$("abc",2) / NPrint x
+accepted|2|NPrint Max(1,2)
+refused|Syntax error!|NPrint 1,
+accepted|1.5|Format "##0.0" / NPrint 1.5
+refused|Wrong numbers of parameters or brackets unpaired|a.w=7 / Poke.w &a / NPrint 1
+refused|Syntax error!|Dim a(3) / Sort a / NPrint 1
+refused|Wrong numbers of parameters or brackets unpaired|InitBank 0,100
+refused|Wrong numbers of parameters or brackets unpaired|InitBank 0,100,0,5
+refused|Return value needed for this function call|Bank(0) / NPrint 1
+accepted|b|NPrint Mid$("abc",2,1)
+accepted|2208804|NPrint Max(1,"a")
+refused|Type mismatch|Format 5 / NPrint 1
+refused|Syntax error!|NPrint ,1
+missed|Type not found|a.w=7 / Poke.zz &a,5 / NPrint 1
+refused|Syntax error!|Dim a(3) / Sort a(1) / NPrint 1
+accepted|1|InitBank 0,"a",0 / NPrint 1
+refused|Calls with a return value must be put in brackets, or|NPrint Bank 0
+refused|Type mismatch|NPrint Mid$(5,2,1)
+accepted|3|NPrint Len("abc")
+accepted|1 2|NPrint 1:NPrint 2
+accepted|-1|NPrint Peek(4) <> 0
+refused|Syntax error!|Dim a(3) / Sort 5 / NPrint 1
+accepted|12|NPrint(1),2
+accepted|-1|InitBank 0,100,65536 / NPrint Bank(0)<>0
+refused|Wrong numbers of parameters or brackets unpaired|NPrint Bank(0,1)
+accepted||NPrint Mid$("abc","b")
+refused|Calls with a return value must be put in brackets, or|NPrint Len "abc"
+accepted|5|a.w=7 / Poke.w &a,5 / NPrint a
+missed|Type not found|NPrint Peek.zz(4)
+refused|'(' or '{' brackets not paired correctly|NPrint (1,2)
+refused|'({})' brackets are not allowed in BlitzLib statement|Dim a(3) / Sort a(),a() / NPrint 1
+refused|Syntax error!|Delay_ / NPrint 1
+accepted|1|FindTask_ 0 / NPrint 1
+accepted|1|Free Bank 0 / NPrint 1
+accepted|0|NPrint Addr Bank(0)=0
+accepted|-1|NPrint Used BitMap
+refused|Can't convert types|MaxLen a$="b" / NPrint 1
+accepted|5|Read a,b / NPrint a / Data 5,6
+accepted|-1|Dim List b.w(5) / NPrint AddItem(b())
+refused|Garbage at the end of line|Delay_ 1,2 / NPrint 1
+accepted|1|a.l=Forbid_ / Permit_ / NPrint 1
+refused|Syntax error!|Free Bank / NPrint 1
+refused|Syntax error!|NPrint Addr Bank 0
+missed|Syntax error!|NPrint Used Foo
+accepted|2|a=1:b=2 / Exchange a,b / NPrint a
+strict||Read 5 / Data 5
+accepted|1|Dim List b.w(5) / AddItem b() / NPrint 1
+accepted|1|Delay_(1) / NPrint 1
+refused|Garbage at the end of line|a.l=Forbid_() / Permit_() / NPrint 1
+missed|Syntax error!|Free Foo 0 / NPrint 1
+missed|Syntax error!|NPrint Addr Foo(0)
+refused|Wrong numbers of parameters or brackets unpaired|BitMap / NPrint 1
+missed|'Exchange' does not work with different types|a=1:b$="x" / Exchange a,b$ / NPrint a
+refused|Syntax error!|Read / Data 5
+refused|Syntax error!|Dim List b.w(5) / AddItem b / NPrint 1
+accepted|-1|a.l=FindTask_(0) / NPrint a<>0
+accepted|1|Forbid_ / Permit_ / NPrint 1
+accepted|1|Use BitMap 0 / NPrint 1
+accepted|5|NPrint Maximum Bank
+accepted|1|MaxLen a$=20 / NPrint 1
+missed|'Exchange' does not work with different types|a.w=1:b.l=2 / Exchange a,b / NPrint a
+accepted|hi|Read a$ / NPrint a$ / Data$ "hi"
+refused|Syntax error!|Dim List b.w(5) / NPrint AddItem(5)
+refused|Syntax error!|a.l=FindTask_ 0 / NPrint 1
+refused|Syntax error!|a.l=AvailMem_(1,2) / NPrint 1
+refused|Garbage at the end of line|Free Bank 0,1 / NPrint 1
+refused|Syntax error!|NPrint Maximum(Bank)
+missed|Type mismatch|MaxLen a=20 / NPrint 1
+refused|Syntax error!|a=1 / Exchange a / NPrint a
+refused|Bad data|Data "x",5 / NPrint 1
+accepted|1|Delay_ 1 / NPrint 1
+accepted|0|a.l=FindTask_("x") / NPrint a
+refused|Syntax error!|a.l=AvailMem_() / NPrint 1
+accepted|1|Free BitMap(0) / NPrint 1
+missed|Syntax error!|NPrint Maximum Foo
+refused|Syntax error!|MaxLen a$ / NPrint 1
+strict|0|a=1 / Exchange a,5 / NPrint a
+accepted|1|VWait 2 / NPrint 1
+accepted|1|AMIGA / NPrint 1
+accepted|1|USEPATH v / NPrint 1
+accepted|1|SYNTAX a / NPrint 1
+accepted|6|NPrint Val("5")+1
+accepted|1|DefaultInput / NPrint 1
+refused|Syntax error!|NPrint [1]
+accepted|1|Data a / NPrint 1
+refused|Garbage at the end of line|VWait 2,3 / NPrint 1
+refused|Garbage at the end of line|AMIGA 5 / NPrint 1
+accepted|1|USELASTPATH / NPrint 1
+refused|Type mismatch|NPrint Val(5)
+refused|Wrong numbers of parameters or brackets unpaired|DefaultInput 5 / NPrint 1
+accepted|1|InitBank 0 ,100 ,0:NPrint 1
+refused|Garbage at the end of line|Data 1+2 / Read a / NPrint a
+refused|Can't convert types|VWait "a" / NPrint 1
+accepted|1|NoCli / NPrint 1
+refused|Syntax error!|USEPATH / NPrint 1
+accepted|-10|NPrint On,Off
+accepted|.4142a|NPrint Rnd,"a"
+refused|Syntax error!|Format$ "a" / NPrint 1
+refused|'(' or '{' brackets not paired correctly|InitBank 0,(1,2),0 / NPrint 1
+accepted|5|Data.w 5 / Read a.w / NPrint a
+accepted|1|Stop 5 / NPrint 1
+accepted|1|CloseEd / NPrint 1
+accepted|1|USEPATH 5 / NPrint 1
+accepted|1|If 1 NPrint 1 Else NPrint 2
+accepted|-1|NPrint Rnd(5)>=0
+refused|Type mismatch|a$=5 / NPrint 1
+refused|'Cont' currently not available|Cont / NPrint 1
+missed|Type not found|Data.zz 5 / NPrint 1
+accepted|1|RunErrsOn / RunErrsOff / LastRunErrsMode / NPrint 1
+accepted|1|WBStartup / NPrint 1
+accepted|1|SYNTAX 0 / NPrint 1
+accepted|--- /private/tmp/claude-501/s/952328647494/scratchpad/keep/wb/rs9xac/d4.res/P/co129.log file_Open: Unable to read "Blitz3:System/token_mapping_libs.txt" : object not found! The Debug handler `Defaultdbug` was not found. Debugging is not possible. === Compiling "d4.hdf.d:P/co129.ab3"... Pass 1... Compiling done Pass 2... Compiling done ---------------------------------------------------------------- Used size for linked blitzlibs: 0 bytes. 2 line(s) compiled, 0 errors. Saving executable as "Ram Disk:co129.exe". Writing to file Ram Disk:co129.exe Writing 109 offsets to RELOC32 hunk ... === Compiling finished.|If 1 InitBank 0,9,0 Else NPrint 2
+refused|'End' condition without condition|NPrint "a" / End If 1
+refused|Bad data|Data 5, / NPrint 1
+accepted|1|VWait / NPrint 1
+refused|Garbage at the end of line|RunErrsOn 5 / NPrint 1
+refused|Garbage at the end of line|WBStartup 5 / NPrint 1
+accepted|1|SYNTAX / NPrint 1
+accepted|a|x$=Str$("a") / NPrint x$
+accepted|1|NPrint{1}
+refused|Can't convert types|NPrint Bank("a")
+refused|Garbage at the end of line|NPrint Used BitMap(0)
+missed|Bad data|Data.w 70000 / NPrint 1
+refused|This function call does not support a return value|NPrint File
+accepted|1|a.l=1 / Poke.l &a,"b" / NPrint 1
+refused|Syntax error!|NPrint Rnd()
+refused|Can't convert types|a.f=Sin("a") / NPrint 1
+refused|Garbage at the end of line|x: / Data.l ?x / NPrint 1
+refused|You can't get the address of a constant|Fields 0,a$,5 / NPrint 1
+refused|Type mismatch|a.l=1 / Poke$ &a,5 / NPrint 1
+accepted|1|Data.s 5 / Read a$ / NPrint 1
+refused|Bad data|Data.w (1+2) / NPrint 1
+accepted|1|Fields 0,a$,b.w / NPrint 1
+accepted|1|Dim a(3) / InitBank a(1),"b",0 / NPrint 1
+accepted|0|NPrint Bank (0)
+refused|Calls with a return value must be put in brackets, or|NPrint Abs{5}
+accepted|1|Data.s a / NPrint 1
+accepted|1.5|Data.f 1.5 / Read a.f / NPrint a
+refused|Syntax error!|NPrint FileRequest$("a","b","c")
+refused|Can't convert types|InitBank "a",1,0 / NPrint 1
+accepted|0|NPrint ProcessorType
+missed|Constant not found|Data.w -5,$10,%11,#k / #k=1 / Read a / NPrint 1
+refused|Bad data|Data 1,"x" / NPrint 1
+refused|Garbage at the end of line|a.w=5 / Read a+1 / Data 1
+accepted|2208804|NPrint Abs("a")
+missed|Array not yet dim'd|NPrint ProcessorType()
+accepted|-5|#k=1 / Data.w -5,$10,%11,#k / Read a.w / NPrint a
+refused|Return value needed for this function call|File / NPrint 1
+missed|Can't convert types|a.b=1 / Poke.b &a,"b" / NPrint 1
+refused|Garbage at the end of line|ClrErr 5 / NPrint 1
+refused|Illegal constant expression|OPTIMIZE / NPrint 1
+accepted|1|Use Bank 0 / NPrint 1
+missed|Illegal array type|NEWTYPE .t / x.w / End NEWTYPE / Dim a.t(3) / Sort a() / NPrint 1
+missed|Garbage at the end of line|Wline 1,2,3,4,5 / NPrint 1
+accepted|1|ErrFail / NPrint 1
+refused|Illegal constant expression|OPTIMIZE a / NPrint 1
+refused|Can't convert types|Free Bank "a" / NPrint 1
+accepted|0|NPrint Peek$(4)<>""
+missed|Garbage at the end of line|Wline 1,2,3,4,5,6 / NPrint 1
+refused|Illegal constant expression|ClrInt / NPrint 1
+refused|Illegal constant expression|a=5 / ClrInt a / NPrint 1
+refused|Garbage at the end of line|SYNTAX 1+2 / NPrint 1
+refused|Syntax error!|NPrint.w 5
+refused|Can't convert types|a$=Peek.w(4) / NPrint a$
+refused|Calls with a return value must be put in brackets, or|x=Bank / NPrint 1
+refused|Garbage at the end of line|MouseWait 5 / NPrint 1
+refused|Syntax error!|Free 5 / NPrint 1
+missed|Array is not a List!|Dim a(3) / InitBank a(),1,0 / NPrint 1
+refused|Garbage at the end of line|Stop a$ / NPrint 1
+accepted|1|a$="a" / FindTask_ a$ / NPrint 1
+refused|Garbage at the end of line|USELASTPATH 5 / NPrint 1
+refused|Illegal Token|Free NPrint 5 / NPrint 1
+accepted|1|Dim a$(3) / Sort a$() / NPrint 1
+refused|Garbage at the end of line|Stop 5 6 / NPrint 1
+accepted|0|a.l=FindTask_(1.5) / NPrint a
+accepted|-1|a.l=Output_() / NPrint a<>0
+refused|Bad data|Data &a / NPrint 1
+accepted|0|NPrint Peek.s(4)<>""
+accepted|1|Data -a / NPrint 1
+refused|Garbage at the end of line|Permit_() / NPrint 1
+refused|Garbage at the end of line|Stop 56 / NPrint 1
+accepted|1|#k=5 / Fields 0,a$,#k / NPrint 1
+accepted|1|a.l=Forbid_() / NPrint 1
+accepted|1|Stop a / NPrint 1
+refused|Garbage at the end of line|SYNTAX 12 / NPrint 1
+refused|Syntax error!|Fields 0,a$,(b) / NPrint 1
+refused|Syntax error!|a.l=FindTask_ / NPrint 1
+accepted|1|#k=0 / OPTIMIZE #k / NPrint 1
+accepted|-1|NPrint Rnd (5)>=0
+accepted|-1|NPrint Output_()<>0
+refused|Garbage at the end of line|x: / Data ?x / NPrint 1
+accepted|b   2|a$=" b" / NPrint LSet$(a$,5),Len(a$)
+refused|Calls with a return value must be put in brackets, or|NPrint Abs.w(5)

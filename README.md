@@ -9,9 +9,8 @@ second dialect of the same parser.
 The [design](https://github.com/lang198x/lang198x/blob/main/docs/plans/blitz-front-end.md)
 says what will be built, in which order, and what is left out.
 
-Status: early. It reads expressions, declarations, blocks, labels and procedures. It cannot
-yet read commands such as `NPrint`, or assembly, so it cannot say that a whole program is
-right.
+Status: early. It reads the Blitz language and the commands of AmiBlitz 3's libraries. It
+keeps assembly but does not check it.
 
 ## What it does
 
@@ -19,11 +18,16 @@ right.
   byte.
 - `parse` builds a [syntax tree](https://github.com/lang198x/syntax) and says what is
   wrong. It reads expressions, assignments, variables, constants, `DEFTYPE`, `Dim`,
-  `NEWTYPE`, blocks, labels, jumps, procedures, macros and conditional compiling. `ast` has
-  a typed view of each.
+  `NEWTYPE`, blocks, labels, jumps, procedures, macros, conditional compiling, commands and
+  functions. `ast` has a typed view of each.
 - `parse` also checks the program as a whole: that each block has both its ends, that each
   label is there once, and that a procedure comes before its calls and gets the right
   values.
+- `parse` checks each command and function too: how many values it has, which must be
+  strings, arrays or variables, and whether it can be a statement or give a value.
+- `Profile::command` gives what is known of a command: each way to give it values, the
+  types, what it gives, and AmiBlitz 3's own line of help. An editor can use it for
+  completion and hints.
 - `Profile::word` looks up a word. It knows all 4,652 that AmiBlitz 3.15.0 has with the
   libraries that are installed with it, and says which library each comes from.
 
@@ -48,6 +52,10 @@ A digit next to a word hides it, so AmiBlitz 3 does not see the `LSL` in `1LSL 7
 - **`a+1` on its own means `a=a+1`.**
 - **Blocks can overlap.** A `Repeat` can start inside an `If` and finish after its `End If`.
   Only `If` and `While` must nest.
+- **Commands count their values.** `InitBank 0,100` is an error, because `InitBank` needs
+  three. A function needs brackets round its values, and a command cannot have them.
+- **A string can stand for a number.** Where a command takes a long, a string gives its
+  address, so `InitBank 0,"a",0` compiles.
 - **`Then` is optional.** `If a=1 b=2` works.
 - **`Goto` cannot use a local label** such as `'loop`. Only assembly can.
 
@@ -57,6 +65,8 @@ A digit next to a word hides it, so AmiBlitz 3 does not see the `LSL` in `1LSL 7
   missing, `parse` says "unknown".
 - **Both parts of a `CNIF` are read.** AmiBlitz 3 ignores the part that it leaves out, so it
   accepts mistakes there that `parse` reports.
+- **Assembly is not checked.** That includes the instructions of the floating-point unit and
+  the PowerPC, and `Dc`, `GetReg` and the like.
 - **Options are not known.** AmiBlitz 3 can require each variable to be declared, and can let
   a jump leave a procedure. The program does not say which options it needs.
 
@@ -69,20 +79,22 @@ A digit next to a word hides it, so AmiBlitz 3 does not see the `LSL` in `1LSL 7
   allowed, and 6 are in comments.
 - **Nothing is lost.** CI splits every text program that comes with AmiBlitz 3, and
   checks that no byte is missing.
-- **Against AmiBlitz 3 itself.** We compiled and ran 649 small programs in AmiBlitz 3.15.0,
+- **Against AmiBlitz 3 itself.** We compiled and ran 857 small programs in AmiBlitz 3.15.0,
   in the Emu198x emulator. [`trials.txt`](crates/blitz/tests/trials.txt) records what
-  each one did, and a test compares it with what `parse` says. It accepts 343 of the 344
-  that AmiBlitz 3 accepted. The other has a mistake in a part that `CNIF` leaves out. It
-  misses 57 of the 305 that AmiBlitz 3 refused.
-- **Against real programs.** `parse` calls something invalid in 76 of the 1,096 programs
+  each one did, and a test compares it with what `parse` says. It accepts 433 of the 436
+  that AmiBlitz 3 accepted. One of the others has a mistake in a part that `CNIF` leaves
+  out, and two use a number as a variable. It misses 67 of the 421 that AmiBlitz 3 refused.
+- **Against real programs.** `parse` calls something invalid in 82 of the 1,096 programs
   that come with AmiBlitz 3. Most of those are C headers that were never fully converted.
 
-`parse` does not check whether a name, a type or an array exists, how many values a
-function takes, or whether a number is too big.
+`parse` does not check whether a name, a type or an array exists, or whether a number is
+too big.
 
 ## Licence
 
 GPL-2.0-or-later. See [`LICENSE`](LICENSE).
 
-The table of words is made from [AmiBlitz 3](https://github.com/AmiBlitz/AmiBlitz3), which
-is also GPL-2.0-or-later, by [`scripts/amiblitz-words.py`](scripts/amiblitz-words.py).
+The tables of words and commands, with their help, are made from
+[AmiBlitz 3](https://github.com/AmiBlitz/AmiBlitz3), which is also GPL-2.0-or-later, by
+[`scripts/amiblitz-words.py`](scripts/amiblitz-words.py) and
+[`scripts/amiblitz-commands.py`](scripts/amiblitz-commands.py).

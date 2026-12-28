@@ -64,6 +64,13 @@ impl Parser<'_> {
                 } else if parser.uses_a_macro() {
                     parser.set_aside(DiagnosticKind::Unknown, MACRO);
                     has_type = true;
+                } else if parser
+                    .next_command()
+                    .is_some_and(|one| !one.word().is_built_in())
+                {
+                    parser.unexpected("the name of a command cannot be the name of an item");
+                    has_type = true;
+                    parser.skip();
                 } else if kind == kinds::WORD {
                     let message = format!("{} is not read yet", parser.peek_text(0));
                     parser.unsupported(&message);

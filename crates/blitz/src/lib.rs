@@ -19,20 +19,24 @@
 //!
 //! [`parse`] builds a syntax tree, and says what is wrong and what is not read yet. It
 //! reads expressions, assignments, variables, constants, `DEFTYPE`, `Dim`, `NEWTYPE`,
-//! blocks, labels, jumps, procedures, macros and conditional compiling. [`ast`] has a typed
-//! view of each. Blocks can overlap in Blitz, so the tree has no node for a whole block:
+//! blocks, labels, jumps, procedures, macros, conditional compiling, commands and functions.
+//! [`ast`] has a typed view of each. Blocks can overlap in Blitz, so the tree has no node for a whole block:
 //! each `If`, `Next` or `End Select` is a statement of its own.
+//!
+//! [`Profile::command`] says what a command takes and gives.
 //!
 //! Source arrives as text. AmiBlitz 3 reads bytes, so decode a file with
 //! [`lang198x_syntax::decode`] and [`Latin1`](lang198x_syntax::CharSet::Latin1) first.
 
 pub mod ast;
+mod commands;
 pub mod kinds;
 mod lexer;
 mod parser;
 mod profile;
 mod words;
 
+pub use commands::{Command, Form, Value, ValueType};
 pub use lexer::{Token, lex};
 pub use parser::{ParseError, parse};
 pub use profile::Profile;

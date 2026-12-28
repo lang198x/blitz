@@ -25,7 +25,7 @@ jobs:
       coverage-floor: 95
 
   # The programs that come with AmiBlitz 3 are text, and public. This checks that
-  # no byte of them is lost, and that the table of words is up to date.
+  # no byte of them is lost, and that the tables of words and commands are up to date.
   programs:
     name: AmiBlitz 3 programs
     runs-on: ubuntu-latest
@@ -44,7 +44,9 @@ jobs:
         run: cargo run --release --example words -- target/amiblitz3
       - name: Read every program
         run: cargo run --release --example check -- target/amiblitz3 > target/invalid.txt
-      - name: Compare the table of words
+      - name: Compare the tables of words and commands
         run: |
           python3 scripts/amiblitz-words.py target/amiblitz3 > target/words.rs
           diff target/words.rs crates/blitz/src/words/amiblitz.rs
+          python3 scripts/amiblitz-commands.py target/amiblitz3 > target/commands.rs
+          diff target/commands.rs crates/blitz/src/commands/amiblitz.rs

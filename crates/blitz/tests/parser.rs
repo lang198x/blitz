@@ -302,8 +302,8 @@ fn two_at_signs_join_lines() {
 #[test]
 fn what_is_not_read_yet_is_not_called_wrong() {
     for source in [
-        "NPrint 1",
-        "here NPrint 1",
+        "fmove.s fp0,d0",
+        "GetReg d0,a",
         "width equ 5",
         "MOVE.l d0,d1",
         "NEWTYPE .t\nCNIF #a\nx.w\nCEND\nEnd NEWTYPE",

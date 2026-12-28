@@ -149,7 +149,7 @@ impl<'t> Parser<'t> {
         Type::Number
     }
 
-    fn operand(&mut self) -> Result<Type, Skip> {
+    pub(super) fn operand(&mut self) -> Result<Type, Skip> {
         match self.peek(0) {
             Some(kinds::L_PAREN) if self.peek(1) == Some(kinds::DOT) => self.cast(),
             Some(kinds::L_PAREN | kinds::L_BRACE) => self.node(kinds::PAREN, |parser| {
@@ -325,24 +325,30 @@ impl<'t> Parser<'t> {
             return Err(self.unexpected("this word does not give a value"));
         }
         self.only_constants()?;
+        match self.next_command() {
+            Some(command) if !command.word().is_built_in() => self.function(command),
+            _ => self.own_function(),
+        }
+    }
+
+    /// Reads one of the compiler's own functions.
+    fn own_function(&mut self) -> Result<Type, Skip> {
+        let word = self.peek_text(0);
+        if !matches!(word, "Addr" | "Maximum" | "Used" | "Pi") {
+            return Err(self.unexpected("this word does not give a value"));
+        }
         self.node(kinds::FUNCTION, |parser| {
-            let takes_an_object = matches!(parser.peek_text(0), "Addr" | "Maximum" | "Used");
             parser.bump();
-            if takes_an_object && parser.at(kinds::WORD) {
-                parser.bump();
+            if word != "Pi" {
+                parser.object()?;
             }
-            // The size must touch its word, as in `Peek.w` or `Peek$`.
-            let mut gives = Type::Unknown;
-            if parser.touches(kinds::DOT) {
-                gives = parser.type_name()?;
-            } else if parser.touches(kinds::DOLLAR) {
-                parser.node(kinds::TYPE_NAME, Self::bump);
-                gives = Type::Text;
+            if word == "Addr" {
+                if !parser.at(kinds::L_PAREN) {
+                    return Err(parser.unexpected("( is missing"));
+                }
+                parser.arguments(kinds::R_PAREN)?;
             }
-            if parser.at(kinds::L_PAREN) {
-                parser.any_arguments(kinds::R_PAREN)?;
-            }
-            Ok(gives)
+            Ok(Type::Number)
         })
     }
 

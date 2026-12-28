@@ -71,7 +71,15 @@ impl Parser<'_> {
                     "NEWTYPE" => self.newtype().map(|()| After::End),
                     _ => match self.structure(word) {
                         Some(result) => result,
-                        None => return self.unsupported(&format!("{word} is not read yet")),
+                        None => match self.next_command() {
+                            Some(command) if !command.word().is_built_in() => self.command(command),
+                            _ => match self.built_in(word) {
+                                Some(result) => result.map(|()| After::End),
+                                None => {
+                                    return self.unsupported(&format!("{word} is not read yet"));
+                                }
+                            },
+                        },
                     },
                 }
             }

@@ -17,6 +17,7 @@ use blocks::{Blocks, Choice};
 use names::Names;
 
 mod blocks;
+mod command;
 mod declaration;
 mod expression;
 mod names;
@@ -58,6 +59,7 @@ pub fn parse(text: &str, profile: Profile) -> Result<Parse, ParseError> {
         blocks: Blocks::default(),
         choices: Vec::new(),
         uneven_choice: false,
+        profile,
     };
     parser.tree.start_node(kinds::SOURCE_FILE);
     parser.statements();
@@ -107,6 +109,7 @@ enum Type {
 
 struct Parser<'t> {
     text: &'t str,
+    profile: Profile,
     tokens: Vec<Token>,
     /// For each token, whether it means nothing to the statement around it.
     ignored: Vec<bool>,
