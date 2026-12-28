@@ -1,0 +1,24 @@
+[package]
+name = "lang198x-blitz"
+description = "Reads Blitz Basic source for Lang198x, starting with AmiBlitz 3: words, and which library each command comes from."
+version = "0.1.0"
+# Nothing to publish yet. The first release removes this line.
+publish = false
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+readme = "../../README.md"
+keywords = ["blitz", "amiblitz", "amiga", "basic", "lexer"]
+categories = ["parsing"]
+# Release notes waiting for the next release; the release commit deletes them.
+exclude = ["changelog.d"]
+
+[dependencies]
+lang198x-syntax = "0.1.5"
+
+[dev-dependencies]
+# Generated tests only, as approved in the shared syntax layer decision.
+proptest = "1.12.0"
+
+[lints]
+workspace = true

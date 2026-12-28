@@ -1,0 +1,29 @@
+# lang198x-blitz: the Blitz Basic family for Lang198x.
+#
+# One hand-written parser for Blitz Basic, with a profile for each dialect. The
+# design is Lang198x's docs/plans/blitz-front-end.md.
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.package]
+edition = "2024"
+license = "GPL-2.0-or-later"
+repository = "https://github.com/lang198x/blitz"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+unused_must_use = "deny"
+missing_docs = "deny"
+
+[workspace.lints.clippy]
+dbg_macro = "deny"
+unwrap_used = "deny"
+
+[profile.dev]
+debug = "line-tables-only"
+split-debuginfo = "unpacked"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
