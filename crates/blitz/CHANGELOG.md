@@ -10,7 +10,14 @@ All notable changes to `lang198x-blitz` are recorded here. The format is based o
 
 ### Added
 
-- read AmiBlitz 3 blocks, labels, procedures and macros
+- **Reads blocks, labels, jumps, procedures, macros and conditional compiling.** `parse` also
+  checks that each block has both its ends, that each label is there once, and that a
+  procedure comes before its calls and gets the right values. If a macro or another file
+  could hold what is missing, it says "unknown". The rules were tried in AmiBlitz 3.15.0.
+
+### Fixed
+
+- **Names can have a question mark in them,** as in `done?`, as AmiBlitz 3 allows.
 
 ## [0.1.1](https://github.com/lang198x/blitz/compare/lang198x-blitz-v0.1.0...lang198x-blitz-v0.1.1) - 2026-12-28
 

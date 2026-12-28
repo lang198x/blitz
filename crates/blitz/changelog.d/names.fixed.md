@@ -1,1 +1,0 @@
-- **Names can have a question mark in them,** as in `done?`, as AmiBlitz 3 allows.
