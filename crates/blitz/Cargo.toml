@@ -2,8 +2,6 @@
 name = "lang198x-blitz"
 description = "Reads Blitz Basic source for Lang198x, starting with AmiBlitz 3: words, and which library each command comes from."
 version = "0.1.0"
-# Nothing to publish yet. The first release removes this line.
-publish = false
 edition.workspace = true
 license.workspace = true
 repository.workspace = true
