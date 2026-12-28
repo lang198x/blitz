@@ -164,6 +164,8 @@ kinds! {
     INCLUDE,
     /// `End`, which ends the program.
     END,
+    /// A command, such as `NPrint a,b`, with its values.
+    COMMAND,
     /// A statement that the parser does not read yet.
     UNSUPPORTED,
     /// A number or a string.

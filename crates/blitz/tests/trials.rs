@@ -5,35 +5,6 @@
 use lang198x_blitz::{Profile, parse};
 use lang198x_syntax::DiagnosticKind;
 
-/// The parser does not read `NPrint` yet, so this turns each value that it prints into a
-/// `CERR`, which takes one value of any type.
-fn without_print(program: &str) -> String {
-    let mut result = String::new();
-    for (at, part) in program.split("NPrint ").enumerate() {
-        if at == 0 {
-            result.push_str(part);
-            continue;
-        }
-        result.push_str("CERR ");
-        let (mut depth, mut quoted, mut done) = (0_i32, false, false);
-        for letter in part.chars() {
-            quoted ^= letter == '"';
-            match letter {
-                '(' | '{' | '[' if !quoted => depth += 1,
-                ')' | '}' | ']' if !quoted => depth -= 1,
-                ':' | '\n' => done = true,
-                _ => {}
-            }
-            if letter == ',' && !quoted && !done && depth == 0 {
-                result.push_str(":CERR ");
-            } else {
-                result.push(letter);
-            }
-        }
-    }
-    result
-}
-
 #[test]
 fn the_parser_agrees_with_amiblitz() {
     let mut wrong = Vec::new();
@@ -47,7 +18,7 @@ fn the_parser_agrees_with_amiblitz() {
         else {
             panic!("{line}")
         };
-        let source = without_print(&program.replace(" / ", "\n"));
+        let source = program.replace(" / ", "\n");
         let found = parse(&source, Profile::AMIBLITZ_3_15_0).expect("a tree");
         let invalid = found
             .diagnostics()

@@ -155,6 +155,8 @@ views! {
     Include = INCLUDE,
     /// `End`, which ends the program.
     End = END,
+    /// A command, such as `NPrint a,b`.
+    Command = COMMAND,
     /// A statement that the parser does not read yet.
     Unsupported = UNSUPPORTED,
     /// A number or a string.
@@ -270,6 +272,8 @@ choices! {
         End,
         /// A call of the program's own procedure, such as `draw{x,y}`.
         Call,
+        /// `NPrint a,b`
+        Command,
         /// Anything that the parser does not read yet.
         Unsupported,
     }
@@ -499,6 +503,34 @@ impl Function {
     #[must_use]
     pub fn arguments(&self) -> Option<Arguments> {
         children(&self.0).next()
+    }
+}
+
+impl Command {
+    /// The command's word, such as `NPrint`.
+    #[must_use]
+    pub fn name(&self) -> Option<SyntaxToken> {
+        tokens(&self.0).next()
+    }
+
+    /// The type after the word, as in `Poke.w` or `Data$`.
+    #[must_use]
+    pub fn type_name(&self) -> Option<TypeName> {
+        children(&self.0).next()
+    }
+
+    /// The kind of object that `Free` or `Use` names, such as `Bank`.
+    #[must_use]
+    pub fn object(&self) -> Option<SyntaxToken> {
+        tokens(&self.0)
+            .filter(|token| token.kind() == kinds::WORD)
+            .nth(1)
+    }
+
+    /// The values, in order. For `Read`, `Exchange` and `MaxLen` the variables are here
+    /// too.
+    pub fn values(&self) -> impl Iterator<Item = Expression> + use<> {
+        children(&self.0)
     }
 }
 
