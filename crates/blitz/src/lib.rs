@@ -1,1 +1,30 @@
 //! The Blitz Basic family for Lang198x.
+//!
+//! [`lex`] splits a program into words as AmiBlitz 3 does, without losing any of its
+//! text. [`Profile::word`] says whether AmiBlitz 3 knows a word, and which library it
+//! comes from.
+//!
+//! ```
+//! use lang198x_blitz::{Profile, kinds, lex};
+//!
+//! let profile = Profile::AMIBLITZ_3_15_0;
+//! let tokens = lex("NPrint total.w ; the score\n", profile);
+//! assert_eq!(tokens[0].kind(), kinds::WORD);
+//! assert_eq!(tokens[2].kind(), kinds::IDENT);
+//!
+//! // Capital letters matter: `nprint` is a name, and not a command.
+//! assert!(profile.word("NPrint").is_some());
+//! assert!(profile.word("nprint").is_none());
+//! ```
+//!
+//! Source arrives as text. AmiBlitz 3 reads bytes, so decode a file with
+//! [`lang198x_syntax::decode`] and [`Latin1`](lang198x_syntax::CharSet::Latin1) first.
+
+pub mod kinds;
+mod lexer;
+mod profile;
+mod words;
+
+pub use lexer::{Token, lex};
+pub use profile::Profile;
+pub use words::Word;
