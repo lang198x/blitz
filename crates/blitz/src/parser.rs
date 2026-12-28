@@ -13,9 +13,15 @@ use lang198x_syntax::{
 
 use crate::{Profile, Token, kinds, lex};
 
+use blocks::{Blocks, Choice};
+use names::Names;
+
+mod blocks;
 mod declaration;
 mod expression;
+mod names;
 mod statement;
+mod structure;
 mod variable;
 
 /// How deeply expressions can nest. The limit keeps the parser well inside a thread's
@@ -42,18 +48,26 @@ pub fn parse(text: &str, profile: Profile) -> Result<Parse, ParseError> {
     let mut parser = Parser {
         text,
         ignored: ignored(&tokens),
+        names: Names::new(text, &tokens),
         tokens,
         next: 0,
         tree: TreeBuilder::new(text),
         diagnostics: Vec::new(),
         depth: 0,
         constant: false,
+        blocks: Blocks::default(),
+        choices: Vec::new(),
+        uneven_choice: false,
     };
     parser.tree.start_node(kinds::SOURCE_FILE);
     parser.statements();
+    parser.end_blocks();
+    parser.end_names();
     parser.spaces();
     parser.tree.finish_node();
     let tree = parser.tree.finish().map_err(ParseError::Build)?;
+    // The checks at the end of the program report places before it.
+    parser.diagnostics.sort_by_key(|one| one.range().start());
     Parse::new(tree, parser.diagnostics).map_err(ParseError::Diagnostic)
 }
 
@@ -103,6 +117,12 @@ struct Parser<'t> {
     depth: usize,
     /// Whether only constants can be used here.
     constant: bool,
+    names: Names,
+    blocks: Blocks,
+    /// Each `CNIF` that is open.
+    choices: Vec<Choice>,
+    /// Whether the parts of a `CNIF` left different blocks open.
+    uneven_choice: bool,
 }
 
 impl<'t> Parser<'t> {

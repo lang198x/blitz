@@ -117,8 +117,9 @@ fn values_have_views() {
         ("?here", "LabelAddress"),
         ("(.w)-5", "Cast"),
     ] {
-        let all = statements(&format!("x={source}\n"));
-        let [Statement::Assignment(one)] = &all[..] else {
+        let before = "Function area{@w,@h}\nEnd Function\nhere:\n";
+        let all = statements(&format!("{before}x={source}\n"));
+        let [.., Statement::Assignment(one)] = &all[..] else {
             panic!("{source}")
         };
         let value = one.values().next().expect("a value");
@@ -241,8 +242,10 @@ fn declarations_have_views() {
 
 #[test]
 fn parts_of_values_have_names() {
-    let all = statements("x=Abs(1)\nx=area{1,2}\nx=ship\\x\nx=\\x\nx=#a\nx=b.w\n");
-    let values = all.iter().map(|one| match one {
+    let all = statements(
+        "Function area{w,h}\nEnd Function\nx=Abs(1)\nx=area{1,2}\nx=ship\\x\nx=\\x\nx=#a\nx=b.w\n",
+    );
+    let values = all.iter().skip(2).map(|one| match one {
         Statement::Assignment(one) => one.values().next().expect("a value"),
         other => panic!("{other:?}"),
     });
@@ -300,14 +303,9 @@ fn two_at_signs_join_lines() {
 fn what_is_not_read_yet_is_not_called_wrong() {
     for source in [
         "NPrint 1",
-        "here:",
         "here NPrint 1",
-        "area{1,2}",
         "width equ 5",
         "MOVE.l d0,d1",
-        "'loop",
-        "Macro m\n1,2)\nEnd Macro",
-        "Macro m\n1,2)",
         "NEWTYPE .t\nCNIF #a\nx.w\nCEND\nEnd NEWTYPE",
     ] {
         let (_, problems) = found(source);
@@ -327,11 +325,20 @@ fn what_depends_on_something_else_is_unknown() {
         "Wline #a",
         "x=!most{1}",
         "x=`1",
+        "x=area{1,2}",
+        "area{1}",
+        "INCLUDE \"other\"\nGoto there",
+        "!m\nGoto there",
         "NEWTYPE .t\n!items\nEnd NEWTYPE",
     ] {
         let (_, problems) = found(source);
+        assert!(!problems.is_empty(), "{source}");
         let kinds: Vec<_> = problems.iter().map(|one| one.0).collect();
-        assert_eq!(kinds, [DiagnosticKind::Unknown], "{source}");
+        assert_eq!(
+            kinds,
+            [DiagnosticKind::Unknown].repeat(problems.len()),
+            "{source}"
+        );
     }
 }
 
@@ -360,7 +367,7 @@ proptest! {
 
     #[test]
     fn something_like_blitz_has_a_tree(
-        source in "(NEWTYPE|End|Dim|List|KEEP|DEFTYPE|Let|NOT|AND|SizeOf|Peek|Pi|Macro|Else|a|b|1|2[.]|\"|@@|[-+*/=<>&|.$#%`'@!?;:,\\\\\r\n é(){}]|\\[|\\]){0,40}"
+        source in "(NEWTYPE|End|If|Then|While|Wend|Repeat|Until|For|To|Next|Select|Case|Goto|On|Statement|Function|Return|CNIF|CELSE|CEND|Pop|Dim|List|KEEP|DEFTYPE|Let|NOT|AND|SizeOf|Peek|Pi|Macro|Else|a|b|1|2[.]|\"|@@|[-+*/=<>&|.$#%`'@!?;:,\\\\\r\n é(){}]|\\[|\\]){0,40}"
     ) {
         found(&source);
     }

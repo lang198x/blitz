@@ -170,6 +170,14 @@ impl<'t> Parser<'t> {
                 self.node(kinds::CONSTANT, Self::constant_name)?;
                 Ok(Type::Number)
             }
+            // `@#name` asks whether there is such a constant.
+            Some(kinds::AT) if self.peek(1) == Some(kinds::HASH) => {
+                self.node(kinds::CONSTANT, |parser| {
+                    parser.bump();
+                    parser.constant_name()
+                })?;
+                Ok(Type::Number)
+            }
             Some(kinds::OPERATOR) => self.sign(),
             Some(kinds::WORD) => self.word(),
             _ => {
@@ -284,10 +292,7 @@ impl<'t> Parser<'t> {
         match self.peek(0) {
             Some(kinds::QUESTION) => self.node(kinds::LABEL_ADDRESS, |parser| {
                 parser.bump();
-                if parser.at(kinds::APOSTROPHE) {
-                    parser.bump();
-                }
-                parser.plain_name("the name of a label is missing")?;
+                parser.label_name()?;
                 Ok(Type::Number)
             }),
             Some(kinds::AT) if self.peek(1) == Some(kinds::STRING) => {
@@ -297,13 +302,7 @@ impl<'t> Parser<'t> {
                 });
                 Ok(Type::Number)
             }
-            Some(kinds::IDENT) if self.peek(1) == Some(kinds::L_BRACE) => {
-                self.node(kinds::CALL, |parser| {
-                    parser.bump();
-                    parser.any_arguments(kinds::R_BRACE)?;
-                    Ok(Type::Unknown)
-                })
-            }
+            Some(kinds::IDENT) if self.is_call() => self.call(true),
             Some(kinds::IDENT | kinds::BACKSLASH) => self.variable().map(|found| found.holds),
             _ => Err(self.unexpected("a value is missing")),
         }

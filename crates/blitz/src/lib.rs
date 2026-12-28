@@ -18,8 +18,10 @@
 //! ```
 //!
 //! [`parse`] builds a syntax tree, and says what is wrong and what is not read yet. It
-//! reads expressions, assignments, variables, constants, `DEFTYPE`, `Dim` and `NEWTYPE`.
-//! [`ast`] has a typed view of each.
+//! reads expressions, assignments, variables, constants, `DEFTYPE`, `Dim`, `NEWTYPE`,
+//! blocks, labels, jumps, procedures, macros and conditional compiling. [`ast`] has a typed
+//! view of each. Blocks can overlap in Blitz, so the tree has no node for a whole block:
+//! each `If`, `Next` or `End Select` is a statement of its own.
 //!
 //! Source arrives as text. AmiBlitz 3 reads bytes, so decode a file with
 //! [`lang198x_syntax::decode`] and [`Latin1`](lang198x_syntax::CharSet::Latin1) first.

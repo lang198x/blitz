@@ -5,8 +5,8 @@
 use lang198x_blitz::{Profile, parse};
 use lang198x_syntax::DiagnosticKind;
 
-/// The parser does not read `NPrint` yet, so this turns the values that it prints into
-/// assignments. The `+` turns off the check of the type of `r`.
+/// The parser does not read `NPrint` yet, so this turns each value that it prints into a
+/// `CERR`, which takes one value of any type.
 fn without_print(program: &str) -> String {
     let mut result = String::new();
     for (at, part) in program.split("NPrint ").enumerate() {
@@ -14,7 +14,7 @@ fn without_print(program: &str) -> String {
             result.push_str(part);
             continue;
         }
-        result.push_str("+r=");
+        result.push_str("CERR ");
         let (mut depth, mut quoted, mut done) = (0_i32, false, false);
         for letter in part.chars() {
             quoted ^= letter == '"';
@@ -25,7 +25,7 @@ fn without_print(program: &str) -> String {
                 _ => {}
             }
             if letter == ',' && !quoted && !done && depth == 0 {
-                result.push_str("\n+r=");
+                result.push_str(":CERR ");
             } else {
                 result.push(letter);
             }
@@ -55,7 +55,7 @@ fn the_parser_agrees_with_amiblitz() {
             .any(|one| one.kind() == DiagnosticKind::Invalid);
         let expected = match result {
             "accepted" | "missed" => false,
-            "refused" => true,
+            "refused" | "strict" => true,
             other => panic!("{other}"),
         };
         if invalid != expected {

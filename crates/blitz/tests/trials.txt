@@ -6,6 +6,8 @@
 #   accepted  AmiBlitz 3 compiled and ran it
 #   refused   AmiBlitz 3 refused it, and so does the parser
 #   missed    AmiBlitz 3 refused it, and the parser does not notice yet
+#   strict    AmiBlitz 3 accepted it, because it does not read the part of a CNIF that it
+#             leaves out. The parser reads both parts, and refuses it
 accepted|5|a.w=5:NPrint Peek.w(&a)
 accepted|2 5|Dim a.w(3):a.w=2:a(1)=5:NPrint a," ",a(1)
 accepted|70000|NPrint (.w)70000
@@ -232,7 +234,7 @@ accepted|1|a=1:@a=2 / NPrint a
 refused|Syntax error!|OPTIMIZE 4 / a=1+@@ /  / 2 / NPrint a
 accepted|-1|a=5:NPrint a> <4
 accepted|1|Dim a(3):Dim a(4):NPrint 1
-missed|'End' condition without condition|a=1:Else:NPrint 1
+refused|'End' condition without condition|a=1:Else:NPrint 1
 accepted|1|#foo_#=5:NPrint 1
 refused|Syntax error!|NEWTYPE .t / *BitMap.l / End NEWTYPE / NPrint SizeOf.t
 accepted|13|a=%11 01:NPrint a
@@ -263,3 +265,395 @@ accepted|8|NEWTYPE .t / x.w ;:@ y.l:Print.w / End NEWTYPE / NPrint SizeOf.t
 accepted|1|a=1 ;:@ NPrint 5 / NPrint a
 accepted|1|a=1 ;:@ rubbish 1 2 ( / NPrint a
 missed|You need 'newsyntax' mode for that|a=1:@ rubbish 1 2 ( / NPrint a
+accepted|--- /private/tmp/claude-501/s/952328647494/scratchpad/keep/wb/rs1/d0.res/P/fo21.log file_Open: Unable to read "Blitz3:System/token_mapping_libs.txt" : object not found! The Debug handler `Defaultdbug` was not found. Debugging is not possible. === Compiling "d0.hdf.d:P/fo21.ab3"... Pass 1... Compiler Error #1 in <d0.hdf.d:P/fo21.ab3>:  Line 3: 'Next' without 'For'   --> i Compiling done Compiler Error #2 in <d0.hdf.d:P/fo21.ab3>:  Line 2: 'For' without 'Next'   --> j 5 line(s) compiled, 2 error(s)! A unknow error happend! === Compiling finished.|For a$="a" To "b" / Next
+refused|'Next' without 'For'|For i=1 To 3 / NPrint i / Next j
+refused|Duplicate For...Next error.|For i=1 To 2 / For i=1 To 2 / Next / Next
+accepted|5|a=1 / If a=1 / NPrint 5 / End If
+refused|'If' without 'End If'|a=1 / If a=1 / NPrint 5
+accepted|5 6|a=1 / If a=1 Then NPrint 5:End If / NPrint 6
+refused|Syntax error!|a=1 / If a=1 / NPrint 5 / End If End If
+accepted|6|a=2 / If a=1 Then NPrint 5 Else NPrint 6
+refused|'Repeat' without 'Until'|a=0 / Repeat / a+1 / NPrint a
+refused|Syntax error!|a=0 / Repeat / a+1 / Until / NPrint a
+accepted|1|a=1:Select a:Case 1:NPrint 1:End Select
+accepted|3|a=9 / Select a / Case 1 / NPrint 1 / Default / NPrint 3 / End Select
+refused|Syntax error!|a=1 / Select / Case 1 / End Select
+refused|'End Select' without 'Select'|NPrint 1 / End Select
+accepted|3|a=0 / While a<3 / a+1 / Wend / NPrint a
+refused|'End' condition without condition|Wend / NPrint 1
+accepted|3 2 1|For i=3 To 1 Step -1 / NPrint i / Next
+accepted|1 2 3|Dim a(3) / For a(1)=1 To 3 / NPrint a(1) / Next
+accepted|3|a=1 / For i=1 To 2 / If a=1 / Next / End If / NPrint i
+accepted|1 3|For i=1 To 3 Step 2 / NPrint i / Next i
+refused|'End' condition without condition|NPrint 5 / End If
+accepted|5|a=1 / If a=1 / NPrint 5 / EndIf
+refused|'End' condition without condition|a=1 / If a=1 Then NPrint 5 / End If
+refused|Syntax error!|a=1 / If a=1 / NPrint 5 / End If NPrint 6
+accepted|6|a=2 / If a=1 / NPrint 5 / Else / NPrint 6 / End If
+accepted|3|a=0 / If a=0 / Repeat / a+1 / End If / Until a=3 / NPrint a
+refused|'Until' without 'Repeat'|Until 1 / NPrint a
+refused|Garbage at the end of line|a=1 / Select a / Case 1 NPrint 1 / End Select
+refused|Syntax error!|a=5 / Select a / Case <6 / NPrint 1 / End Select
+accepted|7 2|a=2 / Select a / NPrint 7 / Case 1 / NPrint 1 / Case 2 / NPrint 2 / End Select
+accepted|1|a$="x" / Select a$ / Case "x" / NPrint 1 / End Select
+accepted|3|a=0 / While a<3 / a+1 / End While / NPrint a
+refused|'End' condition without condition|a=0 / While a<3 a+1 / Wend / NPrint a
+refused|'End' condition without condition|NPrint 5 / Else / NPrint 6
+refused|Illegal nested condition|a=1 / If a=1 / NPrint 5 / Wend
+refused|Garbage at the end of line|a=1 / If a=1 / NPrint 5 / EndIf NPrint 6
+accepted|5|a=1 / If a=1 Then NPrint 5
+accepted|6|a=2 / If a=1 / NPrint 5 / Else NPrint 6 / End If
+accepted|--- /private/tmp/claude-501/s/952328647494/scratchpad/keep/wb/rs1/d2.res/P/rp5.log file_Open: Unable to read "Blitz3:System/token_mapping_libs.txt" : object not found! The Debug handler `Defaultdbug` was not found. Debugging is not possible. === Compiling "d2.hdf.d:P/rp5.ab3"... Pass 1... Compiling done Pass 2... Compiling done ---------------------------------------------------------------- Used size for linked blitzlibs: 0 bytes. 8 line(s) compiled, 0 errors. Saving executable as "Ram Disk:rp5.exe". Writing to file Ram Disk:rp5.exe Writing 87 offsets to RELOC32 hunk ... === Compiling finished.|a=0 / Repeat / For i=1 To 2 / a+1 / Until a=3 / Next / NPrint a
+accepted|3|a=0 / Repeat / a+1 / If a=3 Then Pop Repeat:Goto out / Forever / out: / NPrint a
+refused|Illegal nested condition|a=0 / While a<3 / a+1 / End If / NPrint a
+refused|Garbage at the end of line|a=0 / While a<3 / a+1 / Wend NPrint a
+refused|Syntax error!|For i=1 To 3 / NPrint i / Next NPrint 9
+accepted|1 2 3|NEWTYPE.t / x.w / End NEWTYPE / DEFTYPE.t v / For v\x=1 To 3 / NPrint v\x / Next
+accepted|4|For i=1 To 3 / Next i: NPrint i
+refused|'Next' without 'For'|For i=1 To 2:For j=1 To 2:NPrint i*10+j:Next i,j
+accepted|6|a=2 / If a=1 / NPrint 5 / Else If a=2 / NPrint 6 / End If / End If
+refused|'End' condition without condition|a=1 / If a=1 Then / NPrint 5 / End If
+refused|Syntax error!|If / NPrint 5 / End If
+accepted|5|a=1 / Then NPrint 5
+accepted|5|a=1 / If a=1 NPrint 5
+refused|Garbage at the end of line|a=0 / Repeat / a+1 / Forever NPrint 1
+refused|'Until' without 'Repeat'|Forever
+missed|Can't convert types|a=1 / Select a / Case "x" / NPrint 1 / End Select
+refused|Garbage at the end of line|a=1 / Select a / Default NPrint 1 / End Select
+accepted|1|a=1 / Select a / Case 1 / NPrint 1 / Case 1 / NPrint 2 / End Select
+refused|'Select' without 'End Select'|a=2 / Select a / Case 2 / NPrint 1
+refused|Illegal nested condition|a=0 / While a<3 / If a=1 / Wend / End If / NPrint a
+refused|'If' without 'End If'|a=0 / While a<3 / a+1 / NPrint a
+accepted|1 2 3|For i=1 To 3 / NPrint i / Next
+refused|Syntax error!|For i / Next
+refused|Syntax error!|NEWTYPE.t / x.w / End NEWTYPE / DEFTYPE.t v / For v\x=1 To 3 / NPrint v\x / Next v\x
+refused|Syntax error!|For i=1 Step 2 To 5 / Next
+refused|'For' without 'Next'|For i=1 To 3 / NPrint i
+refused|'If' without 'End If'|a=2 / If a=1 / NPrint 5 / Else If a=2 / NPrint 6 / End If
+accepted|5|a=1 / If a=1 Then / NPrint 5
+accepted|5|a$="x" / If a$ / NPrint 5 / End If
+accepted|6|a=1 / If a=1 Goto here / NPrint 5 / here: / NPrint 6
+accepted|5|a=1 / If a=1:NPrint 5:End If
+accepted|3|a=0 / Repeat / a+1 / Until a=3 / NPrint a
+accepted|3|a=0 / Repeat / a+1 / Until a=3 NPrint a
+accepted|1 2|a=1 / Select a / Default / NPrint 1 / Case 1 / NPrint 2 / End Select
+accepted|2|a=1 / Select a / Case 1 / If a=1 / End Select / NPrint 2 / End If
+refused|'Case' without 'Select'|Case 1 / NPrint 1
+refused|Illegal 'Else' in 'While'-Block|a=0 / While a<3 / a+1 / Else / Wend
+refused|Syntax error!|For i=1 / Next
+accepted|1 2 3|For i=1 To 3 / NPrint i / Next i
+refused|Syntax error!|For i.w=1 To 3 / Next i.w / NPrint i
+refused|'Next' without 'For'|Next
+accepted|6|a=2 / If a=1 / NPrint 5 / Else / NPrint 6 / Else / NPrint 7 / End If
+accepted|--- /private/tmp/claude-501/s/952328647494/scratchpad/keep/wb/rs1/d5.res/P/if24.log file_Open: Unable to read "Blitz3:System/token_mapping_libs.txt" : object not found! The Debug handler `Defaultdbug` was not found. Debugging is not possible. === Compiling "d5.hdf.d:P/if24.ab3"... Pass 1... Compiling done Pass 2... Compiling done ---------------------------------------------------------------- Used size for linked blitzlibs: 0 bytes. 3 line(s) compiled, 0 errors. Saving executable as "Ram Disk:if24.exe". Writing to file Ram Disk:if24.exe Writing 89 offsets to RELOC32 hunk ... === Compiling finished.|a=2 / If a=1 Then If a=2 Then NPrint 5 Else NPrint 6
+accepted|5 6|a=1 / If a=1 Then NPrint 5:NPrint 6 Else NPrint 7:NPrint 8
+accepted|5 6|a=1 / If a=1 / NPrint 5 / End If ; done / NPrint 6
+refused|'If' without 'End If'|a=1 / If a=1:NPrint 5
+accepted|3|a=0 / Repeat:a+1:Until a=3:NPrint a
+refused|Garbage at the end of line|a=0 / Repeat a+1 / Until a=3 / NPrint a
+accepted|2|a=2 / Select a / Case 1 / NPrint 1 / Case 2 / NPrint 2 / Default / NPrint 3 / End Select
+accepted|1 2|a=1 / Select a / Default / NPrint 1 / Default / NPrint 2 / End Select
+accepted|2|a=1 / Select a / End Select / NPrint 2
+refused|'Default' without 'Select'|Default / NPrint 1
+accepted|3|a=0 / While a<3:a+1:Wend:NPrint a
+accepted|2|Goto here / NPrint 1 / here: / NPrint 2
+refused|Syntax error!|a=2 / On a NPrint 1
+accepted|1|Data.w 1,2 / NPrint 1
+refused|Label not found|Goto 5
+accepted|1 2|here: NPrint 1 : NPrint 2
+accepted|0|Read a / NPrint a
+refused|Garbage at the end of line|Gosub sub / NPrint 2 / End / .sub: / NPrint 1 / Return
+refused|Label not found|a=2 / On a Goto / NPrint 1
+accepted|2|Goto here / NPrint 1 / here / NPrint 2
+accepted|a|Data$ "a","b" / Read a$ / NPrint a$
+refused|Garbage at the end of line|Goto here+4 / here: / NPrint 1
+accepted|--- /private/tmp/claude-501/s/952328647494/scratchpad/keep/wb/rs2/d1.res/P/la8.log file_Open: Unable to read "Blitz3:System/token_mapping_libs.txt" : object not found! The Debug handler `Defaultdbug` was not found. Debugging is not possible. === Compiling "d1.hdf.d:P/la8.ab3"... Pass 1... Compiler Error #1 in <d1.hdf.d:P/la8.ab3>:  Line 3: Illegal local name   --> 'x Compiling done Compiler Error #2 in <d1.hdf.d:P/la8.ab3>:  Line 1: Label not found   --> 'x 5 line(s) compiled, 2 error(s)! A unknow error happend! === Compiling finished.|Return
+accepted|1|Function.w two{} / Function Return 2 / End Function / two{} / NPrint 1
+refused|Can't convert types|Function.w two{} / Function Return "x" / End Function / NPrint two{}
+refused|Label not found|a=2 / On a Goto x, / x: / NPrint 1
+missed|Bad data|Data / NPrint 1
+refused|Garbage at the end of line|Goto here NPrint 1 / here: / NPrint 2
+refused|Label not found|Goto nowhere
+refused|Garbage at the end of line|Return 5
+refused|Illegal local name|Goto 'x / NPrint 1 / 'x: / NPrint 2
+accepted|1|Statement hi{} / NPrint 1 / End Function / hi{}
+accepted|5|Statement hi{a.w} / NPrint a / End Statement / hi{5}
+refused|'If' without 'End If'|If 1 / Statement hi{} / NPrint 1 / End Statement / End If / hi{}
+refused|Label already defined|Statement hi{} / x: / NPrint 1 / End Statement / x: / NPrint 2
+refused|Syntax error!|Statement hi{(a.w)} / End Statement
+refused|Unterminated procedure|Statement hi{} / NPrint 1 / Statement ho{} / End Statement / End Statement
+accepted|x|Function.s two{} / Function Return "x" / End Function / NPrint two{}
+refused|Syntax error!|Function.w two{} / Function Return / End Function / NPrint two{}
+refused|Garbage at the end of line|Goto .here / NPrint 1 / .here / NPrint 2
+accepted|5|Restore d / Read a / NPrint a / d: / Data 5
+accepted|2|Goto here:NPrint 1:here:NPrint 2
+refused|Label not found|x: / 'a: / NPrint 1 / y: / 'a: / NPrint 2 / Goto 'b / 'b
+accepted|2|Goto x / x:y: / NPrint 2
+refused|Label already defined|here: / NPrint 1 / here: / NPrint 2
+refused|Illegal 'End' procedure|End Statement
+accepted|1|Statement FAST hi{} / NPrint 1 / End Statement / hi{}
+missed|Garbage at the end of line|Statement hi{a.w} / Shared b / NPrint a+b / End Statement / b=3 / hi{5}
+refused|Syntax error!|Statement hi{a.w} / NPrint a / End Statement / hi{}
+accepted|1|Statement hi{} / AsmExit / End Statement / hi{} / NPrint 1
+accepted|1|Statement hi{} / NPrint 1 / Statement Return / NPrint 2 / End Statement / hi{}
+refused|Illegal procedure return|Statement hi{} / Function Return 2 / End Statement / hi{}
+refused|asmexit must be called inside a Function|Function Return 2
+accepted|2|a=2 / On a Goto x,y / NPrint 9 / x: / NPrint 1 / y: / NPrint 2
+accepted|5|Restore / Read a / NPrint a / Data 5
+refused|Label not found|Goto Here / NPrint 1 / here: / NPrint 2
+accepted|1|a=1 / a: / NPrint 1
+accepted|1|1: / NPrint 1
+refused|Garbage at the end of line|Gosub sub / NPrint 2 / End / sub: / NPrint 1 / Return
+refused|Illegal 'End' procedure|Statement Return
+accepted|1|Statement hi{a.w,b.w,c.w,d.w,e.w,f.w,g.w} / End Statement / hi{1,2,3,4,5,6,7} / NPrint 1
+accepted|1|Statement hi{}:NPrint 1:End Statement:hi{}
+missed|Garbage at the end of line|Statement hi{a.w} / Shared b(),c / NPrint a+b(1) / End Statement / Dim b(3) / b(1)=3 / hi{5}
+refused|Illegal 'End' procedure|AsmExit
+refused|Syntax error or too many parameters|Statement hi{a.w} / NPrint a / End Statement / hi{1,2}
+accepted|2|Function.w two{} / Function Return 2 / End Function / NPrint two{}
+accepted|4|Function.w two{} / Function Return 2 / End Function / NPrint two{}+two{}
+accepted|0|Function.w two{} / End Function / NPrint two{}
+accepted|2 9|a=2 / On a Gosub x,y / NPrint 9 / End / x: / NPrint 1 / Return / y: / NPrint 2 / Return
+accepted|11|Read a,b / NPrint a+b / Data 5,6
+refused|Label not found|Goto / NPrint 1
+accepted|1|here:NPrint 1
+refused|Label not found|Restore nowhere
+refused|Garbage at the end of line|Gosub sub / NPrint 2 / End / .sub / NPrint 1 / Return
+accepted|11|Statement hi{a.w,@b.w} / NPrint a+b / End Statement / hi{5,6}
+accepted|x|Statement hi{a$} / NPrint a$ / End Statement / hi{"x"}
+refused|Garbage at the end of line|Statement hi{} NPrint 1 / End Statement / hi{}
+missed|Garbage at the end of line|Shared a / a=1 / NPrint a
+refused|Procedure not found|hi{} / Statement hi{} / NPrint 1 / End Statement
+accepted|1|CNIF 1=1 / NPrint 1 / CELSE / NPrint 2 / CEND
+accepted|1 3|CNIF 1=1 / NPrint 1 / CELSE / NPrint 2 / CELSE / NPrint 3 / CEND
+accepted|1|CNIF 1=1 AND 2=2 / NPrint 1 / CEND
+accepted|2|CSIF "a"="b" / NPrint 1 / CELSE / NPrint 2 / CEND
+accepted|1|#a=1 / CNIF #a=1 / NPrint 1 / CEND
+refused|Syntax error!|End For
+missed|You can only include tokenized files (.bb2 |.bb)|INCLUDE "nofile" / NPrint 1
+accepted|2|SetErr:NPrint 1:End SetErr:NPrint 2
+missed|Garbage at the end of line|Syntax 1 / a.w=1 / NPrint a
+refused|Illegal constant expression|SetInt / a+1 / End SetInt
+accepted|1|Macro m / NPrint 1 / End Macro / !m
+refused|Syntax error!|Macro / End Macro
+accepted|2|Macro m / NPrint `0 / End Macro / !m{5,6}
+refused|Macro already defined|Macro m / NPrint 1 / End Macro / Macro m / NPrint 2 / End Macro / !m
+accepted|1|a=1 / If a=1 / Pop If:Goto out / End If / out: / NPrint 1
+refused|Garbage at the end of line|For i=1 To 9 / For j=1 To 9 / Pop For,For:Goto out / Next / Next / out: / NPrint i
+strict|1|CNIF 1=2 / rubbish ( / CEND / NPrint 1
+accepted|2|CNIF 1=2 / NPrint 1 / CELSE / NPrint 2 / CEND
+missed|Constant not found|CNIF #undefined=1 / NPrint 1 / CEND
+accepted|1|If 1 / CNIF 1=1 / End If / CEND / NPrint 1
+accepted|1|#a=1 / CNIF #a / NPrint 1 / CEND
+refused|Syntax error!|End NPrint 1
+refused|Syntax error!|End Repeat
+accepted|--- /private/tmp/claude-501/s/952328647494/scratchpad/keep/wb/rs3/d1.res/P/ma14.log file_Open: Unable to read "Blitz3:System/token_mapping_libs.txt" : object not found! The Debug handler `Defaultdbug` was not found. Debugging is not possible. === Compiling "d1.hdf.d:P/ma14.ab3"... Pass 1... Compiling done Pass 2... Compiling done ---------------------------------------------------------------- Used size for linked blitzlibs: 0 bytes. 5 line(s) compiled, 0 errors. Saving executable as "Ram Disk:ma14.exe". Writing to file Ram Disk:ma14.exe Writing 86 offsets to RELOC32 hunk ... === Compiling finished.|SetErr / NPrint 1
+accepted|1|Macro m ; note / NPrint 1 / End Macro / !m
+accepted|5|Macro m / NPrint `1 / End Macro / !m{5}
+accepted|5|Macro m / NPrint `1 / End Macro / !m {5}
+missed|Wrong numbers of parameters or brackets unpaired|Macro m / NPrint `1 / End Macro / !m{}
+accepted|1|a=1 / While a=1 / Pop While:Goto out / Wend / out: / NPrint 1
+accepted|1|CNIF 1=2 / If 1 / CEND / NPrint 1
+accepted|1|CNIF 1=1 / CEND NPrint 1
+accepted|1|CNIF 1=1:NPrint 1:CELSE NPrint 2:CEND
+refused|CNIF/CSIF without CEND|CNIF 1=1 / NPrint 1
+refused|Illegal constant expression|a=1 / CNIF a=1 / NPrint 1 / CEND
+accepted|1|NPrint 1 / End ; bye
+refused|'End' condition without condition|End While
+accepted|1|ClrInt 5 / NPrint 1
+missed|You can only include tokenized files (.bb2 |.bb)|XINCLUDE "nofile" / NPrint 1
+accepted|1|OPTIMIZE 1 / NPrint 1
+refused|'End SetErr' without 'SetErr'|End SetErr
+accepted|--- /private/tmp/claude-501/s/952328647494/scratchpad/keep/wb/rs3/d2.res/P/ma21.log file_Open: Unable to read "Blitz3:System/token_mapping_libs.txt" : object not found! The Debug handler `Defaultdbug` was not found. Debugging is not possible. === Compiling "d2.hdf.d:P/ma21.ab3"... Pass 1... Compiling done Pass 2... Compiling done ---------------------------------------------------------------- Used size for linked blitzlibs: 0 bytes. 5 line(s) compiled, 0 errors. Saving executable as "Ram Disk:ma21.exe". Writing to file Ram Disk:ma21.exe Writing 86 offsets to RELOC32 hunk ... === Compiling finished.|Macro m{a} / NPrint 1 / End Macro
+accepted|1|Macro m / NPrint 1 / End Macro / ! m
+accepted|5|Macro m:NPrint `1:End Macro / !m{5}
+accepted|5|Macro m / 5 / End Macro / NPrint !m
+refused|'Next' without 'For'|Pop For
+accepted|1|CSIF "a"="a" / NPrint 1 / CEND
+accepted|1|CNIF 1=2 / CERR "no" / CEND / NPrint 1
+refused|Syntax error!|CNIF 1=1 Then NPrint 1 / CEND
+accepted|1|CNIF (1+1)*2=4 / NPrint 1 / CEND
+refused|'CEND' without 'CNIF/CSIF'|NPrint 1 / CEND
+accepted|--- /private/tmp/claude-501/s/952328647494/scratchpad/keep/wb/rs3/d3.res/P/en9.log file_Open: Unable to read "Blitz3:System/token_mapping_libs.txt" : object not found! The Debug handler `Defaultdbug` was not found. Debugging is not possible. === Compiling "d3.hdf.d:P/en9.ab3"... Pass 1... Compiling done Pass 2... Compiling done ---------------------------------------------------------------- Used size for linked blitzlibs: 0 bytes. 3 line(s) compiled, 0 errors. Saving executable as "Ram Disk:en9.exe". Writing to file Ram Disk:en9.exe Writing 88 offsets to RELOC32 hunk ... === Compiling finished.|If 1 Then End
+accepted|1|NPrint 1 / End:NPrint 2
+accepted|1|SetErr / If 1 / End SetErr / End If / NPrint 1
+missed|Can't open include file|IncBin "nofile" / NPrint 1
+accepted|1|USEPATH a / NPrint 1
+accepted|2|SetInt 5 / a+1 / End SetInt / NPrint 2
+accepted|1|Macro m / Macro n / NPrint 1 / End Macro / End Macro / !m / !n
+accepted|--- /private/tmp/claude-501/s/952328647494/scratchpad/keep/wb/rs3/d3.res/P/ma22.log file_Open: Unable to read "Blitz3:System/token_mapping_libs.txt" : object not found! The Debug handler `Defaultdbug` was not found. Debugging is not possible. === Compiling "d3.hdf.d:P/ma22.ab3"... Pass 1... Compiling done Pass 2... Compiling done ---------------------------------------------------------------- Used size for linked blitzlibs: 0 bytes. 6 line(s) compiled, 0 errors. Saving executable as "Ram Disk:ma22.exe". Writing to file Ram Disk:ma22.exe Writing 87 offsets to RELOC32 hunk ... === Compiling finished.|Macro m / NPrint 1 / End Macro:!m
+accepted|3 4|Macro m / If 1 Then NPrint 3 / NPrint 4 / End Macro / !m
+accepted|5|Macro m NPrint `1 End Macro / !m{5}
+refused|Syntax error!|Pop / NPrint 1
+accepted|1|CNIF 1<>2:NPrint 1:CEND
+missed|no|CERR "no"
+accepted|1|CNIF 1=<2 / NPrint 1 / CEND
+accepted|1|NPrint 1 / CELSE / NPrint 2
+accepted|1|Stop / NPrint 1
+accepted|1|If 1 Then NPrint 1:End Else NPrint 2
+refused|Can't nest 'SetErr'|SetErr / SetErr / End SetErr / End SetErr / NPrint 1
+accepted|1|INCDIR "ram:" / NPrint 1
+accepted|4|NEWTYPE.t / x.w / End NEWTYPE / DEFTYPE.t v / USEPATH v / \x=4 / NPrint \x
+refused|'SetInt' without 'End SetInt'|SetInt 5 / a+1
+refused|Syntax error!|End Macro
+accepted|1|Macro m / NPrint 1 / End Macro NPrint 2 / !m
+accepted|1|Macro m / End / End Macro / NPrint 1 / !m
+refused|'Macro/Object' without 'End Macro/Object'|Macro m / NPrint 1 / !m
+accepted|3|For i=1 To 9 / If i=3 Then Pop For:Goto out / Next / out: / NPrint i
+accepted|1|Gosub x / NPrint 2 / End / x: / NPrint 1 / Pop Gosub / Goto y / y:
+accepted|2|CNIF 1=1 / CNIF 1=2 / NPrint 1 / CELSE / NPrint 2 / CEND / CEND
+refused|Syntax error!|CNIF 1=1 NPrint 1 / CEND
+refused|Illegal constant expression|CNIF / CEND
+accepted|1|CNIF 1 / NPrint 1 / CEND
+refused|Syntax error!|End End
+accepted|2|SetErr / NPrint 1 / End SetErr / NPrint 2
+refused|Unterminated procedure|Statement hi{} / SetInt 5 / End SetInt / End Statement
+refused|Syntax error!|INCLUDE / NPrint 1
+accepted|1|Exchange a,b / NPrint 1
+refused|'End SetInt' without 'SetInt'|End SetInt
+accepted|1|Macro m / If 1 / End Macro / !m / NPrint 1 / End If
+missed|'(' or '{' brackets not paired correctly|Macro m / NPrint `1+`2 / End Macro / !m{(5,6)}
+accepted|1|If 1 / Macro m / NPrint 1 / End Macro / End If / !m
+missed|'Macro/Object' not found|!m
+accepted|1|a=1 / Select a / Case 1 / Pop Select:Goto out / End Select / out: / NPrint 1
+refused|Syntax error!|Pop NPrint 1
+refused|Label already defined|x: / 'a / NPrint 1 / 'a / NPrint 2
+refused|Label not found|a.w / NPrint 1 / Goto a
+accepted|1 2|Gosub work / NPrint 2 / End / work: / NPrint 1 / Return
+accepted|1|a=1 / If a=1 Goto x Else NPrint 2 / x: / NPrint 1
+refused|Label not found|x: / 'a / NPrint 1 / y: / Goto 'a
+refused|Garbage at the end of line|Goto a$ / a$: / NPrint 1
+refused|Illegal local name|On 1 Goto 'x / 'x / NPrint 1
+accepted|1 2|Gosub work / NPrint 2 / End / .work / NPrint 1 / Return
+refused|Can't convert types|Statement hi{a.w} / End Statement / hi{"x"} / NPrint 1
+missed|Variables/constants must be declared before usage in selected syntax mode|SHARED a / a=1 / NPrint a
+accepted|5|Statement hi{a} / NPrint a / End Statement / hi{5}
+refused|Syntax error!|Statement hi{a.w,} / NPrint 1 / End Statement
+refused|Label not found|x: / Goto 'a / 'a NPrint 1
+refused|Garbage at the end of line|Gosub a,b / a: / b: / NPrint 1
+accepted|1 2|Gosub work / NPrint 2 / End / .work: / NPrint 1 / Return
+refused|'If' without 'End If'|Statement hi{} / If 1 / End Statement / hi{}
+accepted|1|SHARED a.w,b.l / a=1 / NPrint a
+accepted|5 5 5|Statement hi{a.w,@b.w,c.w} / NPrint a / End Statement / hi{5} / hi{5,6} / hi{5,6,7}
+accepted||Statement hi{a.w,a.w} / NPrint 1 / End Statement
+accepted|1|.x NPrint 1
+accepted|1|x: y: NPrint 1
+refused|Illegal local name|Goto 'x / NPrint 1 / 'x / NPrint 2
+refused|Syntax error!|Statement hi / NPrint 1 / End Statement
+accepted|1|x: / 'a: / NPrint 1
+accepted|1 2|.x:NPrint 1:y:NPrint 2
+accepted|1|x:: / NPrint 1
+missed|Label reference out of context!|Statement hi{} / Goto x / NPrint 1 / End Statement / hi{} / x: / NPrint 2
+refused|Syntax error!|Statement hi{} / SHARED / NPrint 1 / End Statement / hi{}
+accepted|1|Statement hi{*a.b} / NPrint 1 / End Statement / hi{5}
+refused|Unterminated procedure|Statement hi{} / NPrint 1
+accepted|1 2|x: / 'a / NPrint 1 / y: / 'a / NPrint 2
+refused|Illegal local name|.'x / NPrint 1
+accepted|1|a=1 / If a Goto x Else Goto y / x: / NPrint 1 / End / y: / NPrint 2
+accepted|5|Statement hi{a.w,@b.w} / NPrint a / End Statement / hi{5}
+accepted|8|Statement hi{a.w} / SHARED b / NPrint a+b / End Statement / b=3 / hi{5}
+accepted||Statement hi{} / For i=1 To 2 / End Statement / Next / hi{}
+accepted|1 2 1 2|For i=1 To 2:NPrint i:Next:For i=1 To 2:NPrint i:Next
+accepted|1|If 1 Then If 1 / NPrint 1 / End If
+refused|'End' condition without condition|If 1 Then / Else / NPrint 1
+missed|Type not found|Function.t two{} / End Function
+accepted|2|Function.w two{} / Function Return 2 / End Statement / NPrint two{}
+missed|Variables/constants must be declared before usage in selected syntax mode|SYNTAX 1 / a.w=1 / NPrint a
+accepted||Statement hi{} / Return / End Statement / hi{}
+refused|Syntax error!|If 1,2 / End If
+accepted|1|For i=1 To 2 / For j=1 To 2 / Next / Next i / NPrint 1
+accepted|2|If 0 Then NPrint 1 Else If 1 Then NPrint 2 Else NPrint 3
+accepted|4|Function.w two{a.w} / Function Return a / End Function / NPrint two{two{4}}
+accepted|4|NEWTYPE.t / x.w / End NEWTYPE / Function.w two{*a.t} / Function Return *a\x / End Function / DEFTYPE.t v / v\x=4 / NPrint two{v}
+accepted|1|INCDIR / NPrint 1
+refused|Illegal local name|Statement hi{} / 'a / NPrint 1 / End Statement / hi{}
+refused|Garbage at the end of line|Statement hi{a.w} / NPrint a / End Statement / hi{5} NPrint 2
+refused|'End' condition without condition|a=2 / If a=1 Then NPrint 1 / Else NPrint 2
+refused|Syntax error!|Select 1 / Case 1 / NPrint 1 / Case 1+1 / End Select NPrint 2
+refused|'End' condition without condition|a=1 / While a=1 a=2 / Wend / NPrint a
+accepted|3|If 1 / For i=1 To 2 / End If / Next / NPrint i
+accepted|2|Function .w two{} / Function Return 2 / End Function / NPrint two{}
+accepted|2|Function two{} / Function Return 2 / End Function / NPrint two{}
+accepted|1|ClrErr / NPrint 1
+accepted|1|If 1 Then NPrint 1: Else NPrint 2
+accepted|1|If 1 / If 1 / NPrint 1 / End If:End If
+accepted|x|Function$ two{} / Function Return "x" / End Function / NPrint two{}
+missed|You can only include tokenized files (.bb2 |.bb)|INCLUDE nofile / NPrint 1
+refused|Label not found|x: / Goto 'a / NPrint 1 / 'a / NPrint 2
+refused|Not enough parameters|Statement hi{a.w,b.w} / NPrint a / End Statement / hi{5}
+accepted|1|Select 1 / Case 1+0 / NPrint 1 / End Select
+accepted|1|If 1:If 1 Then NPrint 1 / End If
+refused|Illegal procedure return|Function.w two{} / Statement Return / End Function / NPrint two{}
+refused|Syntax error!|IncBin / NPrint 1
+refused|Label not found|x: / On 1 Goto 'a,'b / 'a / NPrint 1 / 'b / NPrint 2
+accepted|1|Statement hi{@a.w} / NPrint 1 / End Statement / hi{}
+accepted|1|If 1 Then:NPrint 1
+refused|Syntax error!|Select 1 / Case 1 / End Select NPrint 2
+accepted|3|Function.w two{} / If 1 Then Function Return 3 / Function Return 2 / End Function / NPrint two{}
+accepted|2|Function.w FAST two{} / Function Return 2 / End Function / NPrint two{}
+accepted|1|x: / 'a NPrint 1
+accepted|5 2|Statement hi{a.w}:NPrint a:End Statement / hi{5}:NPrint 2
+accepted|1|Repeat / If 1 / Until 1 / End If / NPrint 1
+accepted|--- /private/tmp/claude-501/s/952328647494/scratchpad/keep/wb/rs5/d3.res/P/fu19.log file_Open: Unable to read "Blitz3:System/token_mapping_libs.txt" : object not found! The Debug handler `Defaultdbug` was not found. Debugging is not possible. === Compiling "d3.hdf.d:P/fu19.ab3"... Pass 1... Compiling done Pass 2... Compiling done ---------------------------------------------------------------- Used size for linked blitzlibs: 0 bytes. 7 line(s) compiled, 0 errors. Saving executable as "Ram Disk:fu19.exe". Writing to file Ram Disk:fu19.exe Writing 87 offsets to RELOC32 hunk ... === Compiling finished.|If 1 Then While 0 / NPrint 1 / Wend
+accepted|1|NEWTYPE.t / x.w / End NEWTYPE / Function.t two{} / End Function / NPrint 1
+accepted|1|x: / 'a:NPrint 1
+missed|Illegal number of dimensions|Statement hi{a.w} / SHARED b(),c / NPrint a+c / End Statement / Dim b(2) / hi{5}
+refused|Syntax error!|Statement hi{a()} / NPrint 1 / End Statement
+accepted|1|Select 1 / Case 1 / Repeat / Case 2 / Until 1 / End Select / NPrint 1
+accepted|1 2|If 1 Then For i=1 To 2 / NPrint i / Next
+refused|'If' without 'End If'|If 1 Then If 1 / NPrint 1
+refused|Syntax error!|Statement hi{a.w / NPrint 1 / End Statement
+accepted|3|b=3 / Statement hi{} / SHARED b / NPrint b / End Statement / hi{}
+accepted|1|Statement hi{} / x: / 'a / NPrint 1 / End Statement / hi{}
+accepted|--- /private/tmp/claude-501/s/952328647494/scratchpad/keep/wb/rs5/d5.res/P/st53.log file_Open: Unable to read "Blitz3:System/token_mapping_libs.txt" : object not found! The Debug handler `Defaultdbug` was not found. Debugging is not possible. === Compiling "d5.hdf.d:P/st53.ab3"... Pass 1... Compiling done Pass 2... Compiling done ---------------------------------------------------------------- Used size for linked blitzlibs: 0 bytes. 7 line(s) compiled, 0 errors. Saving executable as "Ram Disk:st53.exe". Writing to file Ram Disk:st53.exe Writing 14 offsets to RELOC32 hunk ... === Compiling finished.|Statement hi{} / Repeat / End Statement / Until 1 / hi{}
+accepted||Statement hi{} / Select 1 / End Statement / Case 1 / End Select / hi{}
+accepted|11 12 21 22|For i=1 To 2:For j=1 To 2:NPrint i*10+j:Next j,i
+refused|Label not found|x: / Restore 'a / Read b / NPrint b / 'a / Data 7
+accepted|1|Object m / End Object / NPrint 1
+accepted|1|Pop While / NPrint 1
+refused|Type mismatch|a$="x" / Select a$ / Case 1 / NPrint 1 / End Select
+accepted|2|For i=1 To 2:If i=1 Then Next / NPrint i
+refused|Garbage at the end of line|For i.w=1 To 3 NPrint i / Next
+refused|Label not found|x: / a.l=?'a / 'a / NPrint 1
+accepted|1|Pop Repeat / NPrint 1
+refused|Garbage at the end of line|a=1 / Select a Case 1 / NPrint 1 / End Select
+refused|'End' condition without condition|If 1 Then While 0 / NPrint 1 / Wend / End If
+refused|Syntax error!|Dim a(3) / For a(1)=1 To 3 / NPrint a(1) / Next a(1)
+accepted|1|a: / Goto b / b: / NPrint 1
+accepted|1|Pop Gosub / NPrint 1
+refused|Syntax error!|a=1 / Select a / Case / End Select
+accepted|1 2|For a.l=1 To 2 / NPrint a / Next a
+refused|'Next' without 'For'|For i=1 To 2 / For j=1 To 2 / Next i / Next j
+refused|Label not found|x: / 'a / b+1 / If b<3 Then Goto 'a / NPrint b
+accepted|1|Goto b / Goto c / b: / c: / NPrint 1
+refused|Illegal procedure call|Statement hi{} / Statement Return / End Statement / Function.w ho{} / Function Return hi{} / End Function / NPrint 1
+accepted|1 2|For a.l=1 To 2 / NPrint a / Next
+missed|Can't convert types|For i=1 To "a" / Next
+refused|Label not found|x: / b+1 / If b=1 Then Goto 'a / NPrint b / 'a / NPrint 9
+refused|'End Select' without 'Select'|Pop Select / NPrint 1
+accepted|1|Statement hi{} / hi{} / End Statement / NPrint 1
+refused|Label not found|x: / Gosub 'a / End / 'a / NPrint 9 / Return
+accepted|1|Pop If / NPrint 1
+refused|Garbage at the end of line|a=2 / Select a / Case 1,2 / NPrint 1 / End Select
+refused|Type mismatch|Statement hi{a$} / End Statement / hi{5} / NPrint 1
+accepted|1|CNIF @#foo=0 / NPrint 1 / CELSE / NPrint 2 / CEND
+accepted|1|.@here / NPrint 1
+accepted|3|a=0 / While a<3 Then a+1:Wend / NPrint a
+accepted|2|#foo=5 / CNIF @#foo=0 / NPrint 1 / CELSE / NPrint 2 / CEND
+accepted|1|Statement hi?{} / NPrint 1 / End Statement / hi?{}
+refused|Illegal 'Else' in 'While'-Block|a=0 / While a<3 Then a+1 Else a=9 / NPrint a
+accepted|1|#foo=5 / CNIF @#foo / NPrint 1 / CEND
+missed|Type not found|a.w?=1 / NPrint 1
+refused|'End' condition without condition|a=0 / While a<3 Then / a+1 / Wend / NPrint a
+missed|You need 'newsyntax' mode for that|#foo=5 / NPrint @#foo
+accepted|1|. / NPrint 1
+refused|Syntax error!|NEWTYPE.t / x.w / End NEWTYPE foo / NPrint 1
+missed|Illegal constant expression|#foo=5 / #bar=@#foo+1 / NPrint #bar
+refused|Label not found|.@here / NPrint 1 / Goto here
+accepted|1|a? / NPrint 1
+accepted|1|x:. / NPrint 1
+accepted|3|a=0 / While a<3 Then a+1 / NPrint a
+refused|Syntax error!|Statement hi{SearchString$} / NPrint 1 / End Statement / hi{"a"}
+accepted|1 1 1|For 1 To 3 / NPrint 1 / Next
+accepted|a|Statement hi{b$} / NPrint b$ / End Statement / hi{"a"}
+missed|Return value needed for this function call|SearchString$="a" / NPrint SearchString$

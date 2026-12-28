@@ -74,10 +74,29 @@ impl Parser<'_> {
         Ok(if is_pointer { Type::Unknown } else { holds })
     }
 
+    /// How many tokens the name that comes next has.
+    pub(super) fn name_length(&self) -> usize {
+        let kind = |at: usize| self.tokens.get(at).map(|token| token.kind());
+        let start = self.ahead(0);
+        let mut end = start + 1;
+        while matches!(kind(end), Some(kinds::APOSTROPHE | kinds::QUESTION)) {
+            end += 1;
+            if matches!(kind(end), Some(kinds::IDENT | kinds::INTEGER)) {
+                end += 1;
+            }
+        }
+        end - start
+    }
+
+    /// Whether a call of the program's own procedure comes next.
+    pub(super) fn is_call(&self) -> bool {
+        self.at(kinds::IDENT) && self.peek(self.name_length()) == Some(kinds::L_BRACE)
+    }
+
     fn name(&mut self, message: &str) -> Result<(), Skip> {
         self.expect(kinds::IDENT, message)?;
-        // A name can hold an apostrophe after its first letter.
-        while self.touches(kinds::APOSTROPHE) {
+        // A name can hold an apostrophe or a question mark after its first letter.
+        while self.touches(kinds::APOSTROPHE) || self.touches(kinds::QUESTION) {
             self.bump();
             if self.touches(kinds::IDENT) || self.touches(kinds::INTEGER) {
                 self.bump();
