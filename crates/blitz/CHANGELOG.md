@@ -6,6 +6,16 @@ All notable changes to `lang198x-blitz` are recorded here. The format is based o
 
 ## [Unreleased]
 
+## [0.1.5](https://github.com/lang198x/blitz/compare/lang198x-blitz-v0.1.4...lang198x-blitz-v0.1.5) - 2026-12-28
+
+### Added
+
+- read the grammar of Blitz Basic 2.10
+
+### Fixed
+
+- stop parse running for ever on a misplaced Else
+
 ## [0.1.4](https://github.com/lang198x/blitz/compare/lang198x-blitz-v0.1.3...lang198x-blitz-v0.1.4) - 2026-12-28
 
 ### Added
