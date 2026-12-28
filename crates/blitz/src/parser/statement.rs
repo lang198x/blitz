@@ -2,6 +2,8 @@
 
 use lang198x_syntax::{DiagnosticKind, SyntaxKind};
 
+use super::blocks::Condition;
+use super::structure::After;
 use super::{Parser, Skip, Type};
 use crate::kinds;
 
@@ -18,6 +20,9 @@ impl Parser<'_> {
                 }
             } else if is_separator(kind) {
                 self.bump();
+                if kind == SyntaxKind::NEWLINE {
+                    self.end_line();
+                }
             } else {
                 self.statement();
             }
@@ -34,26 +39,20 @@ impl Parser<'_> {
     }
 
     fn statement(&mut self) {
-        // A macro can stand for anything, so its statement cannot be checked.
-        if self.uses_a_macro() {
+        // The body of a macro can have `!` and `` ` `` in it.
+        if self.uses_a_macro() && !self.at_word("Macro") {
+            self.guess_block();
             return self.set_aside(DiagnosticKind::Unknown, MACRO);
         }
-        let second = self.peek(1);
         let result = match self.peek(0) {
-            Some(kinds::HASH) => self.constant_definition(),
-            Some(kinds::BACKSLASH) => self.assignment(),
-            Some(kinds::OPERATOR) if matches!(self.peek_text(0), "*" | "+") => self.assignment(),
-            Some(kinds::IDENT) => match second {
-                None | Some(kinds::COLON | SyntaxKind::NEWLINE) => {
-                    return self.unsupported("labels are not read yet");
-                }
-                Some(kinds::L_BRACE) => {
-                    return self.unsupported("statements of the program's own are not read yet");
-                }
-                // A label does not need its colon before a command.
-                Some(kinds::WORD) if self.priority(1).is_none() => {
-                    return self.unsupported("labels are not read yet");
-                }
+            _ if self.is_label() => self.label(),
+            Some(kinds::HASH) => self.constant_definition().map(|()| After::End),
+            Some(kinds::BACKSLASH) => self.assignment().map(|()| After::End),
+            Some(kinds::OPERATOR) if matches!(self.peek_text(0), "*" | "+") => {
+                self.assignment().map(|()| After::End)
+            }
+            Some(kinds::IDENT) if self.is_call() => self.call(false).map(|_| After::End),
+            Some(kinds::IDENT) => match self.peek(1) {
                 Some(kinds::IDENT) if is_equate(self.peek_text(1)) => {
                     return self.unsupported("assembly is not read yet");
                 }
@@ -61,26 +60,51 @@ impl Parser<'_> {
                     let message = format!("{} is not a command that we know", self.peek_text(0));
                     return self.set_aside(DiagnosticKind::Unknown, &message);
                 }
-                _ => self.assignment(),
+                _ => self.assignment().map(|()| After::End),
             },
-            Some(kinds::WORD) => match self.peek_text(0) {
-                "Let" => self.assignment(),
-                "DEFTYPE" => self.deftype(),
-                "Dim" => self.dim(),
-                "NEWTYPE" => self.newtype(),
-                "Macro" => return self.macro_definition(),
-                word => return self.unsupported(&format!("{word} is not read yet")),
-            },
+            Some(kinds::WORD) => {
+                let word = self.peek_text(0);
+                match word {
+                    "Let" => self.assignment().map(|()| After::End),
+                    "DEFTYPE" => self.deftype().map(|()| After::End),
+                    "Dim" => self.dim().map(|()| After::End),
+                    "NEWTYPE" => self.newtype().map(|()| After::End),
+                    _ => match self.structure(word) {
+                        Some(result) => result,
+                        None => return self.unsupported(&format!("{word} is not read yet")),
+                    },
+                }
+            }
             _ => return self.unsupported("this statement is not read yet"),
         };
-        if result.is_ok() && !self.at_statement_end() {
-            self.unexpected("an operator or the end of the statement is missing");
+        match result {
+            Ok(After::Statement) => return,
+            Ok(After::End) if !self.at_statement_end() => {
+                self.unexpected("an operator or the end of the statement is missing");
+            }
+            _ => {}
         }
         self.skip();
     }
 
     pub(super) fn at_statement_end(&self) -> bool {
-        self.peek(0).is_none_or(is_separator) || self.at_word("Else")
+        self.ends_at(0)
+    }
+
+    /// Whether the statement ends before the token that is `skip` after the next one.
+    pub(super) fn ends_at(&self, skip: usize) -> bool {
+        self.peek(skip).is_none_or(is_separator) || self.is(skip, kinds::WORD, "Else")
+    }
+
+    /// Whether a colon or the end of the line comes next.
+    pub(super) fn at_separator(&self) -> bool {
+        self.peek(0).is_none_or(is_separator)
+    }
+
+    /// Where the token that is `skip` after the next one ends.
+    pub(super) fn end_of(&self, skip: usize) -> usize {
+        let token = self.tokens.get(self.ahead(skip));
+        token.map_or(self.text.len(), |token| token.range().end)
     }
 
     /// Whether the statement calls a macro, or uses a value given to one.
@@ -124,6 +148,32 @@ impl Parser<'_> {
         }
     }
 
+    /// Notes the block that a statement with a macro starts or ends, as far as its first
+    /// word tells.
+    fn guess_block(&mut self) {
+        let at = self.here();
+        match self.peek_text(0) {
+            "If" => {
+                let is_then =
+                    |parser: &Self, one: usize| &parser.text[parser.tokens[one].range()] == "Then";
+                let kind = if self.rest_has(is_then) {
+                    Condition::LineIf
+                } else {
+                    Condition::If
+                };
+                self.open_condition(kind, at);
+            }
+            "While" => self.open_condition(Condition::While, at),
+            "Select" => self.open_select(at),
+            "Until" => self.close_repeat(&at),
+            "For" => {
+                let variable = self.peek_text(1);
+                self.open_for(variable, at);
+            }
+            _ => {}
+        }
+    }
+
     /// Reports the statement as not supported, and puts all of it in one node.
     pub(super) fn unsupported(&mut self, message: &str) {
         self.set_aside(DiagnosticKind::Unsupported, message);
@@ -134,24 +184,8 @@ impl Parser<'_> {
         let here = self.here();
         self.report(kind, &here, message);
         self.node(kinds::UNSUPPORTED, |parser| {
-            while !parser.peek(0).is_none_or(is_separator) {
+            while !parser.at_statement_end() {
                 parser.bump();
-            }
-        });
-    }
-
-    /// Sets aside `Macro` to `End Macro`. What is between them can be only a part of a
-    /// statement.
-    fn macro_definition(&mut self) {
-        let here = self.here();
-        self.report(DiagnosticKind::Unsupported, &here, "Macro is not read yet");
-        self.node(kinds::UNSUPPORTED, |parser| {
-            while parser.peek(0).is_some() {
-                let ends = parser.at_word("End") && parser.is(1, kinds::WORD, "Macro");
-                parser.bump();
-                if ends {
-                    return parser.bump();
-                }
             }
         });
     }
@@ -221,7 +255,12 @@ impl Parser<'_> {
         Ok(())
     }
 
-    fn check_assigned(&mut self, target: Type, value: Type, at: &std::ops::Range<usize>) {
+    pub(super) fn check_assigned(
+        &mut self,
+        target: Type,
+        value: Type,
+        at: &std::ops::Range<usize>,
+    ) {
         match (target, value) {
             (Type::Number, Type::Text) => self.invalid(at, "a number is needed here"),
             (Type::Text, Type::Number) => self.invalid(at, "a string is needed here"),

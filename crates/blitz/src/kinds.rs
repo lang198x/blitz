@@ -98,6 +98,72 @@ kinds! {
     NEWTYPE,
     /// One item of a `NEWTYPE`, such as `x.w` or `name.b[30]`.
     FIELD_DEFINITION,
+    /// `If`, with its condition, and its `Then` if it has one.
+    IF,
+    /// A `Then` on its own, which AmiBlitz 3 ignores.
+    THEN,
+    /// `Else`
+    ELSE,
+    /// The end of a block: `End If`, `EndIf`, `Wend`, `End Select` and so on.
+    END_BLOCK,
+    /// `While`, with its condition.
+    WHILE,
+    /// `Repeat`
+    REPEAT,
+    /// `Until`, with its condition.
+    UNTIL,
+    /// `Forever`
+    FOREVER,
+    /// `For i=1 To 10 Step 2`
+    FOR,
+    /// `Next`, with the variables of the loops that it ends if it names them.
+    NEXT,
+    /// `Select`, with its value.
+    SELECT,
+    /// `Case`, with its value.
+    CASE,
+    /// `Default`
+    DEFAULT,
+    /// `SetErr`
+    SET_ERR,
+    /// `SetInt`, with the number of its interrupt.
+    SET_INT,
+    /// A label where it is made, such as `here:`, `.here` or `'here`, with its colon.
+    LABEL,
+    /// The name of a label where it is used.
+    LABEL_NAME,
+    /// `Goto` or `Gosub`, with its label.
+    JUMP,
+    /// `On x Goto a,b` or `On x Gosub a,b`
+    ON,
+    /// `Return`
+    RETURN,
+    /// `Restore`, with its label if it has one.
+    RESTORE,
+    /// `Pop For` and the like.
+    POP,
+    /// The first line of a procedure: `Statement` or `Function`, its name and its values.
+    PROCEDURE,
+    /// The variables in brackets that a procedure is given.
+    PARAMETERS,
+    /// `Statement Return`, `Function Return` with its value, or `AsmExit`.
+    PROCEDURE_RETURN,
+    /// `SHARED`, with the variables that a procedure uses from outside it.
+    SHARED,
+    /// `Macro` to `End Macro`, with its body as words. `Object` too.
+    MACRO_DEFINITION,
+    /// `CNIF` or `CSIF`, with its condition.
+    CNIF,
+    /// `CELSE`
+    CELSE,
+    /// `CEND`
+    CEND,
+    /// `CERR`, with its message.
+    CERR,
+    /// `INCLUDE`, `XINCLUDE`, `IncBin` or `INCDIR`, with the name of a file.
+    INCLUDE,
+    /// `End`, which ends the program.
+    END,
     /// A statement that the parser does not read yet.
     UNSUPPORTED,
     /// A number or a string.

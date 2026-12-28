@@ -89,6 +89,72 @@ views! {
     NewType = NEWTYPE,
     /// One item of a `NEWTYPE`.
     FieldDefinition = FIELD_DEFINITION,
+    /// `If`, with its condition.
+    If = IF,
+    /// A `Then` on its own, which AmiBlitz 3 ignores.
+    Then = THEN,
+    /// `Else`
+    Else = ELSE,
+    /// The end of a block, such as `End If` or `Wend`.
+    EndBlock = END_BLOCK,
+    /// `While`, with its condition.
+    While = WHILE,
+    /// `Repeat`
+    Repeat = REPEAT,
+    /// `Until`, with its condition.
+    Until = UNTIL,
+    /// `Forever`
+    Forever = FOREVER,
+    /// `For i=1 To 10 Step 2`
+    For = FOR,
+    /// `Next`
+    Next = NEXT,
+    /// `Select`, with its value.
+    Select = SELECT,
+    /// `Case`, with its value.
+    Case = CASE,
+    /// `Default`
+    Default = DEFAULT,
+    /// `SetErr`
+    SetErr = SET_ERR,
+    /// `SetInt`, with the number of its interrupt.
+    SetInt = SET_INT,
+    /// A label where it is made, such as `here:`.
+    Label = LABEL,
+    /// The name of a label where it is used.
+    LabelName = LABEL_NAME,
+    /// `Goto` or `Gosub`
+    Jump = JUMP,
+    /// `On x Goto a,b`
+    On = ON,
+    /// `Return`
+    Return = RETURN,
+    /// `Restore`
+    Restore = RESTORE,
+    /// `Pop For` and the like.
+    Pop = POP,
+    /// The first line of a procedure: `Statement` or `Function`.
+    Procedure = PROCEDURE,
+    /// The variables in brackets that a procedure is given.
+    Parameters = PARAMETERS,
+    /// `Statement Return`, `Function Return` or `AsmExit`.
+    ProcedureReturn = PROCEDURE_RETURN,
+    /// `SHARED`, with the variables that a procedure uses from outside it.
+    Shared = SHARED,
+    /// `Macro` to `End Macro`.
+    MacroDefinition = MACRO_DEFINITION,
+    /// `CNIF` or `CSIF`, with its condition.
+    ConditionalIf = CNIF,
+    /// `CELSE`
+    ConditionalElse = CELSE,
+    /// `CEND`
+    ConditionalEnd = CEND,
+    /// `CERR`, with its message.
+    CompileError = CERR,
+    /// `INCLUDE`, `XINCLUDE`, `IncBin` or `INCDIR`.
+    Include = INCLUDE,
+    /// `End`, which ends the program.
+    End = END,
     /// A statement that the parser does not read yet.
     Unsupported = UNSUPPORTED,
     /// A number or a string.
@@ -140,6 +206,70 @@ choices! {
         Dim,
         /// `NEWTYPE`
         NewType,
+        /// `If`, with its condition.
+        If,
+        /// A `Then` on its own, which AmiBlitz 3 ignores.
+        Then,
+        /// `Else`
+        Else,
+        /// The end of a block, such as `End If` or `Wend`.
+        EndBlock,
+        /// `While`, with its condition.
+        While,
+        /// `Repeat`
+        Repeat,
+        /// `Until`, with its condition.
+        Until,
+        /// `Forever`
+        Forever,
+        /// `For i=1 To 10 Step 2`
+        For,
+        /// `Next`
+        Next,
+        /// `Select`, with its value.
+        Select,
+        /// `Case`, with its value.
+        Case,
+        /// `Default`
+        Default,
+        /// `SetErr`
+        SetErr,
+        /// `SetInt`, with the number of its interrupt.
+        SetInt,
+        /// A label where it is made, such as `here:`.
+        Label,
+        /// `Goto` or `Gosub`
+        Jump,
+        /// `On x Goto a,b`
+        On,
+        /// `Return`
+        Return,
+        /// `Restore`
+        Restore,
+        /// `Pop For` and the like.
+        Pop,
+        /// The first line of a procedure: `Statement` or `Function`.
+        Procedure,
+        /// `Statement Return`, `Function Return` or `AsmExit`.
+        ProcedureReturn,
+        /// `SHARED`, with the variables that a procedure uses from outside it.
+        Shared,
+        /// `Macro` to `End Macro`.
+        MacroDefinition,
+        /// `CNIF` or `CSIF`, with its condition.
+        ConditionalIf,
+        /// `CELSE`
+        ConditionalElse,
+        /// `CEND`
+        ConditionalEnd,
+        /// `CERR`, with its message.
+        CompileError,
+        /// `INCLUDE`, `XINCLUDE`, `IncBin` or `INCDIR`.
+        Include,
+        /// `End`, which ends the program.
+        End,
+        /// A call of the program's own procedure, such as `draw{x,y}`.
+        Call,
         /// Anything that the parser does not read yet.
         Unsupported,
     }
@@ -372,6 +502,202 @@ impl Function {
     }
 }
 
+impl If {
+    /// The condition.
+    #[must_use]
+    pub fn condition(&self) -> Option<Expression> {
+        children(&self.0).next()
+    }
+}
+
+impl While {
+    /// The condition.
+    #[must_use]
+    pub fn condition(&self) -> Option<Expression> {
+        children(&self.0).next()
+    }
+}
+
+impl Until {
+    /// The condition.
+    #[must_use]
+    pub fn condition(&self) -> Option<Expression> {
+        children(&self.0).next()
+    }
+}
+
+impl ConditionalIf {
+    /// The condition.
+    #[must_use]
+    pub fn condition(&self) -> Option<Expression> {
+        children(&self.0).next()
+    }
+}
+
+impl Select {
+    /// The value that each `Case` is compared with.
+    #[must_use]
+    pub fn value(&self) -> Option<Expression> {
+        children(&self.0).next()
+    }
+}
+
+impl Case {
+    /// The value.
+    #[must_use]
+    pub fn value(&self) -> Option<Expression> {
+        children(&self.0).next()
+    }
+}
+
+impl For {
+    /// The variable that counts. `For 1 To 3` has none.
+    #[must_use]
+    pub fn variable(&self) -> Option<Expression> {
+        self.value(0)
+    }
+
+    /// The first value.
+    #[must_use]
+    pub fn from(&self) -> Option<Expression> {
+        self.value(1)
+    }
+
+    /// The last value.
+    #[must_use]
+    pub fn to(&self) -> Option<Expression> {
+        self.value(2)
+    }
+
+    /// The value after `Step`, if it has one.
+    #[must_use]
+    pub fn step(&self) -> Option<Expression> {
+        self.value(3)
+    }
+
+    fn value(&self, place: usize) -> Option<Expression> {
+        let has_variable = tokens(&self.0).any(|token| token.text() == "=");
+        let place = place.checked_sub(usize::from(!has_variable))?;
+        children(&self.0).nth(place)
+    }
+}
+
+impl Next {
+    /// The variables of the loops that it ends. With none, it ends the last one.
+    pub fn variables(&self) -> impl Iterator<Item = Expression> + use<> {
+        children(&self.0)
+    }
+}
+
+impl Label {
+    /// The label's name, without its dot, its apostrophe and its colon.
+    #[must_use]
+    pub fn name(&self) -> Option<String> {
+        label_name(&self.0)
+    }
+
+    /// Whether it has an apostrophe, so that it belongs to the last full label.
+    #[must_use]
+    pub fn is_local(&self) -> bool {
+        tokens(&self.0).any(|token| token.kind() == kinds::APOSTROPHE)
+    }
+}
+
+impl LabelName {
+    /// The label's name, without its apostrophe.
+    #[must_use]
+    pub fn name(&self) -> Option<String> {
+        label_name(&self.0)
+    }
+}
+
+impl Jump {
+    /// Whether this is a `Gosub`, which comes back.
+    #[must_use]
+    pub fn is_gosub(&self) -> bool {
+        tokens(&self.0).any(|token| token.text() == "Gosub")
+    }
+
+    /// Where it goes.
+    #[must_use]
+    pub fn label(&self) -> Option<LabelName> {
+        children(&self.0).next()
+    }
+}
+
+impl On {
+    /// The value that chooses a label.
+    #[must_use]
+    pub fn value(&self) -> Option<Expression> {
+        children(&self.0).next()
+    }
+
+    /// The labels, in order.
+    pub fn labels(&self) -> impl Iterator<Item = LabelName> + use<> {
+        children(&self.0)
+    }
+}
+
+impl Restore {
+    /// Where the data is, if it says.
+    #[must_use]
+    pub fn label(&self) -> Option<LabelName> {
+        children(&self.0).next()
+    }
+}
+
+impl Procedure {
+    /// The procedure's name.
+    #[must_use]
+    pub fn name(&self) -> Option<String> {
+        // `FAST` can come before the name.
+        name_among(tokens(&self.0).filter(|token| token.text() != "FAST"))
+    }
+
+    /// Whether this is a `Function`, which gives a value.
+    #[must_use]
+    pub fn is_function(&self) -> bool {
+        tokens(&self.0).any(|token| token.text() == "Function")
+    }
+
+    /// The type of what a `Function` gives, if it is written with a dot.
+    #[must_use]
+    pub fn type_name(&self) -> Option<TypeName> {
+        children(&self.0).next()
+    }
+
+    /// The variables that it is given.
+    pub fn parameters(&self) -> impl Iterator<Item = Variable> + use<> {
+        let list: Option<Parameters> = children(&self.0).next();
+        list.into_iter().flat_map(|list| children(&list.0))
+    }
+}
+
+impl ProcedureReturn {
+    /// What a `Function Return` gives.
+    #[must_use]
+    pub fn value(&self) -> Option<Expression> {
+        children(&self.0).next()
+    }
+}
+
+impl MacroDefinition {
+    /// The macro's name.
+    #[must_use]
+    pub fn name(&self) -> Option<String> {
+        tokens(&self.0).nth(1).map(|token| token.text().to_owned())
+    }
+}
+
+impl Include {
+    /// The name of the file, without its quotes. `INCDIR` can have none.
+    #[must_use]
+    pub fn path(&self) -> Option<String> {
+        let literal: Literal = children(&self.0).next()?;
+        Some(literal.0.text().trim_matches('"').to_owned())
+    }
+}
+
 impl Call {
     /// The function's name.
     #[must_use]
@@ -461,12 +787,29 @@ fn tokens(node: &SyntaxNode) -> impl Iterator<Item = SyntaxToken> + use<> {
 
 /// The name among the node's own tokens. It can have apostrophes in it.
 fn name(node: &SyntaxNode) -> Option<String> {
-    let mut parts = tokens(node)
+    name_among(tokens(node))
+}
+
+fn name_among(tokens: impl Iterator<Item = SyntaxToken>) -> Option<String> {
+    let mut parts = tokens
         .skip_while(|token| token.kind() != kinds::IDENT)
         .take_while(|token| {
             let kind = token.kind();
-            matches!(kind, kinds::IDENT | kinds::APOSTROPHE | kinds::INTEGER)
+            matches!(
+                kind,
+                kinds::IDENT | kinds::APOSTROPHE | kinds::QUESTION | kinds::INTEGER
+            )
         })
+        .peekable();
+    parts.peek()?;
+    Some(parts.map(|token| token.text().to_owned()).collect())
+}
+
+/// A label's name among the node's own tokens. It can be a number.
+fn label_name(node: &SyntaxNode) -> Option<String> {
+    let mut parts = tokens(node)
+        .skip_while(|token| !matches!(token.kind(), kinds::IDENT | kinds::INTEGER))
+        .take_while(|token| token.kind() != kinds::COLON)
         .peekable();
     parts.peek()?;
     Some(parts.map(|token| token.text().to_owned()).collect())
