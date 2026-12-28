@@ -1,0 +1,290 @@
+//! Building a syntax tree, as AmiBlitz 3 reads a program.
+//!
+//! The rules come from `compile_term` in AmiBlitz 3's compiler, and each was tried in
+//! AmiBlitz 3.15.0. The parser reads the parts listed in the crate's documentation. It
+//! reports every other statement as unsupported, and goes on after it.
+
+use std::{error::Error, fmt, ops::Range};
+
+use lang198x_syntax::{
+    BuildError, Checkpoint, Diagnostic, DiagnosticKind, DiagnosticOutsideText, Parse, SyntaxKind,
+    TextRange, TextSize, TreeBuilder,
+};
+
+use crate::{Profile, Token, kinds, lex};
+
+mod declaration;
+mod expression;
+mod statement;
+mod variable;
+
+/// How deeply expressions can nest. The limit keeps the parser well inside a thread's
+/// stack.
+const MAX_DEPTH: usize = 128;
+
+/// Reads a program into a syntax tree, with what is wrong and what is not supported.
+///
+/// The tree holds the whole text, whatever is in it.
+///
+/// ```
+/// use lang198x_blitz::{Profile, parse};
+///
+/// let found = parse("score.l = lives*100\n", Profile::AMIBLITZ_3_15_0)?;
+/// assert!(found.diagnostics().is_empty());
+/// # Ok::<(), lang198x_blitz::ParseError>(())
+/// ```
+///
+/// # Errors
+///
+/// Returns an error if the text is 4 GiB or longer.
+pub fn parse(text: &str, profile: Profile) -> Result<Parse, ParseError> {
+    let tokens = lex(text, profile);
+    let mut parser = Parser {
+        text,
+        ignored: ignored(&tokens),
+        tokens,
+        next: 0,
+        tree: TreeBuilder::new(text),
+        diagnostics: Vec::new(),
+        depth: 0,
+        constant: false,
+    };
+    parser.tree.start_node(kinds::SOURCE_FILE);
+    parser.statements();
+    parser.spaces();
+    parser.tree.finish_node();
+    let tree = parser.tree.finish().map_err(ParseError::Build)?;
+    Parse::new(tree, parser.diagnostics).map_err(ParseError::Diagnostic)
+}
+
+/// Why a program could not become a tree.
+#[derive(Debug, Clone, PartialEq, Eq)]
+#[non_exhaustive]
+pub enum ParseError {
+    /// The tree could not be built.
+    Build(BuildError),
+    /// A diagnostic did not fit the text.
+    Diagnostic(DiagnosticOutsideText),
+}
+
+impl fmt::Display for ParseError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Build(error) => error.fmt(f),
+            Self::Diagnostic(error) => error.fmt(f),
+        }
+    }
+}
+
+impl Error for ParseError {}
+
+/// Something did not fit, and has a diagnostic. The rest of the statement is skipped.
+#[derive(Debug, Clone, Copy)]
+struct Skip;
+
+/// What a value holds, as far as the parser can tell from the program's text.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Type {
+    Number,
+    Text,
+    /// A name without a type, or a value from a function. Nothing is checked.
+    Unknown,
+}
+
+struct Parser<'t> {
+    text: &'t str,
+    tokens: Vec<Token>,
+    /// For each token, whether it means nothing to the statement around it.
+    ignored: Vec<bool>,
+    /// The next token to go into the tree.
+    next: usize,
+    tree: TreeBuilder<'t>,
+    diagnostics: Vec<Diagnostic>,
+    depth: usize,
+    /// Whether only constants can be used here.
+    constant: bool,
+}
+
+impl<'t> Parser<'t> {
+    /// The place of the token that is `skip` after the next one, without those that mean
+    /// nothing.
+    fn ahead(&self, skip: usize) -> usize {
+        let mut places = (self.next..self.tokens.len()).filter(|&at| !self.ignored[at]);
+        places.nth(skip).unwrap_or(self.tokens.len())
+    }
+
+    /// The kind of the token that is `skip` after the next one, or `None` after the end.
+    fn peek(&self, skip: usize) -> Option<SyntaxKind> {
+        self.tokens.get(self.ahead(skip)).map(Token::kind)
+    }
+
+    /// The text of the token that is `skip` after the next one.
+    fn peek_text(&self, skip: usize) -> &'t str {
+        self.tokens
+            .get(self.ahead(skip))
+            .map_or("", |token| &self.text[token.range()])
+    }
+
+    fn at(&self, kind: SyntaxKind) -> bool {
+        self.peek(0) == Some(kind)
+    }
+
+    /// Whether a certain word or operator is `skip` after the next token.
+    fn is(&self, skip: usize, kind: SyntaxKind, text: &str) -> bool {
+        self.peek(skip) == Some(kind) && self.peek_text(skip) == text
+    }
+
+    fn at_word(&self, word: &str) -> bool {
+        self.is(0, kinds::WORD, word)
+    }
+
+    fn at_operator(&self, operator: &str) -> bool {
+        self.is(0, kinds::OPERATOR, operator)
+    }
+
+    /// Whether the next token is `kind`, and touches the token before it.
+    fn touches(&self, kind: SyntaxKind) -> bool {
+        let next = self.tokens.get(self.next);
+        next.is_some_and(|token| token.kind() == kind)
+    }
+
+    /// Where the next token is. At the end, where the text ends.
+    fn here(&self) -> Range<usize> {
+        let end = self.text.len();
+        let token = self.tokens.get(self.ahead(0));
+        token.map_or(end..end, Token::range)
+    }
+
+    fn one(&mut self) {
+        if let Some(token) = self.tokens.get(self.next) {
+            self.tree.token(token.kind(), size(token.range().len()));
+            self.next += 1;
+        }
+    }
+
+    fn spaces(&mut self) {
+        for _ in self.next..self.ahead(0) {
+            self.one();
+        }
+    }
+
+    /// Puts the next token in the tree.
+    fn bump(&mut self) {
+        self.spaces();
+        self.one();
+    }
+
+    /// Takes the next token if it is of this kind.
+    fn eat(&mut self, kind: SyntaxKind) -> bool {
+        let found = self.at(kind);
+        if found {
+            self.bump();
+        }
+        found
+    }
+
+    fn expect(&mut self, kind: SyntaxKind, message: &str) -> Result<(), Skip> {
+        if self.eat(kind) {
+            Ok(())
+        } else {
+            Err(self.unexpected(message))
+        }
+    }
+
+    fn start(&mut self, kind: SyntaxKind) {
+        self.spaces();
+        self.tree.start_node(kind);
+    }
+
+    fn checkpoint(&mut self) -> Checkpoint {
+        self.spaces();
+        self.tree.checkpoint()
+    }
+
+    /// Puts what `inside` reads in a node.
+    fn node<T>(&mut self, kind: SyntaxKind, inside: impl FnOnce(&mut Self) -> T) -> T {
+        self.start(kind);
+        let result = inside(self);
+        self.tree.finish_node();
+        result
+    }
+
+    /// Puts everything since `start`, and what `inside` reads, in a node.
+    fn node_at<T>(
+        &mut self,
+        start: Checkpoint,
+        kind: SyntaxKind,
+        inside: impl FnOnce(&mut Self) -> T,
+    ) -> T {
+        self.tree.start_node_at(start, kind);
+        let result = inside(self);
+        self.tree.finish_node();
+        result
+    }
+
+    /// Runs `inside` one level deeper, unless that is too deep.
+    fn deeper<T>(&mut self, inside: impl FnOnce(&mut Self) -> Result<T, Skip>) -> Result<T, Skip> {
+        if self.depth == MAX_DEPTH {
+            let here = self.here();
+            self.report(
+                DiagnosticKind::Unsupported,
+                &here,
+                "this is nested too deeply",
+            );
+            return Err(Skip);
+        }
+        self.depth += 1;
+        let result = inside(self);
+        self.depth -= 1;
+        result
+    }
+
+    fn report(&mut self, kind: DiagnosticKind, at: &Range<usize>, message: impl Into<String>) {
+        let start = size(at.start);
+        let range = TextRange::new(start, size(at.end)).unwrap_or(TextRange::empty(start));
+        self.diagnostics.push(Diagnostic::new(kind, range, message));
+    }
+
+    /// Reports that AmiBlitz 3 refuses what is at `at`.
+    fn invalid(&mut self, at: &Range<usize>, message: &str) {
+        self.report(DiagnosticKind::Invalid, at, message);
+    }
+
+    /// Reports that the next token does not fit.
+    fn unexpected(&mut self, message: &str) -> Skip {
+        let here = self.here();
+        self.invalid(&here, message);
+        Skip
+    }
+}
+
+/// Finds the tokens that mean nothing to a statement: spaces, comments, and what `@@`
+/// leaves out. That is the rest of its line, and any lines after it that hold only a
+/// comment.
+fn ignored(tokens: &[Token]) -> Vec<bool> {
+    let mut joined = false;
+    let mut result: Vec<bool> = Vec::with_capacity(tokens.len());
+    let mut after_a_join = false;
+    for (at, token) in tokens.iter().enumerate() {
+        let kind = token.kind();
+        let is_space = matches!(kind, SyntaxKind::WHITESPACE | SyntaxKind::COMMENT);
+        joined |= kind == kinds::CONTINUATION;
+        if kind == SyntaxKind::NEWLINE {
+            let had_a_comment = at
+                .checked_sub(1)
+                .is_some_and(|last| tokens[last].kind() == SyntaxKind::COMMENT);
+            after_a_join = joined || after_a_join && had_a_comment;
+            result.push(after_a_join);
+            joined = false;
+            continue;
+        }
+        after_a_join &= is_space;
+        result.push(joined || is_space);
+    }
+    result
+}
+
+/// A length or a place. One that does not fit makes the builder refuse the text.
+fn size(length: usize) -> TextSize {
+    TextSize::new(u32::try_from(length).unwrap_or(u32::MAX))
+}

@@ -17,14 +17,21 @@
 //! assert!(profile.word("nprint").is_none());
 //! ```
 //!
+//! [`parse`] builds a syntax tree, and says what is wrong and what is not read yet. It
+//! reads expressions, assignments, variables, constants, `DEFTYPE`, `Dim` and `NEWTYPE`.
+//! [`ast`] has a typed view of each.
+//!
 //! Source arrives as text. AmiBlitz 3 reads bytes, so decode a file with
 //! [`lang198x_syntax::decode`] and [`Latin1`](lang198x_syntax::CharSet::Latin1) first.
 
+pub mod ast;
 pub mod kinds;
 mod lexer;
+mod parser;
 mod profile;
 mod words;
 
 pub use lexer::{Token, lex};
+pub use parser::{ParseError, parse};
 pub use profile::Profile;
 pub use words::Word;

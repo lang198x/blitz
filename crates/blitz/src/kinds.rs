@@ -1,4 +1,4 @@
-//! The kinds of tokens in a Blitz program.
+//! The kinds of tokens and nodes in a Blitz program.
 //!
 //! Whitespace, newlines and comments use the kinds that every Lang198x language
 //! shares, from [`SyntaxKind`]. Everything else is numbered here.
@@ -77,8 +77,62 @@ kinds! {
     L_BRACE,
     /// `}`
     R_BRACE,
+    /// `@@`, which joins the next line to this one. The rest of its own line is ignored.
+    CONTINUATION,
     /// A character that has none of these meanings.
     UNKNOWN,
+    /// A whole program.
+    SOURCE_FILE,
+    /// `a=1` or `Let a=1`, or the short form `a+1`, which means `a=a+1`. The short form
+    /// holds one expression, and no `=` of its own.
+    ASSIGNMENT,
+    /// A variable on its own, such as `x.w` or `Let x.w`, which makes the variable.
+    DECLARATION,
+    /// `#width=320`
+    CONSTANT_DEFINITION,
+    /// `DEFTYPE .w x,y`, or `DEFTYPE .w` to choose the type of later names.
+    DEFTYPE,
+    /// `Dim`, with the arrays or lists that it makes.
+    DIM,
+    /// `NEWTYPE` to `End NEWTYPE`.
+    NEWTYPE,
+    /// One item of a `NEWTYPE`, such as `x.w` or `name.b[30]`.
+    FIELD_DEFINITION,
+    /// A statement that the parser does not read yet.
+    UNSUPPORTED,
+    /// A number or a string.
+    LITERAL,
+    /// The use of a constant, such as `#width`.
+    CONSTANT,
+    /// A name, with its `*` and its type if it has them.
+    VARIABLE,
+    /// `.w`, or the name of a `NEWTYPE` after its dot.
+    TYPE_NAME,
+    /// An item of an array, such as `a(1)`, or of a list, such as `a()`.
+    ARRAY_ITEM,
+    /// An item of a `NEWTYPE`, such as `ship\x` or `ship\shots[2]`. After `USEPATH` it
+    /// can start with the `\`.
+    FIELD,
+    /// Values in their brackets.
+    ARGUMENTS,
+    /// A function that a library gives, such as `Abs(x)`, or a value such as `Pi`.
+    FUNCTION,
+    /// A call of the program's own function, such as `area{w,h}`.
+    CALL,
+    /// `SizeOf`, with a type or a variable.
+    SIZE_OF,
+    /// `&name`, the address of a variable.
+    ADDRESS_OF,
+    /// `?name`, the address of a label.
+    LABEL_ADDRESS,
+    /// `(.type)` and the value that it changes the type of.
+    CAST,
+    /// `-` or `NOT`, and its value.
+    UNARY,
+    /// An operator between two values.
+    BINARY,
+    /// An expression in brackets.
+    PAREN,
 }
 
 /// Returns the name of a kind, such as `"WORD"`, or `None` for a number that is not a

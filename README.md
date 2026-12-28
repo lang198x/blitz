@@ -9,18 +9,38 @@ second dialect of the same parser.
 The [design](https://github.com/lang198x/lang198x/blob/main/docs/plans/blitz-front-end.md)
 says what will be built, in which order, and what is left out.
 
-Status: early. It can split a program into words. It cannot yet say whether a program is
-right.
+Status: early. It reads expressions, assignments and declarations. It cannot yet read
+loops, procedures, commands or assembly, so it cannot say that a whole program is right.
 
 ## What it does
 
 - `lex` splits a program into words, names, numbers, strings and symbols, and keeps every
   byte.
+- `parse` builds a [syntax tree](https://github.com/lang198x/syntax) and says what is
+  wrong. It reads expressions, assignments, variables, constants, `DEFTYPE`, `Dim` and
+  `NEWTYPE`. `ast` has a typed view of each.
 - `Profile::word` looks up a word. It knows all 4,652 that AmiBlitz 3.15.0 has with the
   libraries that are installed with it, and says which library each comes from.
 
 AmiBlitz 3's words depend on capital letters: `Print` is a command and `print` is a name.
 A digit next to a word hides it, so AmiBlitz 3 does not see the `LSL` in `1LSL 7`.
+
+`parse` sorts what it finds into three kinds:
+
+| Kind | Meaning |
+|---|---|
+| Invalid | AmiBlitz 3 refuses it |
+| Unsupported | We do not read this part yet |
+| Unknown | It depends on a macro, or on a library that we do not have |
+
+## Blitz is not like other BASICs
+
+- **The order of arithmetic is its own.** From first to last: `BitTst` and its family,
+  `^`, shifts, `&` with `|` and `MOD`, `*` with `/`, `+` with `-`, comparisons, then `AND`
+  with `OR` and `EOR`. So `2*3&1` is 2.
+- **`NOT` takes everything after it.** `NOT a AND b` means `NOT (a AND b)`.
+- **`=<` means "not equal".** `<=` means "less than or equal".
+- **`a+1` on its own means `a=a+1`.**
 
 ## How it was checked
 
@@ -32,8 +52,15 @@ A digit next to a word hides it, so AmiBlitz 3 does not see the `LSL` in `1LSL 7
 - **Nothing is lost.** CI splits every text program that comes with AmiBlitz 3, and
   checks that no byte is missing.
 
-The rules come from reading AmiBlitz 3's source. We have not tried them in AmiBlitz 3
-itself yet.
+- **Against AmiBlitz 3 itself.** We compiled and ran 257 small programs in AmiBlitz 3.15.0,
+  in the Emu198x emulator. [`trials.txt`](crates/blitz/tests/trials.txt) records what
+  each one did, and a test compares it with what `parse` says. It accepts all
+  132 that AmiBlitz 3 accepted, and misses 33 of the 125 that it refused.
+- **Against real programs.** `parse` calls something invalid in 70 of the 1,096 programs
+  that come with AmiBlitz 3. Most of those are C headers that were never fully converted.
+
+`parse` does not check whether a name, a type or an array exists, how many values a
+function takes, or whether a number is too big.
 
 ## Licence
 

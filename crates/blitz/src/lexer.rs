@@ -48,6 +48,7 @@ pub fn lex(text: &str, profile: Profile) -> Vec<Token> {
         text,
         profile,
         at: 0,
+        after_a_comment: false,
     };
     let mut tokens = Vec::new();
     while lexer.at < text.len() {
@@ -66,6 +67,9 @@ struct Lexer<'t> {
     text: &'t str,
     profile: Profile,
     at: usize,
+    /// Whether this line has had a `;`. Blitz looks for no words after one, even where
+    /// `:@` ends the comment.
+    after_a_comment: bool,
 }
 
 impl<'t> Lexer<'t> {
@@ -91,10 +95,20 @@ impl<'t> Lexer<'t> {
             return self.name();
         }
         let kind = match first {
-            b'\n' => self.take(1, SyntaxKind::NEWLINE),
-            b'\r' if self.peek(1) == b'\n' => self.take(2, SyntaxKind::NEWLINE),
+            b'\n' => {
+                self.after_a_comment = false;
+                self.take(1, SyntaxKind::NEWLINE)
+            }
+            b'\r' if self.peek(1) == b'\n' => {
+                self.after_a_comment = false;
+                self.take(2, SyntaxKind::NEWLINE)
+            }
             b';' => {
-                self.skip_while(|byte| byte != b'\n');
+                self.after_a_comment = true;
+                // `:@` ends a comment too, so that older versions skip what follows it.
+                let rest = self.rest();
+                let line = rest.find('\n').unwrap_or(rest.len());
+                self.at += rest[..line].find(":@").unwrap_or(line);
                 // The `\r` of a line ending belongs to the newline.
                 if self.peek(0) == b'\n' && self.text.as_bytes()[self.at - 1] == b'\r' {
                     self.at -= 1;
@@ -143,6 +157,9 @@ impl<'t> Lexer<'t> {
         const PAIRS: [&str; 8] = ["<<", ">>", "<>", "><", "<=", "=<", ">=", "=>"];
         if PAIRS.iter().any(|pair| self.rest().starts_with(pair)) {
             return self.take(2, kinds::OPERATOR);
+        }
+        if self.rest().starts_with("@@") {
+            return self.take(2, kinds::CONTINUATION);
         }
         let Some(first) = self.rest().chars().next() else {
             return kinds::UNKNOWN;
@@ -219,7 +236,7 @@ impl<'t> Lexer<'t> {
     /// Blitz looks a word up each time it could end. `#` and `$` can end one, and can be
     /// part of one, as in `Left$`. A `$` is tried as part of the word first.
     fn name(&mut self) -> (SyntaxKind, Option<Word>) {
-        if self.peek(0) != b'_' && self.can_start_a_word() {
+        if self.peek(0) != b'_' && !self.after_a_comment && self.can_start_a_word() {
             let mut length = 0;
             loop {
                 length += self.rest()[length..]
