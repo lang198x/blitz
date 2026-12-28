@@ -6,6 +6,12 @@ All notable changes to `lang198x-blitz` are recorded here. The format is based o
 
 ## [Unreleased]
 
+## [0.1.3](https://github.com/lang198x/blitz/compare/lang198x-blitz-v0.1.2...lang198x-blitz-v0.1.3) - 2026-12-28
+
+### Added
+
+- read AmiBlitz 3 commands and check their values
+
 ## [0.1.2](https://github.com/lang198x/blitz/compare/lang198x-blitz-v0.1.1...lang198x-blitz-v0.1.2) - 2026-12-28
 
 ### Added
