@@ -10,11 +10,13 @@ All notable changes to `lang198x-blitz` are recorded here. The format is based o
 
 ### Added
 
-- read the grammar of Blitz Basic 2.10
+- `parse` reads Blitz Basic 2.10 programs by that version's own rules, including the values
+  that its commands take. `Profile::command` and `Profile::commands` know its commands too.
 
 ### Fixed
 
-- stop parse running for ever on a misplaced Else
+- `parse` no longer runs for ever on a program with `Else` inside a `NEWTYPE`, or with a
+  macro call after `Else`, as in `Else !draw`.
 
 ## [0.1.4](https://github.com/lang198x/blitz/compare/lang198x-blitz-v0.1.3...lang198x-blitz-v0.1.4) - 2026-12-28
 
