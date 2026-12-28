@@ -361,12 +361,16 @@ fn deep_nesting_is_not_supported() {
 
 #[test]
 fn an_else_in_the_wrong_place_does_not_stop_the_parser() {
-    for source in [
-        "NEWTYPE .t\nx.w\nElse\nEnd NEWTYPE",
-        "NEWTYPE .t\nElse !a\nx.w:Else y",
-        "If 1\nElse !a\nEnd If",
-    ] {
-        found(source);
+    for profile in [Profile::AMIBLITZ_3_15_0, Profile::BLITZ_BASIC_2_10] {
+        for source in [
+            "NEWTYPE .t\nx.w\nElse\nEnd NEWTYPE",
+            "NEWTYPE .t\nElse !a\nx.w:Else y",
+            "If 1\nElse !a\nEnd If",
+            "If 1\nElse b=?$9B01?\nEnd If",
+        ] {
+            let found = parse(source, profile).expect("a tree");
+            assert_eq!(found.tree().text(), source);
+        }
     }
 }
 

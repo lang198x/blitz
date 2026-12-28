@@ -1,6 +1,7 @@
 //! What each command takes, and what it gives.
 
 pub(crate) mod amiblitz;
+pub(crate) mod blitz_basic;
 
 use crate::Word;
 

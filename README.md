@@ -3,14 +3,14 @@
 [![CI](https://github.com/lang198x/blitz/actions/workflows/ci.yml/badge.svg)](https://github.com/lang198x/blitz/actions/workflows/ci.yml)
 
 Reads Blitz Basic source for [Lang198x](https://github.com/lang198x), for command-line
-tools and editors. It reads **AmiBlitz 3** in full, and splits **Blitz Basic 2** into
-words. The grammar of Blitz Basic 2 comes next.
+tools and editors. It reads **AmiBlitz 3** and **Blitz Basic 2**.
 
 The [design](https://github.com/lang198x/lang198x/blob/main/docs/plans/blitz-front-end.md)
 says what will be built, in which order, and what is left out.
 
-Status: early. For AmiBlitz 3.15.0 it reads the Blitz language and the commands of AmiBlitz 3's libraries. It
-keeps assembly but does not check it.
+Status: early. It reads the Blitz language and the commands of each version's own
+libraries, for AmiBlitz 3.15.0 and Blitz Basic 2.10. It keeps assembly but does not check
+it.
 
 ## What it does
 
@@ -37,8 +37,7 @@ A digit next to a word hides it, so AmiBlitz 3 does not see the `LSL` in `1LSL 7
 ## Blitz Basic 2.10
 
 `Profile::BLITZ_BASIC_2_10` splits a program as the original editor does, with the 1,821
-words that version 2.10 has. `parse` reports such a program as unsupported, because its
-grammar is not read yet. The words follow other rules than in AmiBlitz 3:
+words that version 2.10 has. The words follow other rules than in AmiBlitz 3:
 
 - **Capital letters do not matter.** `print` is `Print`.
 - **A digit does not hide the word after it.** `1LSL10` has the word `LSL`.
@@ -47,11 +46,28 @@ grammar is not read yet. The words follow other rules than in AmiBlitz 3:
 - **The first word in the editor's list wins.** `AMIGA` comes before `Amiga2Date_`, so
   nobody can type `Amiga2Date_`.
 
+The grammar is nearly AmiBlitz 3's, with the same order of arithmetic. These are the main
+differences in version 2.10:
+
+- **It has no `<<`, `>>`, `ROL` or `ROR`, and no `(.w)`** to change the type of a value.
+- **Lines cannot be joined** with `@@`.
+- **A label needs its colon** if a statement follows it, and it cannot be a number.
+- **A procedure takes 6 values at most,** and each call must give them all.
+- **The value of a `Function` must be used.** A call cannot stand on its own.
+- **`a(0)=1,2` is an error.** Only an item of a `NEWTYPE` can take several values.
+- **Text in `Data$` without quotes goes on to the next comma,** even past a colon.
+- **`SHARED` only works in a procedure.**
+
+`Profile::command` has no line of help for this version. A listing shows a command that has
+no name as its number, such as `?$9B01?`, and `parse` says "unknown" for it.
+
+## What the reports mean
+
 `parse` sorts what it finds into three kinds:
 
 | Kind | Meaning |
 |---|---|
-| Invalid | AmiBlitz 3 refuses it |
+| Invalid | The version of Blitz in the profile refuses it |
 | Unsupported | We do not read this part yet |
 | Unknown | It depends on a macro, on another file, or on a library that we do not have |
 
@@ -98,6 +114,11 @@ grammar is not read yet. The words follow other rules than in AmiBlitz 3:
   [nitrologic/blitz2](https://github.com/nitrologic/blitz2), splits them again, and checks
   that we find every command that has a name. We also find some that the files do not hold,
   mostly names such as `date$` that are commands in 2.10.
+- **Against Blitz Basic 2.10's own compiler.** We compiled and ran 1,509 small programs in
+  its editor. [`trials-2.10.txt`](crates/blitz/tests/trials-2.10.txt) records them. `parse`
+  accepts 771 of the 772 that it accepted, and misses 112 of the 737 that it refused. The
+  other one has a mistake in a part that `CNIF` leaves out. Calls of a program's own
+  procedures did not come back in the emulator, so we only know that they compile.
 - **Nothing is lost.** CI splits every text program that comes with AmiBlitz 3, and
   checks that no byte is missing.
 - **Against AmiBlitz 3 itself.** We compiled and ran 857 small programs in AmiBlitz 3.15.0,
@@ -107,6 +128,8 @@ grammar is not read yet. The words follow other rules than in AmiBlitz 3:
   out, and two use a number as a variable. It misses 67 of the 421 that AmiBlitz 3 refused.
 - **Against real programs.** `parse` calls something invalid in 82 of the 1,096 programs
   that come with AmiBlitz 3. Most of those are C headers that were never fully converted.
+  It does so in 21 of the 239 public Blitz Basic 2 programs, mostly because an older
+  program uses a name that is a command in 2.10.
 
 `parse` does not check whether a name, a type or an array exists, or whether a number is
 too big.

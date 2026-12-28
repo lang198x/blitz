@@ -66,10 +66,10 @@ impl Parser<'_> {
                 } else if parser.uses_a_macro() {
                     parser.set_aside(DiagnosticKind::Unknown, MACRO);
                     has_type = true;
-                } else if parser
-                    .next_command()
-                    .is_some_and(|one| !one.word().is_built_in())
-                {
+                } else if parser.next_command().is_some_and(|one| {
+                    // None of Blitz Basic 2's words can be a name.
+                    !one.word().is_built_in() || parser.is_blitz_basic_2()
+                }) {
                     parser.unexpected("the name of a command cannot be the name of an item");
                     has_type = true;
                     parser.skip();
@@ -85,7 +85,10 @@ impl Parser<'_> {
                     parser.skip();
                 }
             }
-            parser.report(DiagnosticKind::Invalid, &start, "End NEWTYPE is missing");
+            // Blitz Basic 2.10 lets the end of the program end it.
+            if !parser.is_blitz_basic_2() {
+                parser.report(DiagnosticKind::Invalid, &start, "End NEWTYPE is missing");
+            }
             Err(Skip)
         })
     }

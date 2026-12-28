@@ -19,6 +19,9 @@ pub(super) enum After {
     Statement,
 }
 
+/// How many values a procedure can take in Blitz Basic 2.10.
+const MOST_VALUES: usize = 6;
+
 type Read = Result<After, Skip>;
 
 impl Parser<'_> {
@@ -110,7 +113,12 @@ impl Parser<'_> {
                 self.check_procedure(&at);
                 self.marker(kinds::PROCEDURE_RETURN, After::End)
             }
-            "SHARED" => self.shared_statement(),
+            "SHARED" => {
+                if self.is_blitz_basic_2() {
+                    self.check_procedure(&at);
+                }
+                self.shared_statement()
+            }
             "Macro" | "Object" => self.macro_definition(&at),
             "CNIF" => {
                 self.open_choice(at);
@@ -184,7 +192,7 @@ impl Parser<'_> {
         let mut name = String::new();
         let result = self.node(kinds::FOR, |parser| {
             parser.bump();
-            let holds = if parser.at(kinds::INTEGER) {
+            let holds = if parser.at(kinds::INTEGER) && !parser.is_blitz_basic_2() {
                 // `For 1 To 3` counts without a variable.
                 Type::Number
             } else {
@@ -255,7 +263,7 @@ impl Parser<'_> {
             "SetInt" => self.close_set_int(&whole),
             "Statement" | "Function" => self.close_procedure(&whole),
             // These end the program too, and choose what is left on the stack.
-            "noa7" | "d0" => {
+            "noa7" | "d0" if !self.is_blitz_basic_2() => {
                 self.node(kinds::END, |parser| {
                     parser.bump();
                     parser.bump();
@@ -277,7 +285,10 @@ impl Parser<'_> {
     fn on_statement(&mut self) -> Read {
         self.node(kinds::ON, |parser| {
             parser.bump();
-            parser.expression()?;
+            let (found, at) = parser.measured(Self::expression)?;
+            if parser.is_blitz_basic_2() {
+                parser.check_assigned(Type::Number, found, &at);
+            }
             if !parser.at_word("Goto") && !parser.at_word("Gosub") {
                 return Err(parser.unexpected("Goto or Gosub is missing"));
             }
@@ -315,11 +326,7 @@ impl Parser<'_> {
             let start = parser.here().start;
             let is_local = parser.eat(kinds::APOSTROPHE);
             let from = parser.here();
-            if parser.at(kinds::INTEGER) {
-                parser.bump();
-            } else {
-                parser.plain_name("the name of a label is missing")?;
-            }
+            parser.label_word()?;
             let end = parser.last_end();
             let name = &parser.text[from.start..end];
             if is_local {
@@ -329,6 +336,16 @@ impl Parser<'_> {
             }
             Ok(())
         })
+    }
+
+    /// Reads the name of a label, or the number that a label can be in AmiBlitz 3.
+    fn label_word(&mut self) -> Result<(), Skip> {
+        if self.at(kinds::INTEGER) {
+            self.not_in_blitz_basic_2("a label cannot be a number in Blitz Basic 2")?;
+            self.bump();
+            return Ok(());
+        }
+        self.plain_name("the name of a label is missing")
     }
 
     /// Whether a label comes next. Its colon can be missing.
@@ -355,7 +372,7 @@ impl Parser<'_> {
             let mut from = None;
             if parser.eat(kinds::DOT) {
                 // The programs that come with AmiBlitz 3 have labels such as `.@begin`.
-                if parser.at(kinds::AT) {
+                if parser.at(kinds::AT) && !parser.is_blitz_basic_2() {
                     from = Some(parser.here());
                     parser.bump();
                 }
@@ -365,15 +382,14 @@ impl Parser<'_> {
             }
             let is_local = parser.eat(kinds::APOSTROPHE);
             let from = from.unwrap_or_else(|| parser.here());
-            if parser.at(kinds::INTEGER) {
-                parser.bump();
-            } else {
-                parser.plain_name("the name of a label is missing")?;
-            }
+            parser.label_word()?;
             let end = parser.last_end();
             let name = &parser.text[from.start..end];
             parser.define_label(name, is_local, &(start..end));
-            parser.eat(kinds::COLON);
+            let has_colon = parser.eat(kinds::COLON);
+            if parser.is_blitz_basic_2() && !has_colon {
+                return Ok(After::End);
+            }
             Ok(After::Statement)
         })
     }
@@ -387,7 +403,7 @@ impl Parser<'_> {
                 (true, Some(Procedure::Statement)) => {
                     self.invalid(at, "a Statement does not give a value");
                 }
-                (false, Some(Procedure::Function)) => {
+                (false, Some(Procedure::Function)) if !self.is_blitz_basic_2() => {
                     self.invalid(at, "a Function needs Function Return");
                 }
                 _ => {}
@@ -417,7 +433,7 @@ impl Parser<'_> {
                 gives = parser.type_name()?;
             }
             parser.set_gives(gives);
-            if parser.peek_text(0) == "FAST" {
+            if parser.peek_text(0) == "FAST" && !parser.is_blitz_basic_2() {
                 parser.bump();
             }
             let name_at = parser.here();
@@ -446,9 +462,17 @@ impl Parser<'_> {
         let mut is_optional = false;
         loop {
             is_optional |= self.eat(kinds::AT);
+            let at = self.here();
             let takes = self.node(kinds::VARIABLE, Self::typed_name)?;
             found.takes.push(takes);
-            found.needed += usize::from(!is_optional);
+            // Blitz Basic 2.10 reads the `@`, but still needs the value.
+            found.needed += usize::from(!is_optional || self.is_blitz_basic_2());
+            if self.is_blitz_basic_2() && found.takes.len() == MOST_VALUES + 1 {
+                self.invalid(
+                    &at,
+                    "a procedure cannot take more than 6 values in Blitz Basic 2",
+                );
+            }
             if !self.eat(kinds::COMMA) {
                 return self.expect(kinds::R_BRACE, "a comma or } is missing");
             }
@@ -480,7 +504,8 @@ impl Parser<'_> {
         self.node(kinds::MACRO_DEFINITION, |parser| {
             let word = parser.peek_text(0);
             parser.bump();
-            if !matches!(parser.peek(0), Some(kinds::IDENT | kinds::WORD)) {
+            let can_be_a_word = !parser.is_blitz_basic_2();
+            if !(parser.at(kinds::IDENT) || can_be_a_word && parser.at(kinds::WORD)) {
                 parser.unexpected("the name of the macro is missing");
             } else if word == "Macro" {
                 let name_at = parser.here();
@@ -495,6 +520,12 @@ impl Parser<'_> {
                     parser.bump();
                     open -= 1;
                     if open == 0 {
+                        // Blitz Basic 2.10 ignores the rest of the line.
+                        while parser.is_blitz_basic_2()
+                            && !matches!(parser.peek(0), None | Some(SyntaxKind::NEWLINE))
+                        {
+                            parser.bump();
+                        }
                         return Ok(After::Statement);
                     }
                     continue;

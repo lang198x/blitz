@@ -23,7 +23,7 @@ impl Parser<'_> {
         if !self.at(kinds::BACKSLASH) {
             found.holds = self.node(kinds::VARIABLE, Self::typed_name)?;
             if self.at(kinds::L_PAREN) {
-                found.has_neighbours = true;
+                found.has_neighbours = !self.is_blitz_basic_2();
                 // A list has empty brackets.
                 self.node_at(start, kinds::ARRAY_ITEM, |parser| {
                     parser.any_arguments(kinds::R_PAREN)
@@ -39,13 +39,16 @@ impl Parser<'_> {
                 parser.bump();
                 // `\\x` uses the second path, from `USEPATH2`.
                 if parser.touches(kinds::BACKSLASH) {
+                    parser.not_in_blitz_basic_2("Blitz Basic 2 has only one path")?;
                     parser.bump();
                 }
                 parser.plain_name("the name of an item is missing")?;
-                if parser.eat(kinds::L_BRACK) {
+                let has_place = parser.eat(kinds::L_BRACK);
+                if has_place {
                     parser.expression()?;
                     parser.expect(kinds::R_BRACK, "] is missing")?;
                 }
+                found.has_neighbours = !(has_place && parser.is_blitz_basic_2());
                 Ok(())
             })?;
         }
@@ -60,7 +63,8 @@ impl Parser<'_> {
         }
         let has_dollar = self.peek_text(0).ends_with('$');
         // AmiBlitz 3 takes even `*3` as a name.
-        if !(is_pointer && self.eat(kinds::INTEGER)) {
+        let takes_a_number = is_pointer && !self.is_blitz_basic_2();
+        if !(takes_a_number && self.eat(kinds::INTEGER)) {
             self.name("the name of a variable is missing")?;
         }
         let holds = if has_dollar {
@@ -96,7 +100,11 @@ impl Parser<'_> {
     fn name(&mut self, message: &str) -> Result<(), Skip> {
         self.expect(kinds::IDENT, message)?;
         // A name can hold an apostrophe or a question mark after its first letter.
+        // In Blitz Basic 2 it can only hold an apostrophe.
         while self.touches(kinds::APOSTROPHE) || self.touches(kinds::QUESTION) {
+            if self.at(kinds::QUESTION) {
+                self.not_in_blitz_basic_2("a name cannot hold a ? in Blitz Basic 2")?;
+            }
             self.bump();
             if self.touches(kinds::IDENT) || self.touches(kinds::INTEGER) {
                 self.bump();
@@ -118,6 +126,8 @@ impl Parser<'_> {
         self.node(kinds::TYPE_NAME, |parser| {
             parser.expect(kinds::DOT, "a type is missing")?;
             let holds = match parser.peek_text(0) {
+                // A string gives its address to one of these in Blitz Basic 2.
+                "l" if parser.is_blitz_basic_2() => Type::Unknown,
                 "b" | "w" | "l" | "q" | "f" | "d" => Type::Number,
                 "s" => Type::Text,
                 _ => Type::Unknown,

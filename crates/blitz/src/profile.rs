@@ -1,4 +1,4 @@
-use crate::commands::{self, Command, Row};
+use crate::commands::{self, Command, Row, blitz_basic as basic_commands};
 use crate::words::{Vocabulary, Word, amiblitz, blitz_basic};
 
 /// The exact version of Blitz that a program is read as.
@@ -49,11 +49,6 @@ impl Profile {
         self.name
     }
 
-    /// Whether `parse` knows this version's grammar.
-    pub(crate) const fn has_a_grammar(self) -> bool {
-        matches!(self.language, Language::AmiBlitz { .. })
-    }
-
     /// Whether the editor of this version finds words as Blitz Basic 2 does.
     pub(crate) const fn is_blitz_basic_2(self) -> bool {
         matches!(self.language, Language::BlitzBasic2)
@@ -86,8 +81,9 @@ impl Profile {
 
     /// What is known of a word's values.
     pub(crate) fn command_of(self, word: Word) -> Option<Command> {
-        let Language::AmiBlitz { commands, .. } = self.language else {
-            return None;
+        let commands = match self.language {
+            Language::AmiBlitz { commands, .. } => commands,
+            Language::BlitzBasic2 => basic_commands::rows(),
         };
         let find = |row: &Row| row.0.cmp(&word.number());
         let at = commands.binary_search_by(find).ok()?;

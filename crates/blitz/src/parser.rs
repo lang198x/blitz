@@ -1,7 +1,8 @@
 //! Building a syntax tree, as AmiBlitz 3 reads a program.
 //!
 //! The rules come from `compile_term` in AmiBlitz 3's compiler, and each was tried in
-//! AmiBlitz 3.15.0. The parser reads the parts listed in the crate's documentation. It
+//! AmiBlitz 3.15.0. Blitz Basic 2.10 has nearly the same grammar. What it does differently
+//! was tried in Blitz Basic 2.10, and stands beside each rule. The parser reads the parts listed in the crate's documentation. It
 //! reports every other statement as unsupported, and goes on after it.
 
 use std::{error::Error, fmt, ops::Range};
@@ -11,7 +12,7 @@ use lang198x_syntax::{
     TextRange, TextSize, TreeBuilder,
 };
 
-use crate::{Profile, Token, kinds, lex};
+use crate::{Profile, Token, Word, kinds, lex};
 
 use blocks::{Blocks, Choice};
 use names::Names;
@@ -31,8 +32,8 @@ const MAX_DEPTH: usize = 128;
 
 /// Reads a program into a syntax tree, with what is wrong and what is not supported.
 ///
-/// The tree holds the whole text, whatever is in it. Only AmiBlitz 3's grammar is read so
-/// far, so a program for [`Profile::BLITZ_BASIC_2_10`] is reported as unsupported.
+/// The tree holds the whole text, whatever is in it. The profile chooses the rules:
+/// AmiBlitz 3 and Blitz Basic 2.10 each refuse some programs that the other takes.
 ///
 /// ```
 /// use lang198x_blitz::{Profile, parse};
@@ -49,8 +50,8 @@ pub fn parse(text: &str, profile: Profile) -> Result<Parse, ParseError> {
     let tokens = lex(text, profile);
     let mut parser = Parser {
         text,
-        ignored: ignored(&tokens),
-        names: Names::new(text, &tokens),
+        ignored: ignored(&tokens, !profile.is_blitz_basic_2()),
+        names: Names::new(&tokens),
         tokens,
         next: 0,
         tree: TreeBuilder::new(text),
@@ -63,13 +64,9 @@ pub fn parse(text: &str, profile: Profile) -> Result<Parse, ParseError> {
         profile,
     };
     parser.tree.start_node(kinds::SOURCE_FILE);
-    if profile.has_a_grammar() {
-        parser.statements();
-        parser.end_blocks();
-        parser.end_names();
-    } else {
-        parser.leave_unread();
-    }
+    parser.statements();
+    parser.end_blocks();
+    parser.end_names();
     parser.spaces();
     parser.tree.finish_node();
     let tree = parser.tree.finish().map_err(ParseError::Build)?;
@@ -146,11 +143,32 @@ impl<'t> Parser<'t> {
         self.tokens.get(self.ahead(skip)).map(Token::kind)
     }
 
-    /// The text of the token that is `skip` after the next one.
+    /// The text of the token that is `skip` after the next one. A word that Blitz knows is
+    /// spelled as Blitz spells it.
     fn peek_text(&self, skip: usize) -> &'t str {
-        self.tokens
-            .get(self.ahead(skip))
-            .map_or("", |token| &self.text[token.range()])
+        let token = self.tokens.get(self.ahead(skip));
+        token.map_or("", |token| self.spelled(token))
+    }
+
+    fn spelled(&self, token: &Token) -> &'t str {
+        match token.word().map(Word::name) {
+            Some("Runerrson") => "RunErrsOn",
+            Some("Runerrsoff") => "RunErrsOff",
+            Some(name) => name,
+            None => &self.text[token.range()],
+        }
+    }
+
+    const fn is_blitz_basic_2(&self) -> bool {
+        self.profile.is_blitz_basic_2()
+    }
+
+    /// Refuses the next token if the program is for Blitz Basic 2.
+    fn not_in_blitz_basic_2(&mut self, message: &str) -> Result<(), Skip> {
+        if self.is_blitz_basic_2() {
+            return Err(self.unexpected(message));
+        }
+        Ok(())
     }
 
     fn at(&self, kind: SyntaxKind) -> bool {
@@ -229,21 +247,6 @@ impl<'t> Parser<'t> {
         self.tree.checkpoint()
     }
 
-    /// Puts the whole program in one node, for a version whose grammar is not known here.
-    fn leave_unread(&mut self) {
-        let here = self.here();
-        if here.is_empty() {
-            return;
-        }
-        let message = format!("the grammar of {} is not read yet", self.profile.name());
-        self.report(DiagnosticKind::Unsupported, &here, message);
-        self.node(kinds::UNSUPPORTED, |parser| {
-            while parser.next < parser.tokens.len() {
-                parser.one();
-            }
-        });
-    }
-
     /// Puts what `inside` reads in a node.
     fn node<T>(&mut self, kind: SyntaxKind, inside: impl FnOnce(&mut Self) -> T) -> T {
         self.start(kind);
@@ -303,15 +306,15 @@ impl<'t> Parser<'t> {
 
 /// Finds the tokens that mean nothing to a statement: spaces, comments, and what `@@`
 /// leaves out. That is the rest of its line, and any lines after it that hold only a
-/// comment.
-fn ignored(tokens: &[Token]) -> Vec<bool> {
+/// comment. Blitz Basic 2 cannot join lines, so `can_join` is false for it.
+fn ignored(tokens: &[Token], can_join: bool) -> Vec<bool> {
     let mut joined = false;
     let mut result: Vec<bool> = Vec::with_capacity(tokens.len());
     let mut after_a_join = false;
     for (at, token) in tokens.iter().enumerate() {
         let kind = token.kind();
         let is_space = matches!(kind, SyntaxKind::WHITESPACE | SyntaxKind::COMMENT);
-        joined |= kind == kinds::CONTINUATION;
+        joined |= can_join && kind == kinds::CONTINUATION;
         if kind == SyntaxKind::NEWLINE {
             let had_a_comment = at
                 .checked_sub(1)
