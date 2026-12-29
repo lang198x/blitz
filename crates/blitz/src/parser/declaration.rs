@@ -35,12 +35,16 @@ impl Parser<'_> {
                 }
                 let start = parser.checkpoint();
                 parser.node(kinds::VARIABLE, Self::typed_name)?;
+                let name = parser.last_name.clone();
                 if !parser.at(kinds::L_PAREN) {
                     return Err(parser.unexpected("the size of the array is missing"));
                 }
-                parser.node_at(start, kinds::ARRAY_ITEM, |parser| {
+                let size = parser.node_at(start, kinds::ARRAY_ITEM, |parser| {
                     parser.arguments(kinds::R_PAREN)
-                })?;
+                });
+                // A mistake in the size should not make every use of the array one too.
+                parser.define_array(name);
+                size?;
                 if !parser.eat(kinds::COMMA) {
                     return Ok(());
                 }
@@ -52,7 +56,9 @@ impl Parser<'_> {
         self.node(kinds::NEWTYPE, |parser| {
             let start = parser.here();
             parser.bump();
-            parser.type_name()?;
+            let (_, name) = parser.new_type_name()?;
+            // An item can have the type that it is in, so this comes first.
+            parser.define_type(&name);
             let mut has_type = false;
             while let Some(kind) = parser.peek(0) {
                 if is_separator(kind) {
@@ -104,7 +110,10 @@ impl Parser<'_> {
                 let skip = usize::from(parser.at_operator("*"));
                 parser.peek(skip + 1) == Some(kinds::DOT)
             };
-            parser.typed_name()?;
+            parser.made.in_newtype = true;
+            let result = parser.typed_name();
+            parser.made.in_newtype = false;
+            result?;
             if !(typed || has_type) {
                 parser.invalid(&name, "the first item needs a type");
             }

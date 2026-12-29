@@ -15,9 +15,11 @@ use lang198x_syntax::{
 
 use crate::{Profile, Token, Word, kinds, lex};
 
+use arrays_and_types::Made;
 use blocks::{Blocks, Choice};
 use names::Names;
 
+mod arrays_and_types;
 mod blocks;
 mod command;
 mod declaration;
@@ -57,6 +59,8 @@ pub(crate) fn read(text: &str, profile: Profile, tokens: Vec<Token>) -> Result<P
         text,
         ignored: ignored(&tokens, !profile.is_blitz_basic_2()),
         names: Names::new(&tokens),
+        made: Made::new(profile),
+        last_name: String::new(),
         tokens,
         next: 0,
         tree: TreeBuilder::new(text),
@@ -72,6 +76,7 @@ pub(crate) fn read(text: &str, profile: Profile, tokens: Vec<Token>) -> Result<P
     parser.statements();
     parser.end_blocks();
     parser.end_names();
+    parser.end_arrays_and_types();
     parser.spaces();
     parser.tree.finish_node();
     let tree = parser.tree.finish().map_err(ParseError::Build)?;
@@ -128,6 +133,9 @@ struct Parser<'t> {
     /// Whether only constants can be used here.
     constant: bool,
     names: Names,
+    made: Made,
+    /// The last name that was read with its type, with its `*` and without its type.
+    last_name: String,
     blocks: Blocks,
     /// Each `CNIF` that is open.
     choices: Vec<Choice>,
@@ -312,7 +320,7 @@ impl<'t> Parser<'t> {
 /// Finds the tokens that mean nothing to a statement: spaces, comments, and what `@@`
 /// leaves out. That is the rest of its line, and any lines after it that hold only a
 /// comment. Blitz Basic 2 cannot join lines, so `can_join` is false for it.
-fn ignored(tokens: &[Token], can_join: bool) -> Vec<bool> {
+pub(crate) fn ignored(tokens: &[Token], can_join: bool) -> Vec<bool> {
     let mut joined = false;
     let mut result: Vec<bool> = Vec::with_capacity(tokens.len());
     let mut after_a_join = false;

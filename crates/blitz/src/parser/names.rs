@@ -63,7 +63,7 @@ impl Names {
 
     /// What is said of a name that the program does not have. A macro or another file
     /// could have it.
-    const fn missing(&self) -> DiagnosticKind {
+    pub(super) const fn missing(&self) -> DiagnosticKind {
         if self.has_macros || self.has_files {
             DiagnosticKind::Unknown
         } else {

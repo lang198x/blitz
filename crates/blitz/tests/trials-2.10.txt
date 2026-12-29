@@ -238,7 +238,7 @@ refused|End Condition without Condition|a=1:Else:NPrint 1
 refused|Garbage at End of Line|#foo_#=5:NPrint 1
 accepted|1|a=1:@a=2 / NPrint a
 refused|Syntax Error|NEWTYPE .t / *BitMap.l / End NEWTYPE / NPrint SizeOf.t
-missed|Array not yet Dim'd|a(1)=5:NPrint 1
+refused|Array not yet Dim'd|a(1)=5:NPrint 1
 accepted|-1|a=5:NPrint a> <4
 accepted|1|Dim a(3):Dim a(4):NPrint 1
 refused|Syntax Error|NEWTYPE .t / x.w / End NEWTYPE fri / NPrint 1
@@ -408,7 +408,7 @@ refused|Garbage at End of Line|Gosub sub / NPrint 2 / End / sub: / NPrint 1 / Re
 refused|Illegal End Procedure|Statement Return
 refused|Too many parameters|Statement hi{a.w,b.w,c.w,d.w,e.w,f.w,g.w} / End Statement / hi{1,2,3,4,5,6,7} / NPrint 1
 accepted|5|Restore / Read a / NPrint a / Data 5
-missed|Syntax Error|Statement hi{a.w} / Shared b(),c / NPrint a+b(1) / End Statement / Dim b(3) / b(1)=3 / hi{5}
+refused|Syntax Error|Statement hi{a.w} / Shared b(),c / NPrint a+b(1) / End Statement / Dim b(3) / b(1)=3 / hi{5}
 refused|Illegal End Procedure|AsmExit
 refused|Syntax Error|Statement hi{a.w} / NPrint a / End Statement / hi{1,2}
 accepted|1|a=1 / a: / NPrint 1
@@ -594,7 +594,7 @@ accepted|1|If 1 Then:NPrint 1
 accepted|1|Repeat / If 1 / Until 1 / End If / NPrint 1
 accepted|3|Function.w two{} / If 1 Then Function Return 3 / Function Return 2 / End Function / NPrint two{}
 missed|Illegal Type|NEWTYPE.t / x.w / End NEWTYPE / Function.t two{} / End Function / NPrint 1
-missed|Illegal number of Dimensions|Statement hi{a.w} / SHARED b(),c / NPrint a+c / End Statement / Dim b(2) / hi{5}
+refused|Illegal number of Dimensions|Statement hi{a.w} / SHARED b(),c / NPrint a+c / End Statement / Dim b(2) / hi{5}
 accepted|5 2|Statement hi{a.w}:NPrint a:End Statement / hi{5}:NPrint 2
 refused|Syntax Error|Statement hi{a()} / NPrint 1 / End Statement
 accepted||If 1 Then While 0 / NPrint 1 / Wend
@@ -1020,7 +1020,7 @@ accepted|1|Gosub x / End / .x / NPrint 1 / Return
 accepted||INCDIR "x"
 refused|Syntax Error|Pop x
 refused|Shared outside of Procedure|SHARED a
-missed|Syntax Error|Statement go{} / SHARED a() / NPrint a(1) / End Statement / Dim a(3):a(1)=4:go{}
+refused|Syntax Error|Statement go{} / SHARED a() / NPrint a(1) / End Statement / Dim a(3):a(1)=4:go{}
 accepted||For i=1 To 2:Pop For:Next
 accepted||Pop Gosub
 refused|Syntax Error|End foo
@@ -1520,3 +1520,132 @@ accepted||Poke.l "a",5
 accepted||Poke.l 5,"a"
 accepted|1627389952|NPrint Peek.l("a")
 accepted||VWait b.l
+refused|Array not yet Dim'd|NPrint a(1) / Dim a(3)
+refused|Array not yet Dim'd|Goto x / y: / NPrint a(1) / End / x: / Dim a(3) / a(1)=4 / Goto y
+missed|Array not yet Dim'd|CNIF 0 / Dim a(3) / CEND / a(1)=2 / NPrint 1
+refused|Array not yet Dim'd|a(1)=2 / Dim a(3) / NPrint 1
+missed|Mismatched Types|Dim a(3) / a.w(1)=2 / NPrint a(1)
+accepted|2|Dim a.w(3) / a(1)=2 / NPrint a(1)
+accepted|2|CNIF 0 / Dim a(3) / CELSE / Dim a(4) / CEND / a(4)=2 / NPrint a(4)
+accepted|2|CNIF 1 / Dim a(3) / CEND / a(1)=2 / NPrint a(1)
+missed|Mismatched Types|Dim a.w(3) / a.l(1)=2 / NPrint a(1)
+refused|Array not yet Dim'd|Dim a$(3) / a(1)="x" / NPrint a(1)
+accepted|2|Dim a.w(3) / a.w(1)=2 / NPrint a.w(1)
+refused|Array not yet Dim'd|Dim a(3) / a$(1)="x" / NPrint 1
+refused|Array not yet Dim'd|Dim a.s(3) / a$(1)="x" / NPrint a$(1)
+refused|Array not yet Dim'd|Dim Ab(3) / ab(1)=1 / NPrint 1
+accepted|x|Dim a$(3) / a$(1)="x" / NPrint a$(1)
+missed|Mismatched Types|Dim a(3) / Dim a.w(4) / NPrint 1
+accepted|52|a=5 / Dim a(3) / a(1)=2 / NPrint a,a(1)
+accepted|1|Dim a(3) / Dim a(4) / NPrint 1
+refused|Syntax Error|Dim a(a(1)) / NPrint 1
+accepted|52|Dim a(3) / a=5 / a(1)=2 / NPrint a,a(1)
+missed|Array not found|AddItem a() / NPrint 1
+missed|Array not found|Sort a() / NPrint 1
+refused|Array not yet Dim'd|Dim a(3) / Statement hi{} / a(1)=2 / NPrint a(1) / End Statement / hi{}
+refused|Syntax Error|Statement hi{} / SHARED a() / a(1)=2 / NPrint a(1) / End Statement / Dim a(3) / hi{}
+accepted|3|Dim a.w(3) / Dim b(a(1)+2) / b(1)=3 / NPrint b(1)
+accepted|5|Dim List a(3) / AddItem a() / a()=5 / NPrint a()
+missed|Array not yet Dim'd|Statement hi{} / Dim a(3) / a(1)=2 / End Statement / hi{} / NPrint a(1)
+missed|Array not yet Dim'd|Statement hi{} / Dim a(3) / a(1)=2 / End Statement / Statement ho{} / NPrint a(1) / End Statement / hi{} / ho{}
+refused|Array not yet Dim'd|Dim a(3) / Statement hi{} / NPrint a(1) / SHARED a() / End Statement / hi{}
+accepted|2|Dim a(3) / Statement hi{} / SHARED a() / a(1)=2 / NPrint a(1) / End Statement / hi{}
+refused|Array not yet Dim'd|Dim a(3) / Statement hi{} / SHARED a / a(1)=2 / End Statement / hi{} / NPrint 1
+missed|Array not yet Dim'd|Dim a(3) / a(1)=1:b=a(1)+c(2) / NPrint b
+accepted|2|Statement hi{} / Dim a(3) / a(1)=2 / NPrint a(1) / End Statement / hi{}
+refused|Array not yet Dim'd|NPrint &a(1)<>0
+refused|Array not yet Dim'd|Read a(1) / NPrint 1 / Data 7
+accepted|6|Dim a(3) / Statement hi{} / End Statement / a(1)=6 / NPrint a(1) / hi{}
+refused|Array not yet Dim'd|For a(1)=1 To 2 / Next / NPrint 1
+refused|Array not yet Dim'd|Exchange a(1),a(2) / NPrint 1
+accepted|-1|Dim a(3) / NPrint &a(1)<>0
+refused|Type Not Found|NPrint SizeOf a(1)
+refused|Array not yet Dim'd|*p.w=0 / NPrint *p(1)
+accepted|7|Dim a(3) / Read a(1) / NPrint a(1) / Data 7
+refused|Array not yet Dim'd|Dim *p.w(3) / p(1)=0 / NPrint 1
+refused|Array not yet Dim'd|Dim p.w(3) / *p(1)=0 / NPrint 1
+accepted|2|Dim a(3) / For i=1 To 2 / a(i)=i / Next i / NPrint a(2)
+refused|Array not yet Dim'd|a(1)\x=3 / NPrint 1
+refused|Type Not Found|a.t\x=3 / NEWTYPE .t / x.w / End NEWTYPE / NPrint 1
+refused|Array not yet Dim'd|NEWTYPE .t / x.w / End NEWTYPE / b.t\x=1 / b(1)\x=3 / NPrint 1
+missed|Type Not Found|NEWTYPE .t / x.nope / End NEWTYPE / NPrint 1
+missed|Type Not Found|NEWTYPE .t / x.w / End NEWTYPE / a.T\x=3 / NPrint 1
+missed|Type Not Found|NEWTYPE .t / *x.nope / End NEWTYPE / NPrint 1
+accepted|1|Dim *p.w(3) / *p(1)=0 / NPrint 1
+accepted|3|NEWTYPE .t / x.w / End NEWTYPE / Dim a.t(3) / a(1)\x=3 / NPrint a(1)\x
+refused|Duplicated Type|NEWTYPE .t / x.w / End NEWTYPE / NEWTYPE .t / y.w / End NEWTYPE / NPrint 1
+refused|Duplicated Type|NEWTYPE .w / x.w / End NEWTYPE / NPrint 1
+accepted|3|NEWTYPE .t / *x.t / y.w / End NEWTYPE / a.t\y=3 / NPrint a\y
+missed|Type Not Found|*p.nope=0 / NPrint 1
+missed|Type Not Found|DEFTYPE .nope / a=1 / NPrint 1
+missed|Type Not Found|DEFTYPE .nope a / NPrint 1
+accepted|1|NEWTYPE .t / y.w / x.t / End NEWTYPE / NPrint 1
+missed|Type Not Found|Dim a.nope(3) / NPrint 1
+accepted|3|NEWTYPE .t / x.w / End NEWTYPE / NEWTYPE .u / y.t / End NEWTYPE / a.u\y\x=3 / NPrint a\y\x
+missed|Type Not Found|Statement hi{a.nope} / End Statement / NPrint 1
+missed|Type Not Found|Function.nope hi{} / Function Return 1 / End Function / NPrint 1
+missed|Type Not Found|CNIF 0 / NEWTYPE .t / x.w / End NEWTYPE / CEND / a.t\x=3 / NPrint 1
+accepted|3|CNIF 1 / NEWTYPE .t / x.w / End NEWTYPE / CEND / a.t\x=3 / NPrint a\x
+accepted|1|CNIF 0 / a.nope=1 / a(1)=2 / CEND / NPrint 1
+accepted|3|Statement hi{} / NEWTYPE .t / x.w / End NEWTYPE / End Statement / a.t\x=3 / NPrint a\x
+missed|Type Not Found|a.nope\x=1 / NPrint 1
+accepted|3|NEWTYPE .t / x.w / End NEWTYPE / Statement hi{} / a.t\x=3 / NPrint a\x / End Statement / hi{}
+missed|Type Not Found|NPrint SizeOf.nope
+missed|Type Not Found|NPrint Peek.nope(4)
+missed|Type Not Found|Poke.nope 4,5 / NPrint 1
+missed|Type Not Found|Data.nope 5 / NPrint 1
+missed|Type Not Found|a.d=1.5 / NPrint 1
+missed|Type Not Found|a.B=1 / NPrint 1
+missed|Type Not Found|a.S="x" / NPrint 1
+missed|Type Not Found|a.F=1 / NPrint 1
+missed|Garbage at End of Line|NEWTYPE .t / x.w / End NEWTYPE / a.t\x=1 / b.a\x=2 / NPrint 1
+missed|Offset not Found|NEWTYPE .t / x.w / End NEWTYPE / a.t\nope=1 / NPrint 1
+missed|Offset not Found|NEWTYPE .t / x.w / End NEWTYPE / a.t\x=1 / NPrint a\nope
+missed|Offset not Found|NEWTYPE .t / x.w / End NEWTYPE / NPrint SizeOf.t\nope
+accepted|12345x|a.b=1:c.w=2:d.l=3:e.q=4:f.f=5:g.s="x" / NPrint a,c,d,e,f,g
+accepted|2|NEWTYPE .t / x.w / End NEWTYPE / NPrint SizeOf.t
+accepted|2|Macro m / Dim a(3) / End Macro / !m / a(1)=2 / NPrint a(1)
+accepted|1|Macro m / a(1)=2 / End Macro / NPrint 1
+accepted|1|Macro m / a.nope=2 / End Macro / NPrint 1
+accepted|1|Dim a(3),b(a(1)) / NPrint 1
+accepted|4|Dim a(3):Dim b(3):b(a(1))=4 / NPrint b(0)
+missed|Array not yet Dim'd|If a(1)=0 Then NPrint 1
+accepted|0|a.w=3 / Dim b(a) / NPrint b(1)
+missed|Array not yet Dim'd|NPrint a (1)
+refused|Array not yet Dim'd|.x / a(1)=1 / NPrint 1
+refused|Array not yet Dim'd|Let a(1)=5 / NPrint 1
+accepted|1|Dim a(3) / If a(1)=0 Then NPrint 1
+missed|Type Not Found|Dim a.b(3) / a.nope(1)=2 / NPrint 1
+missed|Type Not Found|NPrint a.nope
+missed|Mismatched Types|Dim a(3) / b.w=a.w(1) / NPrint b
+accepted|2|Dim a (3) / a (1)=2 / NPrint a (1)
+accepted|1|USEPATH a(1) / NPrint 1
+accepted|0|Dim a(3) / Statement hi{} / Shared a(),b / b=a(0) / NPrint b / End Statement / hi{}
+refused|Shared outside of Procedure|SHARED a() / NPrint 1
+refused|Syntax Error|Dim a(3) / Statement hi{} / SHARED / a(1)=2 / NPrint a(1) / End Statement / hi{}
+refused|Shared outside of Procedure|Dim a(3) / SHARED a() / a(1)=4 / NPrint a(1)
+missed|Illegal number of Dimensions|Statement hi{} / SHARED a() / Dim a(3) / End Statement / NPrint 1
+refused|Array not yet Dim'd|Statement hi{} / a(1)=2 / End Statement / NPrint 1
+refused|Array not yet Dim'd|NPrint b(1) / Dim b(2)
+refused|Type Not Found|b.t\x=1 / NEWTYPE .t / x.w / End NEWTYPE
+refused|Type Not Found|*b.t=0 / NEWTYPE .t / x.w / End NEWTYPE
+missed|Garbage at End of Line|SYNTAX 1 / Dim a.w(3) / a(1)=2 / NPrint a(1)
+missed|Garbage at End of Line|SYNTAX 1 / Dim a(3) / a(1)=2 / NPrint a(1)
+missed|Mismatched Types|Dim a(3) / Statement hi{} / SHARED a.w() / NPrint 1 / End Statement / hi{}
+accepted||Dim a(3) / Statement hi{} / SHARED a() / Dim a(5) / a(5)=1 / NPrint a(5) / End Statement / hi{}
+accepted|x|Dim a$(3) / Statement hi{} / SHARED a$() / a$(1)="x" / NPrint a$(1) / End Statement / hi{}
+accepted|1|Dim a$(3) / Statement hi{} / SHARED a() / End Statement / hi{} / NPrint 1
+missed|Array not yet Dim'd|a(1) / NPrint 1
+accepted|1|Dim a(3) / Statement hi{b} / End Statement / hi{a(1)} / NPrint 1
+refused|Array not yet Dim'd|a(1)+2:NPrint 1
+accepted|1|Dim a(3) / a(1) / NPrint 1
+accepted|2|Dim a(3):a(1)+2:NPrint a(1)
+refused|Type Not Found|NEWTYPE .t / x.u / End NEWTYPE / NEWTYPE .u / y.w / End NEWTYPE / NPrint 1
+accepted|1|NEWTYPE .t / *x.u / End NEWTYPE / NEWTYPE .u / y.w / End NEWTYPE / NPrint 1
+accepted|3|NEWTYPE .t / *x.u / End NEWTYPE / NEWTYPE .u / y.w / End NEWTYPE / a.t\x=0:b.u\y=3 / NPrint b\y
+missed|Type Not Found|NEWTYPE .t / *x.nope / End NEWTYPE / a.t\x=0 / NPrint 1
+missed|Type Not Found|NEWTYPE .t / *x.nope[2] / End NEWTYPE / NPrint 1
+missed|Type Not Found|NEWTYPE .t / *x.u / End NEWTYPE / CNIF 0 / NEWTYPE .u / y.w / End NEWTYPE / CEND / NPrint 1
+accepted|3|NEWTYPE .t / *x.u / End NEWTYPE / NEWTYPE .u / y.w / End NEWTYPE / b.u\y=3:a.t\x=&b / NPrint a\x\y
+missed|Type Not Found|NEWTYPE .t / *x.nope / y.w / End NEWTYPE / NPrint SizeOf.t
+accepted|4|NEWTYPE .t / *x.u / End NEWTYPE / NPrint SizeOf.t / NEWTYPE .u / y.w / End NEWTYPE

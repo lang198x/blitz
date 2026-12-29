@@ -1,7 +1,10 @@
 //! Reading variables, as `getparameter` and `calcvar` do in AmiBlitz 3's compiler.
 
+use std::ops::Range;
+
 use lang198x_syntax::SyntaxKind;
 
+use super::arrays_and_types::Missing;
 use super::{Parser, Skip, Type};
 use crate::kinds;
 
@@ -10,20 +13,37 @@ pub(super) struct Variable {
     pub(super) holds: Type,
     /// Whether other items follow it in memory, so it can take several values.
     pub(super) has_neighbours: bool,
+    /// An array that is not made before this.
+    pub(super) missing: Option<Missing>,
 }
 
 impl Parser<'_> {
-    /// Reads a variable, an item of an array, or an item of a `NEWTYPE`.
+    /// Reads a variable, an item of an array, or an item of a `NEWTYPE`. An array must be
+    /// made first.
     pub(super) fn variable(&mut self) -> Result<Variable, Skip> {
+        let mut found = self.variable_or_command()?;
+        if let Some(mut missing) = found.missing.take() {
+            missing.must_be_an_array();
+            self.note_missing(missing);
+        }
+        Ok(found)
+    }
+
+    /// Reads what looks like a variable, but could be a command such as `Frob(1)` from a
+    /// library that we do not have.
+    pub(super) fn variable_or_command(&mut self) -> Result<Variable, Skip> {
         let start = self.checkpoint();
         let mut found = Variable {
             holds: Type::Unknown,
             has_neighbours: false,
+            missing: None,
         };
         if !self.at(kinds::BACKSLASH) {
+            let from = self.here().start;
             found.holds = self.node(kinds::VARIABLE, Self::typed_name)?;
             if self.at(kinds::L_PAREN) {
                 found.has_neighbours = !self.is_blitz_basic_2();
+                found.missing = self.missing_array(from..self.last_end());
                 // A list has empty brackets.
                 self.node_at(start, kinds::ARRAY_ITEM, |parser| {
                     parser.any_arguments(kinds::R_PAREN)
@@ -31,10 +51,11 @@ impl Parser<'_> {
             }
         }
         while self.at(kinds::BACKSLASH) {
-            found = Variable {
-                holds: Type::Unknown,
-                has_neighbours: true,
-            };
+            found.holds = Type::Unknown;
+            found.has_neighbours = true;
+            if let Some(missing) = &mut found.missing {
+                missing.must_be_an_array();
+            }
             self.node_at(start, kinds::FIELD, |parser| {
                 parser.bump();
                 // `\\x` uses the second path, from `USEPATH2`.
@@ -62,15 +83,20 @@ impl Parser<'_> {
             self.bump();
         }
         let has_dollar = self.peek_text(0).ends_with('$');
+        let name_at = self.here().start;
         // AmiBlitz 3 takes even `*3` as a name.
         let takes_a_number = is_pointer && !self.is_blitz_basic_2();
         if !(takes_a_number && self.eat(kinds::INTEGER)) {
             self.name("the name of a variable is missing")?;
         }
+        let pointer = if is_pointer { "*" } else { "" };
+        self.last_name = format!("{pointer}{}", &self.text[name_at..self.last_end()]);
         let holds = if has_dollar {
             Type::Text
         } else if self.at(kinds::DOT) {
-            self.type_name()?
+            let (holds, at) = self.new_type_name()?;
+            self.check_type(at, is_pointer);
+            holds
         } else {
             Type::Unknown
         };
@@ -121,8 +147,15 @@ impl Parser<'_> {
         self.name(message)
     }
 
-    /// Reads `.w`, and says what a variable of that type holds.
+    /// Reads `.w`, and says what a variable of that type holds. The type must be made first.
     pub(super) fn type_name(&mut self) -> Result<Type, Skip> {
+        let (holds, at) = self.new_type_name()?;
+        self.check_type(at, false);
+        Ok(holds)
+    }
+
+    /// Reads `.w`, which can be a type that is not made yet, and says where its name is.
+    pub(super) fn new_type_name(&mut self) -> Result<(Type, Range<usize>), Skip> {
         self.node(kinds::TYPE_NAME, |parser| {
             parser.expect(kinds::DOT, "a type is missing")?;
             let holds = match parser.peek_text(0) {
@@ -132,8 +165,9 @@ impl Parser<'_> {
                 "s" => Type::Text,
                 _ => Type::Unknown,
             };
+            let start = parser.here().start;
             parser.plain_name("the name of a type is missing")?;
-            Ok(holds)
+            Ok((holds, start..parser.last_end()))
         })
     }
 
