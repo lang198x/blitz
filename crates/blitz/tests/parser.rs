@@ -112,13 +112,15 @@ fn values_have_views() {
         ("area{w,h}", "Call"),
         ("area{}", "Call"),
         ("SizeOf.ship\\x", "SizeOf"),
-        ("SizeOf a", "SizeOf"),
+        ("SizeOf ship", "SizeOf"),
         ("&a(1,2)", "AddressOf"),
         ("?here", "LabelAddress"),
         ("(.w)-5", "Cast"),
     ] {
-        let before = "Dim a(9,9),list(9)\nNEWTYPE .ship\nx.w\nshots.ship[3]\nEnd NEWTYPE\nDEFTYPE .ship ship\nFunction area{@w,@h}\nEnd Function\nhere:\n";
-        let all = statements(&format!("{before}x={source}\n"));
+        let before = "#width=1\n#next=2\nDim a(9,9),list(9)\nNEWTYPE .ship\nx.w\nshots.ship[3]\nEnd NEWTYPE\nDEFTYPE .ship ship\nFunction area{@w,@h}\nEnd Function\nhere:\n";
+        let is_text = matches!(source, "\"a\"" | "Peek$(ad)");
+        let target = if is_text { "x$" } else { "x" };
+        let all = statements(&format!("{before}{target}={source}\n"));
         let [.., Statement::Assignment(one)] = &all[..] else {
             panic!("{source}")
         };
@@ -171,9 +173,9 @@ fn an_assignment_has_a_target_and_values() {
 #[test]
 fn a_newtype_has_fields() {
     let all = statements(
-        "NEWTYPE .ship ; a comment\n  x.w ;:@y ; note\n  *next.ship\n  name$\n  shots.b[#most*2]\nEnd NEWTYPE\n",
+        "#most=1\nNEWTYPE .ship ; a comment\n  x.w ;:@y ; note\n  *next.ship\n  name$\n  shots.b[#most*2]\nEnd NEWTYPE\n",
     );
-    let [Statement::NewType(one)] = &all[..] else {
+    let [_, Statement::NewType(one)] = &all[..] else {
         panic!("{all:?}")
     };
     assert_eq!(
@@ -211,8 +213,9 @@ fn a_newtype_has_fields() {
 
 #[test]
 fn declarations_have_views() {
-    let all = statements("DEFTYPE .w a,*b\nDim KEEP a.w(3),b(#n,2)\n#6x#=5\n");
+    let all = statements("#n=3\nDEFTYPE .w a,*b\nDim KEEP a.w(3),b(#n,2)\n#6x#=5\n");
     let [
+        _,
         Statement::DefType(kind),
         Statement::Dim(dim),
         Statement::ConstantDefinition(constant),
@@ -245,9 +248,9 @@ fn declarations_have_views() {
 #[test]
 fn parts_of_values_have_names() {
     let all = statements(
-        "NEWTYPE .t\nx.w\nEnd NEWTYPE\nDEFTYPE .t ship\nFunction area{w,h}\nEnd Function\nx=Abs(1)\nx=area{1,2}\nx=ship\\x\nx=\\x\nx=#a\nx=b.w\n",
+        "NEWTYPE .t\nx.w\nEnd NEWTYPE\nDEFTYPE .t ship\nFunction area{w,h}\nEnd Function\n#a=1\nUSEPATH ship\nx=Abs(1)\nx=area{1,2}\nx=ship\\x\nx=\\x\nx=#a\nx=b.w\n",
     );
-    let values = all.iter().skip(4).map(|one| match one {
+    let values = all.iter().skip(6).map(|one| match one {
         Statement::Assignment(one) => one.values().next().expect("a value"),
         other => panic!("{other:?}"),
     });
@@ -305,10 +308,8 @@ fn two_at_signs_join_lines() {
 fn what_is_not_read_yet_is_not_called_wrong() {
     for source in [
         "fmove.s fp0,d0",
-        "GetReg d0,a",
-        "width equ 5",
-        "MOVE.l d0,d1",
-        "NEWTYPE .t\nCNIF #a\nx.w\nCEND\nEnd NEWTYPE",
+        "fadd.x fp0,fp1",
+        "#a=1\nNEWTYPE .t\nCNIF #a\nx.w\nCEND\nEnd NEWTYPE",
     ] {
         let (_, problems) = found(source);
         assert!(!problems.is_empty(), "{source}");

@@ -216,6 +216,7 @@ impl Parser<'_> {
         if self.blocks.procedure.replace((kind, at.clone())).is_some() {
             self.unpaired(at, "a Statement or a Function is still open here");
         }
+        self.names.started += 1;
         self.made.enter_procedure();
         self.holding.enter_procedure();
     }

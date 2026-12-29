@@ -5,6 +5,7 @@ use std::ops::Range;
 
 use lang198x_syntax::{DiagnosticKind, SyntaxKind};
 
+use super::statement::WHOLE_NEWTYPE;
 use super::structure::After;
 use super::{Parser, Skip, Type};
 use crate::commands::{Command, ValueType};
@@ -91,6 +92,7 @@ impl Parser<'_> {
                 Some(ValueType::Text) => Type::Text,
                 Some(ValueType::Chosen) => chosen,
                 Some(ValueType::Any) | None => Type::Unknown,
+                Some(ValueType::Float) => Type::Fraction,
                 Some(_) => Type::Number,
             })
         })
@@ -151,6 +153,8 @@ impl Parser<'_> {
             if value.is_array() {
                 if !one.is_array {
                     self.invalid(&one.at, "an array with empty brackets is needed here");
+                } else if one.holds == Type::Record && command.word().name() == "Sort" {
+                    self.invalid(&one.at, "an array of a NEWTYPE cannot be sorted");
                 }
                 continue;
             }
@@ -172,8 +176,13 @@ impl Parser<'_> {
     pub(super) fn built_in(&mut self, word: &str) -> Option<Result<(), Skip>> {
         let read: fn(&mut Self) -> Result<(), Skip> = match word {
             "AMIGA" | "BLITZ" | "QAMIGA" | "WBStartup" | "NoCli" | "CloseEd" | "RunErrsOn"
-            | "RunErrsOff" | "LastRunErrsMode" | "USELASTPATH" | "MouseWait" | "ClrErr"
-            | "ErrFail" => |_: &mut Self| Ok(()),
+            | "RunErrsOff" | "LastRunErrsMode" | "MouseWait" | "ClrErr" | "ErrFail" => {
+                |_: &mut Self| Ok(())
+            }
+            "USELASTPATH" => |parser: &mut Self| {
+                parser.use_other_paths();
+                Ok(())
+            },
             "VWait" => |parser: &mut Self| {
                 if parser.at_statement_end() {
                     return Ok(());
@@ -191,7 +200,11 @@ impl Parser<'_> {
                 Ok(())
             },
             "ClrInt" | "OPTIMIZE" => Self::constant_expression,
-            "USEPATH" | "USEPATH2" => Self::path,
+            "USEPATH" => Self::path,
+            "USEPATH2" => |parser: &mut Self| {
+                parser.use_other_paths();
+                parser.path()
+            },
             "Free" | "Use" => |parser: &mut Self| {
                 parser.object()?;
                 parser.number()
@@ -213,12 +226,15 @@ impl Parser<'_> {
                 let first = parser.variable()?;
                 parser.expect(kinds::COMMA, "a comma is missing")?;
                 let (second, at) = parser.measured(Self::variable)?;
-                parser.check_assigned(first.holds, second.holds, &at);
+                parser.check_exchange(&first, &second, at);
                 Ok(())
             },
             "Read" => |parser: &mut Self| {
                 loop {
-                    parser.variable()?;
+                    let (target, at) = parser.measured(Self::variable)?;
+                    if target.holds == Type::Record {
+                        parser.invalid(&at, WHOLE_NEWTYPE);
+                    }
                     if !parser.eat(kinds::COMMA) {
                         return Ok(());
                     }
@@ -285,6 +301,16 @@ impl Parser<'_> {
 
     /// Reads the type and the values of `Data`. Each value is on its own, not a sum.
     fn data(&mut self) -> Result<(), Skip> {
+        let letter = self.touches(kinds::DOT).then(|| self.peek_text(1));
+        let most = match letter {
+            Some("b") => 0xFF,
+            Some("w") => 0xFFFF,
+            None => 0x7FFF,
+            Some(_) => i64::MAX,
+        };
+        // Only Blitz Basic 2 makes a byte whole.
+        let needs_whole =
+            matches!(letter, Some("w" | "l")) || letter == Some("b") && !self.is_blitz_basic_2();
         let holds = if self.touches(kinds::DOLLAR) {
             self.node(kinds::TYPE_NAME, Self::bump);
             Type::Text
@@ -305,9 +331,24 @@ impl Parser<'_> {
             if self.at(kinds::HASH) {
                 self.not_in_blitz_basic_2("Data cannot use constants in Blitz Basic 2")?;
             }
+            let from = self.next;
             let (found, at) = self.measured(Self::operand)?;
+            // A number that is too far below 0 is not refused.
+            let is_too_big = self
+                .number_in(from..self.next)
+                .is_some_and(|value| value > most);
+            let is_too_big = is_too_big
+                || letter.is_none()
+                    && self.text[at.clone()]
+                        .parse()
+                        .is_ok_and(|value: f64| value >= 32_768.0);
+            if is_too_big {
+                self.invalid(&at, "this number is too big for its type");
+            } else if needs_whole && found == Type::Fraction {
+                self.invalid(&at, "this needs a whole number");
+            }
             // AmiBlitz 3 takes any text as a string here.
-            if holds == Type::Number {
+            if holds.is_number() {
                 self.check_assigned(holds, found, &at);
             }
             if !self.eat(kinds::COMMA) {

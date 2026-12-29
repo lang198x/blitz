@@ -56,7 +56,7 @@ refused|Garbage at the end of line|NPrint 1 XOr 3
 accepted|5 5|Dim a.w(3):a(1)=5:NPrint a(1)," ",a.w(1)
 accepted|6|NPrint (.b)5+1
 accepted|3|a1.w=3:NPrint a1
-missed|Illegal operator for this type|a.f=1.5:NPrint a & 1
+refused|Illegal operator for this type|a.f=1.5:NPrint a & 1
 refused|Garbage at the end of line|NPrint 1LSL 7
 refused|Garbage at the end of line|a.w=-7:NPrint a Mod 3
 refused|Garbage at the end of line|NPrint Not "a"
@@ -162,7 +162,7 @@ refused|Illegal constant expression|#a=Pi:NPrint #a
 accepted|0|a.w:NPrint a
 refused|No terminating quote|a$="abc / NPrint a$
 missed|Syntax error!|\x=5
-missed|Numeric overflow!|NPrint 4294967295," ",99999999999
+refused|Numeric overflow!|NPrint 4294967295," ",99999999999
 refused|Syntax error!|Function.w f{x.w,y.w} / Function Return 4 / End Function / NPrint f{1,}
 accepted|5|NPrint (.s)5
 refused|Type not found|DEFTYPE .$ a:a="x":NPrint a
@@ -733,7 +733,7 @@ accepted|1|Forbid_ / Permit_ / NPrint 1
 accepted|1|Use BitMap 0 / NPrint 1
 accepted|5|NPrint Maximum Bank
 accepted|1|MaxLen a$=20 / NPrint 1
-missed|'Exchange' does not work with different types|a.w=1:b.l=2 / Exchange a,b / NPrint a
+refused|'Exchange' does not work with different types|a.w=1:b.l=2 / Exchange a,b / NPrint a
 accepted|hi|Read a$ / NPrint a$ / Data$ "hi"
 refused|Syntax error!|Dim List b.w(5) / NPrint AddItem(5)
 refused|Syntax error!|a.l=FindTask_ 0 / NPrint 1
@@ -795,7 +795,7 @@ accepted|a|x$=Str$("a") / NPrint x$
 accepted|1|NPrint{1}
 refused|Can't convert types|NPrint Bank("a")
 refused|Garbage at the end of line|NPrint Used BitMap(0)
-missed|Bad data|Data.w 70000 / NPrint 1
+refused|Bad data|Data.w 70000 / NPrint 1
 refused|This function call does not support a return value|NPrint File
 accepted|1|a.l=1 / Poke.l &a,"b" / NPrint 1
 refused|Syntax error!|NPrint Rnd()
@@ -814,7 +814,7 @@ accepted|1.5|Data.f 1.5 / Read a.f / NPrint a
 refused|Syntax error!|NPrint FileRequest$("a","b","c")
 refused|Can't convert types|InitBank "a",1,0 / NPrint 1
 accepted|0|NPrint ProcessorType
-missed|Constant not found|Data.w -5,$10,%11,#k / #k=1 / Read a / NPrint 1
+refused|Constant not found|Data.w -5,$10,%11,#k / #k=1 / Read a / NPrint 1
 refused|Bad data|Data 1,"x" / NPrint 1
 refused|Garbage at the end of line|a.w=5 / Read a+1 / Data 1
 accepted|2208804|NPrint Abs("a")
@@ -825,7 +825,7 @@ missed|Can't convert types|a.b=1 / Poke.b &a,"b" / NPrint 1
 refused|Garbage at the end of line|ClrErr 5 / NPrint 1
 refused|Illegal constant expression|OPTIMIZE / NPrint 1
 accepted|1|Use Bank 0 / NPrint 1
-missed|Illegal array type|NEWTYPE .t / x.w / End NEWTYPE / Dim a.t(3) / Sort a() / NPrint 1
+refused|Illegal array type|NEWTYPE .t / x.w / End NEWTYPE / Dim a.t(3) / Sort a() / NPrint 1
 missed|Garbage at the end of line|Wline 1,2,3,4,5 / NPrint 1
 accepted|1|ErrFail / NPrint 1
 refused|Illegal constant expression|OPTIMIZE a / NPrint 1
@@ -1077,7 +1077,7 @@ refused|Mismatched types|NEWTYPE .t / x.w / End NEWTYPE / Dim a.t(3) / a.w(1)=2 
 refused|Offset not found|NEWTYPE .t / x.w / End NEWTYPE / *p.t=0 / NPrint *p\y
 accepted|3|NEWTYPE .t / x.w / End NEWTYPE / b.t\x=3 / *p.t=b / NPrint *p\x
 missed|Garbage at the end of line|NEWTYPE .t / x.w / End NEWTYPE / b.t\x=3 / *p.t=b / NPrint p\x
-missed|Offset not found|NEWTYPE .t / x.w / End NEWTYPE / b.t\x=3 / USEPATH b / \y=2 / NPrint 1
+refused|Offset not found|NEWTYPE .t / x.w / End NEWTYPE / b.t\x=3 / USEPATH b / \y=2 / NPrint 1
 accepted|3|NEWTYPE .t / x.w / End NEWTYPE / b.t\x=3 / USEPATH b / NPrint \x
 accepted|2|Statement hi{} / a.w=1 / End Statement / a.l=2 / hi{} / NPrint a
 accepted|2|a.l=2 / Statement hi{} / a.w=1 / End Statement / hi{} / NPrint a
@@ -1097,7 +1097,7 @@ accepted|1|a.w=1 / DEFTYPE .l a / NPrint 1
 accepted|2|a.w=1 / DEFTYPE .l / a=2 / NPrint a
 refused|Mismatched types|a.q=1 / a.f=1 / NPrint 1
 accepted|2208800|NEWTYPE .t / x.w / End NEWTYPE / a.t\x=1 / NPrint a
-missed|Can't assign expression|NEWTYPE .t / x.w / End NEWTYPE / a.t\x=1 / a=2 / NPrint 1
+refused|Can't assign expression|NEWTYPE .t / x.w / End NEWTYPE / a.t\x=1 / a=2 / NPrint 1
 accepted|2|NEWTYPE .t / x.w / y.w / End NEWTYPE / a.t\x=1,2 / NPrint a\y
 refused|Syntax error!|Dim a(3):NPrint Peek(&a(1,2))
 refused|Syntax error!|Dim a.w(2,2):Read a(1):Data.w 1
@@ -1105,8 +1105,8 @@ refused|Mismatched types|DEFTYPE .w a / DEFTYPE .l a / a.l=2 / NPrint a
 accepted|2|DEFTYPE .w a / DEFTYPE .l a / a.w=2 / NPrint a
 refused|Mismatched types|a.w=1 / DEFTYPE .l a / a.l=2 / NPrint a
 accepted|2|a.w=1 / DEFTYPE .l a / a.w=2 / NPrint a
-missed|Mismatched types|Dim a.w(3) / Dim a.l(4) / a.l(1)=2 / NPrint a(1)
-missed|Mismatched types|Dim a.w(3) / Dim a.l(4) / a.w(1)=2 / NPrint a(1)
+refused|Mismatched types|Dim a.w(3) / Dim a.l(4) / a.l(1)=2 / NPrint a(1)
+refused|Mismatched types|Dim a.w(3) / Dim a.l(4) / a.w(1)=2 / NPrint a(1)
 refused|Mismatched types|Dim a.w(3) / Dim a(4) / a.q(1)=2 / NPrint a(1)
 accepted|2|Dim a.w(3) / Dim a(4) / a.w(1)=2 / NPrint a(1)
 missed|Mismatched types|*a=1 / *a.w=2 / NPrint 1
@@ -1167,3 +1167,934 @@ refused|Mismatched types|If 0 / a.w=1 / End If / a.l=1 / NPrint 1
 accepted|1|A.w=1 / a.l=2 / NPrint 1
 refused|Syntax error!|Dim a(3):MaxLen b$=20:NPrint a(1,1)
 accepted|1|Dim a(3,3):Sort a():NPrint 1
+refused|ERR Constant not found|NPrint #k / #k=5
+accepted|'6'|#k=5 / #k=6 / NPrint #k
+accepted|'5'|CNIF 1=1 / #k=5 / CEND / NPrint #k
+missed|ERR Constant not found|CNIF 0=1 / #k=5 / CEND / NPrint #k
+accepted|'5'|Statement hi{} / #k=5 / End Statement / NPrint #k
+accepted|'5'|#k=5 / Statement hi{} / NPrint #k / End Statement / hi{}
+accepted|'0'|#k / NPrint #k
+missed|ERR Constant not found ! Illegal constant expression ! Illegal constant expression|#b=#nope+1 / NPrint 1
+accepted|'1'|#k=#k+1 / NPrint 1
+missed|ERR Constant not found|Dim a(#nope) / NPrint 1
+missed|ERR Constant not found|If 0 / NPrint #nope / EndIf / NPrint 1
+missed|ERR Constant not found|a.w=#nope / NPrint 1
+missed|ERR Constant not found|Data #nope / NPrint 1
+accepted|'1'|Restore d / Read a / NPrint a / End / d: / Data 1
+accepted|'-1'|NPrint 4294967295
+accepted|'0'|NPrint 4294967296
+accepted|'1'|NPrint 4294967297
+accepted|'-2147483648'|NPrint 2147483648
+accepted|'-2147483648'|NPrint -2147483648
+accepted|'2147483647'|NPrint -2147483649
+accepted|'-1'|NPrint $ffffffff
+refused|ERR Numeric overflow!|NPrint $1ffffffff
+accepted|'-1'|NPrint %11111111111111111111111111111111
+accepted|'32767.5'|NPrint 32767.5
+accepted|'32768.5'|NPrint 32768.5
+accepted|'99999.5'|NPrint 99999.5
+refused|ERR Numeric overflow!|NPrint 1e20
+refused|ERR Numeric overflow!|NPrint 1e40
+accepted|'-1'|a.w=65535 / NPrint a
+accepted|'0'|a.w=65536 / NPrint a
+accepted|'4464'|a.w=70000 / NPrint a
+accepted|'-32768'|a.w=-32768 / NPrint a
+accepted|'32767'|a.w=-32769 / NPrint a
+accepted|'-4464'|a.w=-70000 / NPrint a
+accepted|'-1'|a.b=255 / NPrint a
+accepted|'0'|a.b=256 / NPrint a
+accepted|'-128'|a.b=-128 / NPrint a
+accepted|'127'|a.b=-129 / NPrint a
+accepted|'32767'|a.q=32767 / NPrint a
+accepted|'-32768'|a.q=32768 / NPrint a
+accepted|'0'|a.q=65536 / NPrint a
+accepted|'-25536'|a.q=40000 / NPrint a
+accepted|'-25536'|a=40000 / NPrint a
+accepted|'4464'|a=70000 / NPrint a
+accepted|'1'|a.w=1.5 / NPrint a
+accepted|'4465'|a.w=1+70000 / NPrint a
+accepted|'4464'|#k=70000 / a.w=#k / NPrint a
+refused|ERR Numeric overflow! ! Illegal constant expression ! Illegal constant expression|#k=99999999999 / NPrint 1
+accepted|'-65536'|Data.w 65535 / Read a.l / NPrint a
+refused|ERR Bad data|Data.w 65536 / NPrint 1
+accepted|'1'|Data.w -32768 / NPrint 1
+accepted|'1'|Data.w -32769 / NPrint 1
+accepted|'1'|Data.b 255 / NPrint 1
+refused|ERR Bad data|Data.b 256 / NPrint 1
+accepted|'1'|Data.b -128 / NPrint 1
+accepted|'1'|Data.b -129 / NPrint 1
+refused|ERR Bad data|Data 40000 / NPrint 1
+refused|ERR Bad data|Data 70000 / NPrint 1
+accepted|'1.5'|Data 1.5 / Read a / NPrint a
+refused|ERR Bad data|Data.w 1.5 / NPrint 1
+refused|ERR Bad data|Data.l 1.5 / NPrint 1
+accepted|'1'|Data.l 4294967296 / NPrint 1
+accepted|'1'|If 0 / Poke.b 0,300 / EndIf / NPrint 1
+accepted|'1'|If 0 / Poke.w 0,70000 / EndIf / NPrint 1
+accepted|'1'|Dim a(70000) / NPrint 1
+missed|ERR Can't convert types|x="a" / NPrint 1
+refused|ERR Can't convert types|x.w="a" / NPrint 1
+refused|ERR Type mismatch|a$=5 / NPrint a$
+missed|ERR Can't convert types|b=1 / a$=b / NPrint a$
+missed|ERR Can't convert types|a$=b / NPrint a$
+missed|ERR Can't convert types|a$="x" / a=a$ / NPrint a
+missed|ERR Can't convert types ! 'End' condition without condition|a=1 / If a="x" / NPrint 1 / EndIf
+missed|ERR Can't convert types|a=1 / NPrint a+"x"
+refused|ERR Can't convert types|a.w=1 / NPrint a+"x"
+missed|ERR Can't convert types|a=1 / NPrint "x"+a
+missed|ERR Can't convert types|a=1 / b$="q" / If a=b$ Then NPrint 1
+accepted|'2'|a.w=1:b.w=2 / Exchange a,b / NPrint a
+refused|ERR 'Exchange' does not work with different types|a.l=1:b.f=2 / Exchange a,b / NPrint a
+accepted|'2'|a.l=1:b.l=2 / Exchange a,b / NPrint a
+accepted|'2'|a=1:b.q=2 / Exchange a,b / NPrint a
+accepted|'2'|a$="1":b$="2" / Exchange a$,b$ / NPrint a$
+accepted|'2'|*a.w=1:*b.l=2 / Exchange *a,*b / NPrint *a
+accepted|'2'|*a.w=1:*b.w=2 / Exchange *a,*b / NPrint *a
+refused|ERR 'Exchange' does not work with different types|*a.w=1:b.l=2 / Exchange *a,b / NPrint *a
+refused|ERR 'Exchange' does not work with different types|Dim a.w(3),b.l(3) / Exchange a(1),b(1) / NPrint 1
+accepted|'1'|Dim a.w(3) / Exchange a(1),a(2) / NPrint 1
+accepted|'3'|For i.w=1 To 2.5 / Next / NPrint i
+accepted|'1'|For i$="a" To "b" / Next / NPrint 1
+missed|ERR Can't convert types ! 'For'...'Next' block too long|For i=1 To 2 Step "a" / Next / NPrint 1
+missed|ERR Can't convert types ! 'For'...'Next' block too long|For i="a" To 2 / Next / NPrint 1
+refused|ERR Type mismatch|a$="x" / Select a$ / Case 5 / NPrint 1 / End Select
+refused|ERR Can't convert types|a.w=1 / Select a / Case "x" / NPrint 1 / End Select
+refused|ERR Can't convert types|Select 1 / Case "x" / NPrint 1 / End Select
+missed|ERR Can't convert types|a$="x":b=1 / Select a$ / Case b / NPrint 1 / End Select
+refused|ERR Can't convert types|Function.w go{} / Function Return "x" / End Function / NPrint go{}
+refused|ERR Type mismatch|Function$ go{} / Function Return 5 / End Function / NPrint go{}
+accepted|'x'|Function$ go{} / Function Return "x" / End Function / NPrint go{}
+refused|ERR Can't convert types|Function.l go{} / Function Return 5 / End Function / a$=go{} / NPrint a$
+missed|ERR Can't convert types|Function go{} / Function Return 5 / End Function / a$=go{} / NPrint a$
+missed|ERR Can't convert types|Statement hi{a$} / End Statement / b=1 / hi{b} / NPrint 1
+missed|ERR Can't convert types|Statement hi{a} / End Statement / b$="1" / hi{b$} / NPrint 1
+missed|ERR Can't convert types|Statement hi{a} / End Statement / hi{"x"} / NPrint 1
+refused|ERR Illegal operator for this type|a.f=1.5 / NPrint a|1
+accepted|'1'|a.f=1.5 / NPrint a MOD 2
+refused|ERR Illegal operator for this type|a.f=1.5 / NPrint a LSL 1
+accepted|'2.249999'|a.f=1.5 / NPrint a^2
+refused|ERR Illegal operator for this type|a.f=1.5 / NPrint a AND 1
+refused|ERR Illegal operator for this type|a.f=1.5 / NPrint a BitTst 1
+refused|ERR Illegal operator for this type|a.f=1.5 / NPrint NOT a
+refused|ERR Illegal operator for this type|a.f=1.5 / NPrint 1 & a
+refused|ERR Illegal operator for this type|a.f=1.5 / NPrint (a+1) & 1
+refused|ERR Illegal operator for this type|a.f=1.5:b.l=3 / NPrint b & a
+accepted|'3'|a.q=1.5 / NPrint a LSL 1
+refused|ERR Illegal operator for this type|NPrint 1.5 & 1
+refused|ERR Illegal operator for this type|NPrint 1 & 1.5
+refused|ERR Illegal operator for this type|a.f=1.5 / a&1 / NPrint a
+refused|ERR Illegal operator for this type|a.f=1.5:b.w=a & 1 / NPrint b
+refused|ERR Illegal operator for this type|a.d=1.5 / NPrint a & 1
+refused|ERR Illegal operator for this type|NPrint Sin(1) & 1
+refused|ERR Illegal operator for this type|a.f=1.5 / If a & 1 Then NPrint 1
+accepted|'2208800'|NEWTYPE .t / x.w / *n.t / y.w[3] / End NEWTYPE / a.t\x=1 / NPrint a
+refused|ERR Can't assign expression|NEWTYPE .t / x.w / *n.t / y.w[3] / End NEWTYPE / a.t\x=1 / b.t=a / NPrint b\x
+refused|ERR Can't assign expression|NEWTYPE .t / x.w / *n.t / y.w[3] / End NEWTYPE / a.t\x=1 / b.t\x=2 / b=a / NPrint b\x
+accepted|'-15968'|NEWTYPE .t / x.w / *n.t / y.w[3] / End NEWTYPE / a.t\x=1 / b.w=a / NPrint b
+accepted|'1'|NEWTYPE .t / x.w / *n.t / y.w[3] / End NEWTYPE / a.t\x=1 / *p.t=a / NPrint *p\x
+accepted|'1'|NEWTYPE .t / x.w / *n.t / y.w[3] / End NEWTYPE / a.t\x=1 / *p.t=&a / NPrint *p\x
+accepted|'1'|NEWTYPE .t / x.w / *n.t / y.w[3] / End NEWTYPE / a.t\x=1 / If a Then NPrint 1
+refused|ERR Can't assign expression|NEWTYPE .t / x.w / *n.t / y.w[3] / End NEWTYPE / a.t\x=1 / a=1,2 / NPrint a\x
+refused|ERR Can't assign expression|NEWTYPE .t / x.w / *n.t / y.w[3] / End NEWTYPE / a.t=1 / NPrint 1
+refused|ERR Can't assign expression|NEWTYPE .t / x.w / *n.t / y.w[3] / End NEWTYPE / a.t=1,2 / NPrint 1
+refused|ERR Can't assign expression|NEWTYPE .t / x.w / *n.t / y.w[3] / End NEWTYPE / a.t\x=1 / a+1 / NPrint a\x
+accepted|'2208801'|NEWTYPE .t / x.w / *n.t / y.w[3] / End NEWTYPE / a.t\x=1 / NPrint a+1
+refused|ERR 'Exchange' does not work with NewTypes|NEWTYPE .t / x.w / *n.t / y.w[3] / End NEWTYPE / a.t\x=1 / b.w=1 / Exchange a,b / NPrint 1
+refused|ERR 'Exchange' does not work with NewTypes|NEWTYPE .t / x.w / *n.t / y.w[3] / End NEWTYPE / a.t\x=1 / b.t\x=2 / Exchange a,b / NPrint a\x
+refused|ERR Can't assign expression|NEWTYPE .t / x.w / *n.t / y.w[3] / End NEWTYPE / a.t\x=1 / Read a / NPrint 1 / Data 2
+accepted|'2208836'|NEWTYPE .t / x.w / *n.t / y.w[3] / End NEWTYPE / Dim a.t(3) / NPrint a(1)
+refused|ERR Can't assign expression|NEWTYPE .t / x.w / *n.t / y.w[3] / End NEWTYPE / Dim a.t(3) / a(1)=a(2) / NPrint 1
+accepted|'0'|NEWTYPE .t / x.w / *n.t / y.w[3] / End NEWTYPE / a.t\n=0 / NPrint a\n
+accepted|'1'|NEWTYPE .t / x.w / *n.t / y.w[3] / End NEWTYPE / a.t\y=1 / NPrint a\y
+accepted|'1'|NEWTYPE .t / x.w / *n.t / y.w[3] / End NEWTYPE / a.t\x=1 / Statement hi{b.w} / End Statement / hi{a} / NPrint 1
+refused|ERR Illegal array type|NEWTYPE .t / x.w / *n.t / y.w[3] / End NEWTYPE / Dim List a.t(3) / Sort a() / NPrint 1
+accepted|None|NEWTYPE .t / x.w / *n.t / y.w[3] / End NEWTYPE / Dim a(3) / AddItem a() / NPrint 1
+accepted|None|NEWTYPE .t / x.w / *n.t / y.w[3] / End NEWTYPE / Dim a(3) / ClearList a() / NPrint 1
+accepted|'248.0432'|NEWTYPE .t / x.w / *n.t / y.w[3] / End NEWTYPE / Dim List a(3) / NPrint a()
+accepted|'5'|NEWTYPE .t / x.w / *n.t / y.w[3] / End NEWTYPE / Dim List a(3) / AddItem a() / a()=5 / NPrint a()
+accepted|'2'|NEWTYPE .t / x.w / *n.t / y.w[3] / End NEWTYPE / b.t\x=3 / USEPATH b / \x=2 / NPrint b\x
+accepted|'3'|NEWTYPE .t / x.w / *n.t / y.w[3] / End NEWTYPE / b.t\x=3 / USEPATH b / \n=0 / NPrint \x
+refused|ERR Offset not found|NEWTYPE .t / x.w / *n.t / y.w[3] / End NEWTYPE / b.t\x=3 / USEPATH b / NPrint \nope
+missed|ERR Garbage at the end of line|NEWTYPE .t / x.w / *n.t / y.w[3] / End NEWTYPE / b.t\x=3 / USEPATH nope / NPrint \x
+accepted|'1'|NEWTYPE .t / x.w / *n.t / y.w[3] / End NEWTYPE / b.t\x=3 / USEPATH nope / NPrint 1
+missed|ERR Syntax error!|NEWTYPE .t / x.w / *n.t / y.w[3] / End NEWTYPE / b.t\x=3 / \x=2 / USEPATH b / NPrint 1
+accepted|'1'|NEWTYPE .t / x.w / *n.t / y.w[3] / End NEWTYPE / b.t\x=3 / USEPATH b\n / If 0 / \x=2 / EndIf / NPrint 1
+refused|ERR Offset not found|NEWTYPE .t / x.w / *n.t / y.w[3] / End NEWTYPE / b.t\x=3 / USEPATH b\n / If 0 / \q=2 / EndIf / NPrint 1
+missed|ERR Garbage at the end of line|NEWTYPE .t / x.w / *n.t / y.w[3] / End NEWTYPE / b.t\x=3 / USEPATH b / Statement hi{} / \x=2 / End Statement / NPrint 1
+refused|ERR Illegal parameter type ! Garbage at the end of line|NEWTYPE .t / x.w / *n.t / y.w[3] / End NEWTYPE / Statement hi{b.t} / USEPATH b / \x=2 / End Statement / \x=3 / NPrint 1
+accepted|'2'|NEWTYPE .t / x.w / *n.t / y.w[3] / End NEWTYPE / b.t\x=3 / If 0 / USEPATH b / EndIf / \x=2 / NPrint b\x
+refused|ERR Garbage at the end of line|NEWTYPE .t / x.w / *n.t / y.w[3] / End NEWTYPE / b.w=3 / USEPATH b / \x=2 / NPrint 1
+accepted|'2'|NEWTYPE .t / x.w / *n.t / y.w[3] / End NEWTYPE / b.t\x=3 / USEPATH b / USEPATH2 b / \x=2 / NPrint b\x
+refused|ERR Offset not found|NEWTYPE .t / x.w / *n.t / y.w[3] / End NEWTYPE / Dim b.t(3) / USEPATH b(1) / \q=2 / NPrint 1
+refused|ERR Offset not found|NEWTYPE .t / x.w / *n.t / y.w[3] / End NEWTYPE / b.t\x=3 / USEPATH b / Exchange \x,\q / NPrint 1
+accepted|'1'|NEWTYPE .t / x.w / *n.t / y.w[3] / End NEWTYPE / b.t\x=3 / USEPATH b / \x=2,3 / NPrint 1
+refused|ERR Can't convert types|NEWTYPE .t / x.w / *n.t / y.w[3] / End NEWTYPE / b.t\x=3 / USEPATH b / \x="a" / NPrint 1
+refused|ERR Can't convert types|NEWTYPE .t / x.w / *n.t / y.w[3] / End NEWTYPE / b.t\x=3 / b\x="a" / NPrint 1
+accepted|'12'|NEWTYPE .t / x.w / *n.t / y.w[3] / End NEWTYPE / NPrint SizeOf.t
+accepted|'-32764'|NEWTYPE .t / x.w / *n.t / y.w[3] / End NEWTYPE / b.t\x=3 / NPrint SizeOf b
+refused|ERR Garbage at the end of line|NEWTYPE .t / x.w / *n.t / y.w[3] / End NEWTYPE / b.t\x=3 / NPrint SizeOf b.t
+accepted|'6'|NEWTYPE .t / x.w / *n.t / y.w[3] / End NEWTYPE / NPrint SizeOf.t\y
+accepted|'-32764'|a.w=1 / NPrint SizeOf a
+accepted|'2'|NPrint SizeOf.w
+missed|ERR Type not found|NPrint SizeOf w
+accepted|'4'|NPrint SizeOf.s
+accepted|'1'|Dim a(3) / Sort a() / NPrint 1
+accepted|'1'|Dim a.f(3) / Sort a() / NPrint 1
+accepted|'1'|Dim a.l(3) / Sort a() / NPrint 1
+missed|ERR Label reference out of context! ! Label not found|Statement hi{} / Gosub x / End Statement / hi{} / End / x: / NPrint 2 / Return
+accepted|'1'|Statement hi{} / Goto x / x: / NPrint 1 / End Statement / hi{}
+missed|ERR Label reference out of context!|Statement hi{} / x: / NPrint 1 / End Statement / Goto x
+missed|ERR Label reference out of context! ! Label not found|Statement hi{} / NPrint 1 / b.l=?x / End Statement / hi{} / x: / NPrint 2
+missed|ERR Label reference out of context! ! Label not found|Statement hi{} / On 1 Goto x / End Statement / hi{} / x: / NPrint 2
+refused|ERR Label already defined|Statement hi{} / x: / NPrint 1 / End Statement / hi{} / x: / NPrint 2
+missed|ERR Label reference out of context!|x: / Statement hi{} / Goto x / End Statement / NPrint 1
+missed|ERR Label reference out of context!|Statement hi{} / x: / End Statement / Statement ho{} / Goto x / End Statement / NPrint 1
+missed|ERR Label reference out of context!|Statement hi{} / x: / End Statement / b.l=?x / NPrint 1
+missed|ERR Label reference out of context! ! Label not found|OPTIMIZE 1 / Statement hi{} / Goto x / End Statement / NPrint 1 / End / x: / NPrint 2
+refused|ERR Mismatched types|Dim a.w(3) / Dim a.l(4) / NPrint 1
+refused|ERR Mismatched types|Dim a.w(3) / Dim a.l(4) / a(1)=2 / NPrint a(1)
+refused|ERR Syntax error!|NPrint 1 / End / MOVE.x d0,d1
+accepted|1|NPrint 1 / End / MOVE.w ( a0 ),d1
+accepted|1|NPrint 1 / End / MOVE.b a1,d0
+refused|ERR Illegal assembler addressing mode|NPrint 1 / End / MOVE.w d0,#5
+refused|ERR Syntax error!|NPrint 1 / End / MOVE.w (4,a0),d1
+refused|ERR Syntax error!|NPrint 1 / End / MOVE.w (4)(a0),d0
+refused|ERR Syntax error!|NPrint 1 / End / MOVE.l 4(sp),d0
+accepted|1|NPrint 1 / End / MOVE.w d0,sr
+accepted|1|NPrint 1 / End / MOVE.l usp,a0
+accepted|1|NPrint 1 / End / MOVE.w usp,a0
+refused|ERR Illegal assembler instruction size|NPrint 1 / End / LEA.b 4(a0),a1
+accepted|1|NPrint 1 / End / MOVEQ #1,d0
+refused|ERR Illegal displacement!|NPrint 1 / End / MOVEQ #-129,d0
+refused|ERR Illegal assembler instruction size|NPrint 1 / End / MOVEA.b d0,a1
+refused|ERR Illegal assembler addressing mode|NPrint 1 / End / ADDA d0,d1
+accepted|1|NPrint 1 / End / ADDQ #1,a0
+refused|ERR Illegal assembler instruction size|NPrint 1 / End / SWAP.l d0
+accepted|1|NPrint 1 / End / EXT.l d0
+refused|ERR Illegal assembler addressing mode|NPrint 1 / End / EXG d0,(a0)
+accepted|1|NPrint 1 / End / JSR x / x: RTS
+refused|ERR Illegal assembler addressing mode|NPrint 1 / End / PEA d0
+accepted|1|NPrint 1 / End / TRAP 5
+accepted|1|NPrint 1 / End / LINK a5,#-4
+refused|ERR Illegal assembler addressing mode|NPrint 1 / End / UNLK d5
+accepted|1|NPrint 1 / End / ST (a0)+
+refused|ERR Garbage at the end of line|NPrint 1 / End / BSS d0
+refused|ERR Garbage at the end of line|NPrint 1 / End / Chip.l 4(a0),d0
+refused|ERR Illegal assembler addressing mode|NPrint 1 / End / CLR a0
+refused|ERR Illegal assembler addressing mode|NPrint 1 / End / TST.l a0
+accepted|1|NPrint 1 / End / NOT.b (a0)
+accepted|1|NPrint 1 / End / ADD #5,(a1)
+accepted|1|NPrint 1 / End / SUB.l (a0)+,a1
+refused|ERR Illegal assembler addressing mode|NPrint 1 / End / AND #5,(a0)
+accepted|1|NPrint 1 / End / EOR d0,d1
+refused|ERR Illegal assembler addressing mode|NPrint 1 / End / CMP d0,(a1)
+accepted|1|NPrint 1 / End / CMPA.l a0,a1
+accepted|1|NPrint 1 / End / CMPI #1,d0
+refused|ERR Illegal assembler addressing mode|NPrint 1 / End / ADDI #1,a0
+accepted|1|NPrint 1 / End / ANDI #1,sr
+accepted|1|NPrint 1 / End / ORI.b #1,ccr
+refused|ERR Illegal assembler addressing mode|NPrint 1 / End / ABCD d0,-(a1)
+refused|ERR Illegal assembler addressing mode|NPrint 1 / End / ADDX d0,(a1)
+refused|ERR Illegal assembler addressing mode|NPrint 1 / End / LSL d0
+refused|ERR Illegal assembler instruction size|NPrint 1 / End / LSL.b (a0)
+refused|ERR Illegal assembler addressing mode|NPrint 1 / End / LSL d0,(a0)
+refused|ERR Illegal assembler addressing mode|NPrint 1 / End / ROL a0
+accepted|1|NPrint 1 / End / BTST.b #1,(a0)
+refused|ERR Illegal assembler addressing mode|NPrint 1 / End / BTST d0,#1
+accepted|1|NPrint 1 / End / BCLR #40,d0
+accepted|1|NPrint 1 / End / MULU (a0),d1
+accepted|1|NPrint 1 / End / DIVU #5,d1
+accepted|1|NPrint 1 / End / MOVEM.l (a7)+,d0-d7/a0-a6
+accepted|1|NPrint 1 / End / MOVEM.l d0-a6,-(a7)
+refused|ERR Illegal assembler addressing mode|NPrint 1 / End / MOVEM.l -(a7),d0-d1
+refused|ERR Illegal assembler addressing mode|NPrint 1 / End / MOVEM.l #5,-(a7)
+refused|ERR Illegal assembler addressing mode|NPrint 1 / End / MOVEM.l (a0),(a1)
+accepted|1|NPrint 1 / End / BRA.b x / NOP / x: NOP
+accepted|1|NPrint 1 / End / BRA.s x / x: NOP
+refused|ERR Illegal assembler addressing mode|NPrint 1 / End / BEQ d0
+accepted|1|NPrint 1 / End / DBF d0,x / x: NOP
+refused|ERR Illegal assembler addressing mode|NPrint 1 / End / DBF d0
+accepted|1|NPrint 1 / End / MOVE.l #x,d0 / x: NOP
+accepted|1|NPrint 1 / End / x: / BRA 'l / 'l NOP
+refused|ERR Label already defined|NPrint 1 / End / x: / 'l: / 'l: NOP
+refused|ERR Syntax error!|NPrint 1 / End / x: BRA .x
+accepted|1|NPrint 1 / End / Statement hi{} / BRA x / End Statement / x: NOP
+accepted|1|NPrint 1 / End / MOVE.w #65535,d0
+accepted|1|NPrint 1 / End / MOVE.b #-129,d0
+refused|ERR Illegal displacement!|NPrint 1 / End / MOVE.w 128(a0,d0),d1
+accepted|1|NPrint 1 / End / ADDI.w #70000,d0
+accepted|1|NPrint 1 / End / MOVE.l #"abcd",d0
+refused|ERR Illegal local name|NPrint 1 / End / MOVE.b #'a',d0
+refused|ERR Syntax error!|NPrint 1 / End / MOVE.w (1+2)(a0),d0
+accepted|1|NPrint 1 / End / #k=5 / MOVE.w #k,d0
+accepted|1|NPrint 1 / End / MOVE.w ##k,d0 / #k=5
+refused|ERR Syntax error!|NPrint 1 / End / MOVE.w ,d0
+refused|ERR Type not found|NPrint 1 / End / NEWTYPE .t / x.w / y.l / End NEWTYPE / MOVE.l .t\nope(a0),d0
+accepted|1|NPrint 1 / End / NEWTYPE .t / x.w / y.w[4] / End NEWTYPE / MOVE.w .t\y[2](a0),d0
+accepted|1|NPrint 1 / End / Dc.w "hello"
+accepted|1|NPrint 1 / End / Dc.w 70000
+refused|ERR Syntax error!|NPrint 1 / End / Dc.w
+accepted|1|NPrint 1 / End / Dc.w x / x: NOP
+accepted|1|NPrint 1 / End / Dc.w x-y / x: NOP / y: NOP
+refused|ERR Illegal local name|NPrint 1 / End / Dc.b 'a'
+accepted|1|NPrint 1 / End / Ds 4
+refused|ERR Illegal constant expression ! Illegal constant expression ! Illegal constant expression ! Illegal constant expression ! Illegal constant expression|NPrint 1 / End / Ds.w
+refused|ERR Garbage at the end of line|NPrint 1 / End / Even 4
+accepted|1|NPrint 1 / End / GetReg d0,5
+refused|ERR Syntax error!|NPrint 1 / End / GetReg x,5
+accepted|1|NPrint 1 / End / GetReg a7,5
+refused|ERR Syntax error!|NPrint 1 / End / GetReg (a0),5
+accepted|1|NPrint 1 / End / Dim a.l(3) / PutReg d0,a(1)
+refused|ERR Illegal constant expression ! Illegal constant expression ! Illegal constant expression ! Illegal constant expression ! Illegal constant expression|NPrint 1 / End / SysJsr
+refused|ERR Illegal constant expression ! Illegal constant expression ! Illegal constant expression ! Illegal constant expression ! Illegal constant expression|NPrint 1 / End / ALibJsr
+accepted|1|NPrint 1 / End / TokeJsr $5103
+accepted|1|NPrint 1 / End / x SET 5
+refused|ERR Garbage at the end of line|NPrint 1 / End / move.w d0,d1
+refused|ERR Garbage at the end of line|NPrint 1 / End / MOVEd0,d1
+accepted|1|NPrint 1 / End / mr r3,r4
+refused|ERR Garbage at the end of line|NPrint 1 / End / MOVES.l d0,(a0)
+missed|ERR Garbage at the end of line|NPrint 1 / End / CALLM #0,(a0)
+refused|ERR Syntax error!|NPrint 1 / End / MOVE d0,d1 / MOVE.w (a0),d1 / MOVE.l (a0)+,-(a1) / MOVE.b 4(a0),6(a1,d2) / MOVE.w 4(a0,d1.l),d0 / MOVE.w $100,d0 / MOVE.w $100.w,$200.l / MOVE.l #5,d0
+accepted|1|NPrint 1 / End / MOVE.w d0 , d1
+refused|ERR Illegal assembler addressing mode|NPrint 1 / End / MOVE.w d0
+refused|ERR Syntax error!|NPrint 1 / End / MOVE.w 4(a0,d1.b),d0
+accepted|1|NPrint 1 / End / MOVE.w sp,d0
+accepted|1|NPrint 1 / End / MOVE sr,d0
+refused|ERR Illegal assembler addressing mode|NPrint 1 / End / MOVE.l d0,usp
+refused|ERR Illegal assembler addressing mode|NPrint 1 / End / LEA d0,a1
+refused|ERR Illegal assembler instruction size|NPrint 1 / End / MOVEQ.w #1,d0
+accepted|1|NPrint 1 / End / MOVEA.w d0,a1
+refused|ERR Illegal immediate value|NPrint 1 / End / ADDQ #0,d0
+refused|ERR Illegal assembler addressing mode|NPrint 1 / End / SWAP a0
+refused|ERR Illegal assembler addressing mode|NPrint 1 / End / EXT.l a0
+accepted|1|NPrint 1 / End / JSR -30(a6)
+refused|ERR Illegal assembler instruction size|NPrint 1 / End / NOP.w
+accepted|1|NPrint 1 / End / TRAPV
+refused|ERR Illegal assembler addressing mode|NPrint 1 / End / LINK d0,#4
+accepted|1|NPrint 1 / End / NBCD d0
+refused|ERR Garbage at the end of line|NPrint 1 / End / BSS.b (a0)
+accepted|1|NPrint 1 / End / CLR.l (a0)+
+refused|ERR Illegal assembler addressing mode|NPrint 1 / End / TST.b #1
+accepted|1|NPrint 1 / End / ADD.l d0,a1
+refused|ERR Illegal assembler addressing mode|NPrint 1 / End / AND a0,d0
+refused|ERR Illegal assembler addressing mode|NPrint 1 / End / EOR (a0),d1
+accepted|1|NPrint 1 / End / CMP #5,(a1)
+refused|ERR Illegal assembler addressing mode|NPrint 1 / End / CMPI d1,d0
+accepted|1|NPrint 1 / End / ADDI.l #1,(a0)+
+accepted|1|NPrint 1 / End / EORI #1,sr
+refused|ERR Illegal assembler instruction size|NPrint 1 / End / ABCD.w d0,d1
+accepted|1|NPrint 1 / End / LSL (a0)
+refused|ERR Illegal immediate value|NPrint 1 / End / LSL #9,d0
+accepted|1|NPrint 1 / End / BTST #1,d0
+accepted|1|NPrint 1 / End / BTST.w #1,d0
+accepted|1|NPrint 1 / End / MULS d0,d1
+refused|ERR Only reg addressing mode supported|NPrint 1 / End / MULU.l (a0),d1
+refused|ERR Illegal assembler instruction size|NPrint 1 / End / MOVEM.b d0-d1,-(a7)
+accepted|1|NPrint 1 / End / MOVEM.l a0-d3,-(a7)
+refused|ERR Syntax error!|NPrint 1 / End / MOVEM.l d0-,-(a7)
+refused|ERR Illegal assembler addressing mode|NPrint 1 / End / MOVEM.l d0-d1,x(pc) / x: Ds.l 2
+accepted|1|NPrint 1 / End / BRA.s x / Ds.w 100 / x: NOP
+accepted|1|NPrint 1 / End / BEQ x+2 / x: NOP
+accepted|1|NPrint 1 / End / DBT d0,x / x: NOP
+accepted|1|NPrint 1 / End / MOVE.l x-y,d0 / x: NOP / y: NOP
+accepted|1|NPrint 1 / End / x: / 'l: / y: / 'l: NOP
+refused|ERR Constant not found|NPrint 1 / End / BRA x: NOP
+accepted|1|NPrint 1 / End / MOVE.w #-32769,d0
+refused|ERR Illegal displacement!|NPrint 1 / End / MOVE.w 40000(a0),d0
+accepted|1|NPrint 1 / End / CMP.b #300,d0
+accepted|1|NPrint 1 / End / MOVE.l #"abcde",d0
+accepted|1|NPrint 1 / End / MOVE.w 1+2(a0),d0
+missed|ERR Constant not found|NPrint 1 / End / MOVE.w ##nope,d0
+refused|ERR Syntax error!|NPrint 1 / End / MOVE.w #,d0
+missed|ERR Type not found|NPrint 1 / End / MOVE.l .nope\y(a0),d0
+accepted|1|NPrint 1 / End / Dc.w "hi"
+accepted|1|NPrint 1 / End / Dc.b 256
+refused|ERR Syntax error!|NPrint 1 / End / Dc.f 1.5
+accepted|1|NPrint 1 / End / Dc.l x / x: NOP
+refused|ERR Constant not found|NPrint 1 / End / Dc.w v
+accepted|1|NPrint 1 / End / Ds.b 0
+accepted|1|NPrint 1 / End / Even4
+refused|ERR Can't convert types|NPrint 1 / End / GetReg d0,"abc"
+refused|ERR Syntax error!|NPrint 1 / End / GetReg sp,5
+refused|ERR Syntax error!|NPrint 1 / End / PutReg sp,v.l
+accepted|1|NPrint 1 / End / BLibJsr $5103
+accepted|1|NPrint 1 / End / x equ 5
+accepted|1|NPrint 1 / End / MOVE .w d0,d1
+accepted|1|NPrint 1 / End / fmove.l d0,fp1
+accepted|1|NPrint 1 / End / li r3,5
+missed|ERR Garbage at the end of line|NPrint 1 / End / PACK d0,d1,#5
+refused|ERR Syntax error!|NPrint 1 / End / MOVE.w (a8),d1
+accepted|1|NPrint 1 / End / MOVE.w D0,A1
+accepted|1|NPrint 1 / End / MOVE.w 4(a0,d1*2),d0
+refused|ERR Syntax error!|NPrint 1 / End / MOVE.l d0,-(SP)
+accepted|1|NPrint 1 / End / MOVE.w d0,ccr
+refused|ERR Illegal assembler addressing mode|NPrint 1 / End / LEA (a0)+,a1
+refused|ERR Illegal displacement!|NPrint 1 / End / MOVEQ #128,d0
+refused|ERR Illegal assembler addressing mode|NPrint 1 / End / MOVEA.l d0,d1
+refused|ERR Illegal assembler instruction size|NPrint 1 / End / EXT.b d0
+refused|ERR Illegal assembler addressing mode|NPrint 1 / End / JMP d0
+accepted|1|NPrint 1 / End / PEA 4(a0)
+accepted|1|NPrint 1 / End / ILLEGAL
+refused|ERR Illegal assembler instruction size|NPrint 1 / End / SEQ.w d0
+refused|ERR Illegal assembler instruction size|NPrint 1 / End / NBCD.w d0
+refused|ERR Illegal assembler addressing mode|NPrint 1 / End / CLR #5
+refused|ERR Illegal assembler addressing mode|NPrint 1 / End / ADD (a0),(a1)
+accepted|1|NPrint 1 / End / ADD #5,a1
+accepted|1|NPrint 1 / End / EOR #5,d1
+accepted|1|NPrint 1 / End / CMPM (a0)+,(a1)+
+refused|ERR Illegal assembler addressing mode|NPrint 1 / End / CMPI #1,a0
+accepted|1|NPrint 1 / End / ABCD d0,d1
+accepted|1|NPrint 1 / End / LSL #1,d0
+accepted|1|NPrint 1 / End / LSL.w (a0)
+accepted|1|NPrint 1 / End / BTST d1,d0
+refused|ERR Illegal assembler addressing mode|NPrint 1 / End / BSET #1,a0
+accepted|1|NPrint 1 / End / MULS.l d0,d1
+refused|ERR Illegal assembler addressing mode|NPrint 1 / End / MOVEM.l d0,-(a7)
+accepted|1|NPrint 1 / End / MOVEM.l d0-d1,x / x: Ds.l 2
+refused|ERR Syntax error!|NPrint 1 / End / MOVEM.l d0-d8,-(a7)
+missed|ERR Illegal displacement!|NPrint 1 / End / BRA.w x / Ds.w 20000 / x: NOP
+refused|ERR Illegal assembler instruction size|NPrint 1 / End / DBF.s d0,x / x: NOP
+refused|ERR Constant not found|NPrint 1 / End / MOVE.l nope,d0
+refused|ERR Constant not found|NPrint 1 / End / x: / 'l: / y: / MOVE.l x'l,d0
+accepted|1|NPrint 1 / End / Statement hi{} / x: BRA x / End Statement / hi{}
+accepted|1|NPrint 1 / End / MOVE.b #256,d0
+accepted|1|NPrint 1 / End / ANDI.w #$ffff0000,d0
+refused|ERR Illegal assembler addressing mode|NPrint 1 / End / MOVE.w #(1+2),d0
+refused|ERR Syntax error!|NPrint 1 / End / MOVE.w 2*(1+2),d0
+refused|ERR Syntax error!|NPrint 1 / End / MOVE.w d0,
+accepted|1|NPrint 1 / End / Dc.b 1,2,3 / Even / Dc.w 1,2 / Dc.l 1 / Dc 5
+accepted|1|NPrint 1 / End / Dc.l "abcd"
+refused|ERR Syntax error!|NPrint 1 / End / Dc.q 1.5
+refused|ERR Constant not found|NPrint 1 / End / #k=5 / Dc.w ##k
+refused|ERR Illegal constant expression|NPrint 1 / End / Dc.w 1.5
+accepted|1|NPrint 1 / End / Dcb 4,1
+refused|ERR Syntax error!|NPrint 1 / End / GetReg d8,5
+accepted|1|NPrint 1 / End / GetReg d0,&v.w
+accepted|1|NPrint 1 / End / PutReg d0,v
+accepted|1|NPrint 1 / End / ALibJsr $5103
+accepted|1|NPrint 1 / End / TokeJsr NPrint
+missed|ERR Constant not found or declared too late|NPrint 1 / End / add.w d0,d1
+accepted|1|NPrint 1 / End / MOVE.w d0,d1;hi
+refused|ERR Type not found|NPrint 1 / End / FMOVE.x fp0,fp1
+refused|ERR Array not yet dim'd|NPrint 1 / End / MOVE16 (a0)+,(a1)+
+accepted|1|NPrint 1 / End / MOVE.S d0,d1
+refused|ERR Syntax error!|NPrint 1 / End / MOVE.w (d0),d1
+refused|ERR Illegal assembler addressing mode|NPrint 1 / End / MOVE.w -(a0)+,d1
+refused|ERR Syntax error!|NPrint 1 / End / MOVE.l d0,-(sp)
+accepted|1|NPrint 1 / End / MOVE.l d0,sp
+accepted|1|NPrint 1 / End / LEA 4(a0),a1
+refused|ERR Illegal displacement!|NPrint 1 / End / MOVEQ #200,d0
+refused|ERR Illegal assembler addressing mode|NPrint 1 / End / MOVEQ 5,d0
+accepted|1|NPrint 1 / End / SWAP d0
+refused|ERR Illegal assembler instruction size|NPrint 1 / End / EXG.w d0,d1
+refused|ERR Illegal assembler addressing mode|NPrint 1 / End / JMP (a0)+
+refused|ERR Illegal trap vector|NPrint 1 / End / TRAP #16
+accepted|1|NPrint 1 / End / UNLK a5
+refused|ERR Illegal assembler addressing mode|NPrint 1 / End / SEQ a0
+refused|ERR Illegal assembler instruction size|NPrint 1 / End / CHK.l d1,d0
+accepted|1|NPrint 1 / End / NEG d0
+accepted|1|NPrint 1 / End / ADD d0,(a1)
+accepted|1|NPrint 1 / End / OR #5,(a0)
+refused|ERR Illegal assembler addressing mode|NPrint 1 / End / CMP (a0)+,(a1)+
+refused|ERR Illegal assembler addressing mode|NPrint 1 / End / CMPM d0,d1
+accepted|1|NPrint 1 / End / ANDI #1,#2
+accepted|1|NPrint 1 / End / ADDX -(a0),-(a1)
+accepted|1|NPrint 1 / End / LSL d1,d0
+accepted|1|NPrint 1 / End / ASR.l #8,d0
+accepted|1|NPrint 1 / End / BTST #1,(a0)
+refused|ERR Illegal assembler addressing mode|NPrint 1 / End / BSET (a0),d0
+accepted|1|NPrint 1 / End / MOVEM d0-d7/a0-a6,-(a7)
+refused|ERR Illegal assembler addressing mode|NPrint 1 / End / MOVEM.l d0-d1,(a7)+
+accepted|1|NPrint 1 / End / MOVEM.l x(pc),d0-d1 / x: Dc.l 1,2
+refused|ERR Constant not found|NPrint 1 / End / BRA nope
+refused|ERR Illegal assembler addressing mode|NPrint 1 / End / BRA #x / x: NOP
+refused|ERR Illegal assembler addressing mode|NPrint 1 / End / DBF a0,x / x: NOP
+refused|ERR Illegal local name ! Illegal local name|NPrint 1 / End / BRA 'l / 'l: NOP
+accepted|1|NPrint 1 / End / Goto y / x: NOP / y: BRA x
+accepted|1|NPrint 1 / End / MOVE.w #70000,d0
+refused|ERR Syntax error!|NPrint 1 / End / MOVE.w 40000.w,d0
+accepted|1|NPrint 1 / End / MOVE.b #"a",d0
+refused|ERR Syntax error!|NPrint 1 / End / MOVE.w (1+2)*2,d0
+refused|ERR Constant not found|NPrint 1 / End / v.w=5 / MOVE.w #v,d0
+accepted|1|NPrint 1 / End / NEWTYPE .t / x.w / y.l / End NEWTYPE / a.t\x=1 / USEPATH a / MOVE.l \y(a0),d0
+accepted|1|NPrint 1 / End / Dc.b "hello",0 / Even
+refused|ERR Syntax error!|NPrint 1 / End / Dc.l ?x / x: NOP
+missed|ERR Constant not found|NPrint 1 / End / Dc.w #5
+refused|ERR Garbage at the end of line|NPrint 1 / End / Even.w
+refused|ERR Syntax error!|NPrint 1 / End / GetReg d0
+refused|ERR Illegal TokeJsr token: $0001.|NPrint 1 / End / SysJsr 70000
+accepted|1|NPrint 1 / End / ALibJsr $ffff
+accepted|1|NPrint 1 / End / MOVE. w d0,d1
+accepted|1|NPrint 1 / End / fmove.x fp0,fp1
+missed|ERR Garbage at the end of line|NPrint 1 / End / BFTST d0{0:8}
+accepted|1|NPrint 1 / End / MOVE d0,d1 / MOVE.w (a0),d1 / MOVE.l (a0)+,-(a1) / MOVE.b 4(a0),6(a1,d2)
+refused|ERR Syntax error!|NPrint 1 / End / MOVE.w x.w,d0 / x: Dc.w 1
+accepted|1|NPrint 1 / End / MOVE.l #5,d0
+accepted|1|NPrint 1 / End / BSR.w x / x: RTS
+accepted|1|NPrint 1 / End / BTST.l d1,d0
+accepted|1|NPrint 1 / End / MOVE.w (a0) ,d0
+accepted|1|NPrint 1 / End / MOVE.w d0,(a0) +
+refused|ERR Syntax error!|NPrint 1 / End / MOVE.w -(4),d0
+refused|ERR Syntax error!|NPrint 1 / End / MOVE.w (4),d0
+refused|ERR Constant not found|NPrint 1 / End / MOVE.w #NOT 1,d0
+accepted|1|NPrint 1 / End / MOVE.w #1 LSL 3,d0
+accepted|1|NPrint 1 / End / Dc.w (1+2)*3
+accepted|1|NPrint 1 / End / Dc.w (1+2)
+accepted|1|NPrint 1 / End / Dc.b -1
+accepted|1|NPrint 1 / End / Dc.l -x / x: NOP
+accepted|1|NPrint 1 / End / Ds.w 2*3
+refused|ERR Constant not found ! Illegal constant expression ! Illegal constant expression ! Illegal constant expression ! Illegal constant expression|NPrint 1 / End / Ds.w #k / #k=5
+accepted|1|NPrint 1 / End / Dcb.w 1+1,1+1
+refused|ERR Can't convert types|NPrint 1 / End / GetReg d0,a$
+accepted|1|NPrint 1 / End / PutReg d0,*p
+refused|ERR Offset not found|NPrint 1 / End / NEWTYPE .t / x.w / End NEWTYPE / PutReg d0,v.t\q
+accepted|1|NPrint 1 / End / ALibJsr NPrint
+refused|ERR Illegal constant expression ! Illegal constant expression ! Illegal constant expression ! Illegal constant expression ! Illegal constant expression|NPrint 1 / End / TokeJsr
+accepted|1|NPrint 1 / End / EVEN
+refused|ERR Illegal assembler addressing mode|NPrint 1 / End / RESET 1
+refused|ERR Illegal assembler addressing mode|NPrint 1 / End / BRA
+refused|ERR Illegal assembler addressing mode|NPrint 1 / End / LINK a5
+refused|ERR Garbage at the end of line|NPrint 1 / End / LSL d0,d1,d2
+accepted|1|NPrint 1 / End / MOVEM.l (a0),d0/d1
+refused|ERR Illegal assembler addressing mode|NPrint 1 / End / MOVEM.l sp,-(a7)
+accepted|1|NPrint 1 / End / CMPI #1,$100
+accepted|1|NPrint 1 / End / LEA x,a0 / x: NOP
+accepted|1|NPrint 1 / End / z: / Dc.l 'x / 'x: NOP
+accepted|1|NPrint 1 / End / If 1 / NOP / EndIf
+accepted|1|NPrint 1 / End / MOVE.l USP,A0
+missed|ERR Garbage at the end of line|NPrint 1 / End / x: MOVE.w d0,d1 / y MOVE.w d0,d1
+refused|ERR Syntax error!|NPrint 1 / End / Dcb.b 4
+strict|1|NPrint 1 / End / PutReg d0,5
+missed|ERR Illegal assembler addressing mode|NPrint 1 / End / If a=1 Then RTS Else NOP
+accepted|1|NPrint 1 / End / EXTB.l d0
+refused|ERR Constant not found|NPrint 1 / End / MOVE.w d8,d1
+refused|ERR Illegal assembler addressing mode|NPrint 1 / End / MOVE.w d0,x(pc) / x: Dc.w 1
+accepted|1|NPrint 1 / End / MOVE.l 4(a7),d0
+refused|ERR Illegal assembler addressing mode|NPrint 1 / End / MOVE sr,sr
+refused|ERR Illegal displacement!|NPrint 1 / End / MOVEQ #255,d0
+accepted|1|NPrint 1 / End / ADDQ.b #1,a0
+refused|ERR Illegal assembler instruction size|NPrint 1 / End / JMP.w (a0)
+accepted|1|NPrint 1 / End / SEQ d0
+refused|ERR Garbage at the end of line|NPrint 1 / End / Chip.b d0,4(a0)
+refused|ERR Illegal assembler addressing mode|NPrint 1 / End / NOT a0
+accepted|1|NPrint 1 / End / OR d0,(a0)
+refused|ERR Illegal assembler instruction size|NPrint 1 / End / CMPA.b d0,a1
+refused|ERR Illegal assembler instruction size|NPrint 1 / End / ANDI.b #1,sr
+accepted|1|NPrint 1 / End / SUBX.l d0,d1
+refused|ERR Illegal assembler addressing mode|NPrint 1 / End / LSL (a0),d0
+refused|ERR Illegal assembler addressing mode|NPrint 1 / End / BTST #1,x(pc) / x: Dc 0
+accepted|1|NPrint 1 / End / DIVU.l d0,d1
+refused|ERR Illegal assembler addressing mode|NPrint 1 / End / MOVEM.l d0-d1,d2
+accepted|1|NPrint 1 / End / BRA.w x / x: NOP
+refused|ERR Illegal assembler instruction size|NPrint 1 / End / DBF.w d0,x / x: NOP
+refused|ERR Constant not found|NPrint 1 / End / x: / BRA 'l / y: / 'l NOP
+accepted|1|NPrint 1 / End / Statement hi{} / x: NOP / End Statement / BRA x
+accepted|1|NPrint 1 / End / MOVE.w 127(a0,d0),d1
+accepted|1|NPrint 1 / End / MOVE.w #1+2*3,d0
+refused|ERR Constant not found|NPrint 1 / End / v.w=5 / MOVE.w v,d0
+refused|ERR Constant not found|NPrint 1 / End / MOVE.w #SizeOf.w,d0
+refused|ERR Syntax error!|NPrint 1 / End / Dc.w 1,
+accepted|1|NPrint 1 / End / #k=5 / Dc.w #k
+refused|ERR Garbage at the end of line|NPrint 1 / End / Ds.w 4,5
+accepted|1|NPrint 1 / End / GetReg a0,v.l
+accepted|1|NPrint 1 / End / PutReg d0,v.w
+refused|ERR Syntax error!|NPrint 1 / End / PutReg d0
+refused|ERR Illegal constant expression ! Illegal constant expression ! Illegal constant expression ! Illegal constant expression ! Illegal constant expression|NPrint 1 / End / SysJsr "a"
+accepted|1|NPrint 1 / End / NOP : NOP : RTS
+refused|ERR Garbage at the end of line ! Constant not found|NPrint 1 / End / MOVE.w d0,d1 MOVE.w d1,d2
+refused|ERR Illegal assembler addressing mode|NPrint 1 / End / MOVE.w d0;hi
+missed|ERR Garbage at the end of line|NPrint 1 / End / BFEXTU d0{0:8},d1
+accepted|1|NPrint 1 / End / TRAPcc
+accepted|1|NPrint 1 / End / MOVE.w x(pc),d0 / MOVE.w x(pc,d1.w),d0 / RTS / x: Dc.w 1
+refused|ERR Illegal assembler addressing mode|NPrint 1 / End / MOVE.w
+refused|ERR Illegal assembler addressing mode|NPrint 1 / End / MOVE.w (a0)-,d1
+refused|ERR Syntax error!|NPrint 1 / End / MOVE.l (sp)+,d0
+refused|ERR Illegal assembler instruction size|NPrint 1 / End / MOVE.b d0,sr
+refused|ERR Illegal assembler instruction size|NPrint 1 / End / LEA.w 4(a0),a1
+refused|ERR Illegal assembler addressing mode|NPrint 1 / End / MOVEQ.l #1,a0
+accepted|1|NPrint 1 / End / ADDQ #8,d0
+refused|ERR Illegal assembler addressing mode|NPrint 1 / End / ADDQ d0,d1
+accepted|1|NPrint 1 / End / EXG d0,a0
+refused|ERR Illegal assembler addressing mode|NPrint 1 / End / RTS 5
+accepted|1|NPrint 1 / End / TRAP #15
+refused|ERR Illegal assembler addressing mode|NPrint 1 / End / LINK a5,4
+missed|ERR Garbage at the end of line|NPrint 1 / End / MOVEP d0,4(a0)
+accepted|1|NPrint 1 / End / CHK (a0),d0
+refused|ERR Illegal assembler addressing mode|NPrint 1 / End / TST.w x(pc) / x: Dc 0
+refused|ERR Illegal assembler addressing mode|NPrint 1 / End / AND d0,a0
+refused|ERR Illegal assembler addressing mode|NPrint 1 / End / OR (a0),(a1)
+accepted|1|NPrint 1 / End / CMP.l a0,a1
+refused|ERR Illegal assembler instruction size|NPrint 1 / End / ANDI #1,ccr
+refused|ERR Illegal assembler instruction size|NPrint 1 / End / ANDI.l #1,sr
+refused|ERR Illegal assembler addressing mode|NPrint 1 / End / ABCD (a0),d1
+refused|ERR Illegal immediate value|NPrint 1 / End / LSL #0,d0
+accepted|1|NPrint 1 / End / ROXL #1,d0
+refused|ERR Illegal assembler instruction size|NPrint 1 / End / BTST.l #1,(a0)
+refused|ERR Illegal assembler addressing mode|NPrint 1 / End / MULU a0,d1
+refused|ERR Only reg addressing mode supported|NPrint 1 / End / DIVS.b #5,d1
+accepted|1|NPrint 1 / End / MOVEM.l d0/d1/d0,-(a7)
+accepted|1|NPrint 1 / End / BRA x / x: NOP
+accepted|1|NPrint 1 / End / BRA.l x / x: NOP
+refused|ERR Illegal displacement!|NPrint 1 / End / BEQ $100
+refused|ERR Constant not found|NPrint 1 / End / LEA nope,a0
+accepted|1|NPrint 1 / End / x: / BRA 'l / 'l: NOP
+refused|ERR Label already defined|NPrint 1 / End / x: x: NOP
+refused|ERR Illegal displacement!|NPrint 1 / End / MOVE.w -32769(a0),d0
+refused|ERR Syntax error!|NPrint 1 / End / MOVE.w 70000.w,d0
+accepted|1|NPrint 1 / End / MOVE.w #"ab",d0
+refused|ERR Constant not found|NPrint 1 / End / MOVE.w #nope,d0
+refused|ERR Constant not found|NPrint 1 / End / v.w=5 / MOVE.w v(a5),d0
+refused|ERR Constant not found|NPrint 1 / End / NEWTYPE .t / x.w / y.l / End NEWTYPE / MOVE.l #SizeOf .t,d0
+accepted|1|NPrint 1 / End / Dc.b -129
+refused|ERR Syntax error!|NPrint 1 / End / Dc.w ,1
+refused|ERR Constant not found|NPrint 1 / End / Dc.l nope
+refused|ERR Illegal constant expression ! Illegal constant expression ! Illegal constant expression ! Illegal constant expression ! Illegal constant expression|NPrint 1 / End / Ds.w x / x: NOP
+accepted|1|NPrint 1 / End / Even8
+refused|ERR Garbage at the end of line|NPrint 1 / End / GetReg d0,1,2
+accepted|1|NPrint 1 / End / PutReg a0,*v.w
+accepted|1|NPrint 1 / End / SysJsr $c201
+accepted|1|NPrint 1 / End / x: NOP : y: RTS
+accepted|1|NPrint 1 / End / MOVE.W d0,D1
+accepted|1|NPrint 1 / End / blr
+accepted|1|NPrint 1 / End / CINV
+missed|ERR Garbage at the end of line|NPrint 1 / End / CAS d0,d1,(a0)
+refused|ERR Garbage at the end of line|NPrint 1 / End / MOVE.w d0,d1,d2
+refused|ERR Syntax error!|NPrint 1 / End / MOVE.w (a0,d1),d0
+accepted|1|NPrint 1 / End / MOVE.l a0,usp
+accepted|1|NPrint 1 / End / MOVE.w ccr,d0
+refused|ERR Illegal assembler addressing mode|NPrint 1 / End / LEA (a0),d1
+refused|ERR Illegal immediate value|NPrint 1 / End / ADDQ #9,d0
+accepted|1|NPrint 1 / End / EXT.w d0
+refused|ERR Illegal assembler instruction size|NPrint 1 / End / PEA.w 4(a0)
+refused|ERR Illegal assembler addressing mode|NPrint 1 / End / RTS d0
+accepted|1|NPrint 1 / End / RESET
+refused|ERR Garbage at the end of line|NPrint 1 / End / Chip.w d0,4(a0)
+refused|ERR Illegal assembler addressing mode|NPrint 1 / End / CLR x(pc) / x: Dc 0
+accepted|1|NPrint 1 / End / ADD.b a0,d1
+accepted|1|NPrint 1 / End / AND #5,d0
+accepted|1|NPrint 1 / End / CMP (a0),d1
+accepted|1|NPrint 1 / End / ANDI.b #1,ccr
+accepted|1|NPrint 1 / End / ABCD.b -(a0),-(a1)
+refused|ERR Illegal assembler instruction size|NPrint 1 / End / LSL.l (a0)
+refused|ERR Illegal assembler addressing mode|NPrint 1 / End / LSL #1,(a0)
+refused|ERR Illegal assembler instruction size|NPrint 1 / End / BTST.l #1,d0
+refused|ERR Illegal assembler addressing mode|NPrint 1 / End / MULU d0,a1
+refused|ERR Illegal assembler addressing mode|NPrint 1 / End / MOVEM.l (a7)+,a0
+refused|ERR Illegal assembler addressing mode|NPrint 1 / End / MOVEM.l d0-d1,#5
+accepted|1|NPrint 1 / End / BRA.s x / NOP / x: NOP
+refused|ERR Illegal assembler addressing mode|NPrint 1 / End / BEQ (a0)
+refused|ERR Constant not found|NPrint 1 / End / JSR nope
+refused|ERR Constant not found|NPrint 1 / End / x: / 'l: / y: / BRA x'l
+accepted|1|NPrint 1 / End / MOVE.b #255,d0
+accepted|1|NPrint 1 / End / MOVE.w 32767(a0),d0
+refused|ERR Illegal constant expression|NPrint 1 / End / MOVE.l #1.5,d0
+refused|ERR Illegal assembler addressing mode|NPrint 1 / End / #k=5 / MOVE.w #k(a0),d0
+accepted|1|NPrint 1 / End / NEWTYPE .t / x.w / y.l / End NEWTYPE / MOVE.l .t\y(a0),d0
+accepted|1|NPrint 1 / End / Dc.l "ab"
+accepted|1|NPrint 1 / End / Dc.b 1
+refused|ERR Syntax error!|NPrint 1 / End / Dc.x 1
+refused|ERR Syntax error!|NPrint 1 / End / Ds.x 4
+accepted|1|NPrint 1 / End / Dcb.b 4,5
+refused|ERR Syntax error!|NPrint 1 / End / Dcb.x 4,1
+accepted|1|NPrint 1 / End / GetReg D0,1+2
+refused|ERR Syntax error!|NPrint 1 / End / GetReg.w d0,5
+refused|ERR Array not yet dim'd|NPrint 1 / End / PutReg d0,a(1)
+refused|ERR Illegal constant expression ! Illegal constant expression ! Illegal constant expression ! Illegal constant expression ! Illegal constant expression|NPrint 1 / End / TokeJsr nope
+accepted|1|NPrint 1 / End / x EQU 5
+accepted|1|NPrint 1 / End / If a=1 Then NOP
+refused|ERR Garbage at the end of line|NPrint 1 / End / Add.w d0,d1
+missed|ERR Garbage at the end of line|NPrint 1 / End / MOVEC d0,vbr
+missed|ERR Garbage at the end of line|NPrint 1 / End / RTD #4
+accepted|1|NPrint 1 / End / PFLUSH
+accepted|1|NPrint 1 / End / MOVE.w 4(a0,d1.l),d0
+accepted|1|NPrint 1 / End / MOVE.w $100,d0
+refused|ERR Syntax error!|NPrint 1 / End / MOVE.w $100.l,d0
+accepted|1|NPrint 1 / End / BEQ.w x / x: NOP
+accepted|1|NPrint 1 / End / BEQ.b x / NOP / x: NOP
+accepted|1|NPrint 1 / End / BEQ.s x / NOP / x: NOP
+accepted|1|NPrint 1 / End / BEQ.l x / x: NOP
+accepted|1|NPrint 1 / End / BTST.b d1,d0
+accepted|1|NPrint 1 / End / MOVE.w 4 (a0),d0
+accepted|1|NPrint 1 / End / MOVE.w 4(a0 , d1.w),d0
+accepted|1|NPrint 1 / End / MOVE.w x(PC),d0 / x: Dc 1
+missed|ERR Illegal displacement!|NPrint 1 / End / MOVE.w x(a0),d0 / x: Dc 1
+accepted|1|NPrint 1 / End / MOVE.w - 4(a0),d0
+refused|ERR Syntax error!|NPrint 1 / End / MOVE.w ($100).w,d0
+accepted|1|NPrint 1 / End / MOVE.w #-1,d0
+accepted|1|NPrint 1 / End / MOVE.w #- 1,d0
+refused|ERR Syntax error!|NPrint 1 / End / MOVE.w #~1,d0
+accepted|1|NPrint 1 / End / MOVE.w #1=1,d0
+refused|ERR Illegal assembler addressing mode|NPrint 1 / End / MOVE.w #1+(2*3),d0
+accepted|1|NPrint 1 / End / MOVE.w #%1010,d0
+accepted|1|NPrint 1 / End / Dc.l x+4 / x: NOP
+strict|1|NPrint 1 / End / Dc.l x(a0) / x: NOP
+accepted|1|NPrint 1 / End / Dc.b "it's"
+refused|ERR Garbage at the end of line|NPrint 1 / End / Dc.b "a"+1
+accepted|1|NPrint 1 / End / Dc.B 1 / Dc.W 1 / Dc.L 1
+refused|ERR Illegal constant expression|NPrint 1 / End / Dc 1.5
+accepted|1|NPrint 1 / End / Dc.w -(1)
+accepted|1|NPrint 1 / End / #k=5 / Ds.b #k*2
+accepted|1|NPrint 1 / End / Ds.w (2)
+refused|ERR Illegal constant expression ! Illegal constant expression ! Illegal constant expression ! Illegal constant expression ! Illegal constant expression|NPrint 1 / End / Dcb.w 2,x / x: NOP
+accepted|1|NPrint 1 / End / GetReg d0,?x / x: NOP
+accepted|1|NPrint 1 / End / GetReg d0,1.5
+accepted|1|NPrint 1 / End / GetReg d0,5 : NOP
+missed|ERR Type not found|NPrint 1 / End / PutReg d0,v.nope
+refused|ERR Garbage at the end of line|NPrint 1 / End / PutReg d0,a.b,b.b
+refused|ERR Syntax error!|NPrint 1 / End / PutReg d0,&v
+refused|ERR Garbage at the end of line|NPrint 1 / End / SysJsr $c201,1
+missed|ERR Constant not found ! Illegal constant expression ! Illegal constant expression ! Illegal constant expression ! Illegal constant expression|NPrint 1 / End / SysJsr #nope
+accepted|1|NPrint 1 / End / #k=$c201 / SysJsr #k
+missed|ERR Constant not found ! Illegal constant expression ! Illegal constant expression ! Illegal constant expression ! Illegal constant expression|NPrint 1 / End / ALibJsr #nope
+refused|ERR Illegal constant expression ! Illegal constant expression ! Illegal constant expression ! Illegal constant expression ! Illegal constant expression|NPrint 1 / End / ALibJsr nope
+refused|ERR Illegal constant expression ! Illegal constant expression ! Illegal constant expression ! Illegal constant expression ! Illegal constant expression|NPrint 1 / End / BLibJsr nope
+refused|ERR Garbage at the end of line|NPrint 1 / End / TokeJsr NPrint 5
+accepted|1|NPrint 1 / End / Even
+accepted|1|NPrint 1 / End / even
+refused|ERR Illegal assembler addressing mode|NPrint 1 / End / TRAPV 5
+refused|ERR Illegal assembler addressing mode|NPrint 1 / End / NOP,
+refused|ERR Garbage at the end of line|NPrint 1 / End / MOVE.w d0,d1,
+refused|ERR Illegal assembler addressing mode|NPrint 1 / End / BRA x,d0 / x: NOP
+refused|ERR Illegal assembler addressing mode|NPrint 1 / End / SWAP
+refused|ERR Illegal assembler addressing mode|NPrint 1 / End / SWAP d0,d1
+refused|ERR Illegal assembler addressing mode|NPrint 1 / End / MOVEQ #1
+refused|ERR Illegal assembler addressing mode|NPrint 1 / End / MOVEQ
+refused|ERR Illegal assembler addressing mode|NPrint 1 / End / LSL
+accepted|1|NPrint 1 / End / MOVEM.l d1-d0,-(a7)
+accepted|1|NPrint 1 / End / MOVEM.l d0/a0,-(a7)
+accepted|1|NPrint 1 / End / MOVEM.l d0-d1/a0-a1/d5,-(a7)
+accepted|1|NPrint 1 / End / MOVEM.l d0-d1,4(a0)
+accepted|1|NPrint 1 / End / MOVEM.l d0-d1,(a0)
+refused|ERR Syntax error!|NPrint 1 / End / MOVEM.l d0-d1,-(sp)
+accepted|1|NPrint 1 / End / CMPI.l #1,(a0)
+refused|ERR Syntax error!|NPrint 1 / End / MOVE.l $4.w,a6
+accepted|1|NPrint 1 / End / MOVE.l 4,a6
+accepted|1|NPrint 1 / End / LEA x(pc),a0 / x: NOP
+accepted|1|NPrint 1 / End / LEA x(pc,d0),a0 / x: NOP
+refused|ERR Illegal local name|NPrint 1 / End / LEA 'x(pc),a0
+accepted|1|NPrint 1 / End / JSR _x / _x: RTS
+accepted|1|NPrint 1 / End / Macro m / NOP / End Macro / !m
+accepted|1|NPrint 1 / End / x: / Dc.w 1 / y: / Dc.w y-x
+accepted|1|NPrint 1 / End / MOVE.l A0,A1 / EXG D0,A0 / MOVE.w D0,4(A0,D1.W)
+accepted|1|NPrint 1 / End / MOVE.w D0,SR
+accepted|1|NPrint 1 / End / MOVE.w D0,CCR
+refused|ERR Garbage at the end of line|NPrint 1 / End / move.w x,d0
+accepted|1|NPrint 1 / End / Goto x / MOVE.w d0,d1 / x: NOP
+accepted|1|NPrint 1 / End / .x MOVE.w d0,d1 / BRA x
+refused|ERR Constant not found|NPrint 1 / End / x = 5 / MOVE.w #x,d0
+accepted|1|NPrint 1 / End / MOVE.b d0,a1
+refused|ERR Illegal assembler instruction size|NPrint 1 / End / ADDA.b d0,a1
+missed|ERR Garbage at the end of line|NPrint 1 / End / TAS d0
+refused|ERR Illegal assembler addressing mode|NPrint 1 / End / CMPI #1,x(pc) / x: Dc 0
+accepted|1|NPrint 1 / End / MULS.b d0,d1
+refused|ERR Constant not found|NPrint 1 / End / LEA nope(pc),a0
+accepted|1|NPrint 1 / End / #k=5 / MOVE.w ##k,d0
+accepted|1|NPrint 1 / End / Ds.w 4
+accepted|1|NPrint 1 / End / PutReg d0,v$
+missed|ERR Garbage at the end of line|NPrint 1 / End / fmovecr #0,fp0
+refused|ERR Syntax error!|NPrint 1 / End / MOVE.w $100.w,d0
+accepted|1|NPrint 1 / End / BTST.l d1,(a0)
+accepted|1|NPrint 1 / End / MOVE.w -4(a0),d0
+accepted|1|NPrint 1 / End / MOVE.w #1|2,d0
+accepted|1|NPrint 1 / End / Dc.b "a","b"
+accepted|1|NPrint 1 / End / #k=5 / Ds.w #k
+accepted|1|NPrint 1 / End / GetReg d0,x / x: NOP
+accepted|1|NPrint 1 / End / GetReg d0 , 5
+refused|ERR Syntax error!|NPrint 1 / End / GetReg/d0,5
+accepted|1|NPrint 1 / End / PutReg d0,a.w
+accepted|1|NPrint 1 / End / NEWTYPE .t / x.w / End NEWTYPE / PutReg d0,v.t
+accepted|1|NPrint 1 / End / NEWTYPE .t / x.w / End NEWTYPE / PutReg d0,v.t\x
+refused|ERR Constant not found|NPrint 1 / End / NEWTYPE .t / x.w / End NEWTYPE / MOVE.w t\x(a0),d0
+accepted|1|NPrint 1 / End / ALibJsr $5103,1
+accepted|1|NPrint 1 / End / ALibJsr $5103 LSL 1
+missed|ERR Illegal TokeJsr token: $5D82.|NPrint 1 / End / TokeJsr NPrint,1
+missed|ERR Illegal TokeJsr token: $5D82.|NPrint 1 / End / TokeJsr NPrint,2
+refused|ERR Garbage at the end of line|NPrint 1 / End / TokeJsr NPrint[1]
+refused|ERR Illegal assembler addressing mode|NPrint 1 / End / NOP d0
+refused|ERR Illegal assembler addressing mode|NPrint 1 / End / NOP 5
+refused|ERR Illegal assembler addressing mode|NPrint 1 / End / ILLEGAL d0
+refused|ERR Illegal assembler addressing mode|NPrint 1 / End / CLR d0,d1
+refused|ERR Illegal assembler addressing mode|NPrint 1 / End / CLR
+refused|ERR Illegal assembler addressing mode|NPrint 1 / End / JMP
+refused|ERR Illegal assembler addressing mode|NPrint 1 / End / JSR x,d0 / x: RTS
+refused|ERR Illegal assembler addressing mode|NPrint 1 / End / UNLK
+refused|ERR Illegal assembler addressing mode|NPrint 1 / End / TRAP
+accepted|1|NPrint 1 / End / LSL.l #1,d0
+refused|ERR Illegal assembler addressing mode|NPrint 1 / End / MOVEM.l d0-d1
+refused|ERR Illegal assembler addressing mode|NPrint 1 / End / MOVEM d0
+accepted|1|NPrint 1 / End / MOVEM.l 4(a0),d0-d1
+accepted|1|NPrint 1 / End / MOVEM.l 4(a0,d0),d0-d1
+accepted|1|NPrint 1 / End / MOVEM.l x,d0-d1 / x: Ds.l 2
+refused|ERR Illegal assembler addressing mode|NPrint 1 / End / MOVE.w d0-d1,-(a7)
+refused|ERR Illegal assembler addressing mode|NPrint 1 / End / ADD d0-d1,d0
+accepted|1|NPrint 1 / End / CMPA.w d0,a1
+refused|ERR Syntax error!|NPrint 1 / End / MOVE.l ($4),a6
+accepted|1|NPrint 1 / End / MOVE.b #%101,(a0)
+accepted|1|NPrint 1 / End / MOVE.w #x-y,d0 / x: NOP / y: NOP
+accepted|1|NPrint 1 / End / z: / LEA 'x(pc),a0 / 'x: NOP
+accepted|1|NPrint 1 / End / z: / MOVE.l #'x,d0 / 'x: NOP
+refused|ERR Constant not found|NPrint 1 / End / z: / BRA 'x
+refused|ERR Illegal constant expression ! Illegal constant expression ! Illegal constant expression ! Illegal constant expression ! Illegal constant expression|NPrint 1 / End / x: / Ds.b y-x / y: NOP
+accepted|1|NPrint 1 / End / NEWTYPE .t / x.w / End NEWTYPE / NOP / Dim a(3) : NOP
+accepted|1|NPrint 1 / End / MOVE.w D0,-(A7) / MOVE.w (A7)+,D0 / MOVE.w X(PC),D0 / X: Dc 1
+accepted|1|NPrint 1 / End / MOVE.l SP,A0
+accepted|1|NPrint 1 / End / MOVEM.l D0-D7/A0-A6,-(A7)
+accepted|1|NPrint 1 / End / GetReg A0,5
+accepted|1|NPrint 1 / End / .x: MOVE.w d0,d1 / BRA x
+accepted|1|NPrint 1 / End / RTE / RTR / RTS
+accepted|8388607|NPrint 8388607.5
+missed|ERR Numeric overflow!|NPrint 8388608.5
+accepted|.8388607|NPrint 0.8388607
+missed|ERR Numeric overflow!|NPrint 0.8388608
+missed|ERR Numeric overflow!|NPrint 0.12345678
+missed|ERR Numeric overflow!|NPrint 3.14159265
+missed|ERR Numeric overflow!|NPrint 8388608e1
+accepted|1E+10|NPrint 1e10
+accepted|1E+18|NPrint 1e18
+refused|ERR Numeric overflow!|NPrint 1e19
+refused|ERR Numeric overflow!|NPrint 5368709129
+refused|ERR Numeric overflow!|NPrint 5368709120
+accepted|1|NPrint $000000001
+accepted|1|NPrint %000000000000000000000000000000001
+refused|ERR Numeric overflow!|a=9999999999 / NPrint 1
+accepted|1|Data 32767 / NPrint 1
+refused|ERR Bad data|Data 32768 / NPrint 1
+refused|ERR Bad data|Data 32768.5 / NPrint 1
+accepted|1|Data.f 1.5 / NPrint 1
+accepted|1|Data.f 40000 / NPrint 1
+refused|ERR Bad data|Data.b 1.5 / NPrint 1
+accepted|1|Data.q 1.5 / NPrint 1
+accepted|1|Data.w $ffff / NPrint 1
+refused|ERR Bad data|Data.w $10000 / NPrint 1
+refused|ERR Bad data|Data.w -1.5 / NPrint 1
+missed|ERR Type not found|SizeOfx=1 / NPrint SizeOf nope
+refused|ERR Garbage at the end of line|b.w=1 / NPrint SizeOf b.w
+refused|ERR Garbage at the end of line|Dim b.w(3) / NPrint SizeOf b(1)
+refused|ERR Garbage at the end of line|NEWTYPE .t / x.w / End NEWTYPE / b.t\x=1 / NPrint SizeOf b\x
+accepted|1|NEWTYPE .t / x.w / End NEWTYPE / Statement hi{} / SHARED b.t / USEPATH b / \x=1 / End Statement / NPrint 1
+accepted|1|NEWTYPE .t / x.w / End NEWTYPE / b.t\x=1 / USEPATH b / Statement hi{} / SHARED b / \x=1 / End Statement / NPrint 1
+accepted|1|NEWTYPE .t / x.w / End NEWTYPE / b.t\x=1 / USEPATH b / Statement hi{} / b.t\x=1 / \x=1 / End Statement / NPrint 1
+missed|ERR Syntax error!|\x=1 / NPrint 1
+accepted|1|Dim a.w(3) / Dim a.w(4) / Dim a$(3) / NPrint 1
+missed|ERR Mismatched types|Dim a(3) / Dim a.f(4) / NPrint 1
+refused|ERR Illegal parameter type|NEWTYPE .t / x.w / End NEWTYPE / Statement hi{a.t} / End Statement / NPrint 1
+accepted|1|Statement hi{a.l} / End Statement / hi{"x"} / NPrint 1
+refused|ERR Can't convert types|Function.l go{} / Function Return "x" / End Function / NPrint 1
+refused|ERR Can't convert types|Function.l go{} / Function Return 5 / End Function / If go{}="a" Then NPrint 2 / NPrint 1
+refused|ERR Can't convert types|a.l="x" / NPrint 1
+refused|ERR Can't convert types|a.l=1 / a$=a / NPrint 1
+refused|ERR Can't convert types|a.l=1 / NPrint a+"x"
+refused|ERR Can't convert types|a.l=1 / If a="x" Then NPrint 2 / NPrint 1
+refused|ERR Can't convert types|a.l=1 / Select a / Case "x" / NPrint 2 / End Select / NPrint 1
+refused|ERR Illegal operator for this type|a.b=1.5 & 1 / NPrint 1
+refused|ERR Illegal operator for this type|a.w=1 / NPrint a & 1.5
+refused|ERR Illegal operator for this type|a.w=1 / NPrint a & (1.5)
+refused|ERR Illegal operator for this type|a.w=1 / NPrint a & 1.5+1
+missed|ERR Illegal operator for this type|a.f=1.5 / NPrint a+1 & 1
+refused|ERR Illegal operator for this type|a.f=1.5 / a LSL 1 / NPrint 1
+refused|ERR Token not found: $00CE.|NPrint BitSet(1.5,1)
+refused|ERR Illegal operator for this type|a.f=1.5 / NPrint -a & 1
+refused|ERR Illegal operator for this type|a.f=1.5 / b.w=2 / NPrint b+a & 1
+refused|ERR Illegal operator for this type|a.f=1.5 / b.w=2 / NPrint (b+a) & 1
+refused|ERR Illegal operator for this type|a.f=1.5 / b.w=2 / NPrint (b*a) & 1
+accepted|1|a.f=1.5 / NPrint a=1.5 AND 1
+accepted|1|a.f=1.5 / If a=1.5 AND a<2 Then NPrint 1
+accepted|1|a.f=1.5 / If a AND a<2 Then NPrint 1
+accepted|1|a.f=1.5 / If NOT a=1 Then NPrint 1
+accepted|1|a.f=1.5 / NPrint Int(a) & 1
+refused|ERR Illegal operator for this type|a.f=1.5 / NPrint Abs(a) & 1
+refused|ERR Illegal operator for this type|a.f=1.5 / a & 1 / NPrint 1
+refused|ERR Illegal operator for this type|a.f=1.5 / a & 1 + 1 / NPrint 1
+refused|ERR Illegal operator for this type|b.w=1 / b & 1.5 / NPrint 1
+accepted|1|NPrint 1 / End / x equ 5 / MOVE.w #x,d0
+accepted|1|NPrint 1 / End / x EQU 5 / Dc.w x
+accepted|1|NPrint 1 / End / x EQU 5 / a.w=#x
+missed|ERR Garbage at the end of line|NPrint 1 / End / x: EQU 5
+refused|ERR Illegal local name ! Illegal local name|NPrint 1 / End / Statement hi{} / 'a: / NOP / BRA 'a / End Statement
+accepted|1|NPrint 1 / End / x: NOP / Statement hi{} / BRA 'a / 'a: / NOP / End Statement
+accepted|1|NPrint 1 / End / x: 'a: NOP / Statement hi{} / BRA 'a / End Statement
+accepted|1|NPrint 1 / End / x: NOP / '1: NOP / BRA '1
+accepted|1|NPrint 1 / End / x: NOP / '32bit: NOP / BRA '32bit
+refused|ERR Constant not found|NPrint 1 / End / x: Dc.w 1 / MOVE.w x@(a5),d0
+refused|ERR Constant not found|NPrint 1 / End / x: Dc.w 1 / LEA x@(a5),a0
+accepted|1|NPrint 1 / End / CMPI.b #"z"+1,d0
+accepted|1|NPrint 1 / End / CMPI.b #1+"z",d0
+accepted|1|NPrint 1 / End / MOVE.l #"ILBM",d0
+accepted|1|NPrint 1 / End / MOVE.l #"a"*2,d0
+accepted|1|NPrint 1 / End / Dc.l "a"+1
+refused|ERR Syntax error!|NPrint 1 / End / MOVEM.l d0,-(sp)
+refused|ERR Illegal displacement!|NPrint 1 / End / BRA $100
+refused|ERR Illegal displacement!|NPrint 1 / End / BNE 0
+refused|ERR Illegal displacement!|NPrint 1 / End / BSR $1000
+refused|ERR Illegal displacement!|NPrint 1 / End / BRA 5
+refused|ERR Illegal displacement!|NPrint 1 / End / BRA.w $100
+refused|ERR Illegal assembler addressing mode|NPrint 1 / End / BEQ #5
+refused|ERR Illegal displacement!|NPrint 1 / End / DBRA d0,$100
+accepted|1|NPrint 1 / End / JMP $100
+accepted|1|NPrint 1 / End / JSR 5
+accepted|1|NPrint 1 / End / Statement hi{} / BRA x / End Statement / x: RTS
+accepted|1|NPrint 1 / End / MOVE.ld0,a1
+accepted|1|NPrint 1 / End / MOVE.wd0,d1
+accepted|1|NPrint 1 / End / EXT.ld0
+accepted|1|NPrint 1 / End / MOVE.l$4,a6
+accepted|1|NPrint 1 / End / MOVE.l#5,d0
+accepted|1|NPrint 1 / End / MOVE.lx,d0 / x: Dc.l 1
+accepted|1|NPrint 1 / End / MOVE.w(a0)+,d0
+accepted|1|NPrint 1 / End / MOVE.w-(a0),d0
+accepted|1|NPrint 1 / End / CLR.lx / x: Dc.l 1
+accepted|1|NPrint 1 / End / BNE.wx / x: NOP
+accepted|1|NPrint 1 / End / MOVEQ#0,d5
+accepted|1|NPrint 1 / End / LSR#6,d0
+refused|ERR Syntax error!|NPrint 1 / End / MOVE.w d0,4(a0,d1.wx)
+accepted|1|NPrint 1 / End / Dc.w5
+accepted|1|NPrint 1 / End / Dc.wx / x: NOP
+accepted|1|NPrint 1 / End / Dc.b"a"
+accepted|1|NPrint 1 / End / MOVE.wword,d0 / word: Dc.w 1
+refused|ERR Syntax error!|NPrint 1 / End / MOVE.xd0,d1
+accepted|1|NPrint 1 / End / MOVE.long,d0 / ong: Dc.w 1
+accepted|1|NPrint 1 / End / Ds.w5
+refused|ERR Constant not found ! Illegal constant expression ! Illegal constant expression ! Illegal constant expression ! Illegal constant expression|NPrint 1 / End / Ds.b#k / #k=1
+refused|ERR Syntax error!|NPrint 1 / End / Dc.l Null
+refused|ERR Syntax error!|NPrint 1 / End / MOVE.l ExecBase,a6
+refused|ERR Syntax error!|NPrint 1 / End / LEA Tags(pc),a0
+refused|ERR Return value needed for this function call|NPrint 1 / End / Tags: / Dc 1
+refused|ERR Return value needed for this function call ! Syntax error!|NPrint 1 / End / Tags: Dc 1 / LEA Tags(pc),a0
+accepted|5|width equ 5 / NPrint #width
+accepted|5|width EQU 5 / NPrint #width
+refused|ERR Constant not found|NPrint 1 / End / x: / MOVE.l x@(a5),d0
+accepted|1|NPrint 1 / End / x: / '1: / BRA '1
+accepted|1|NPrint 1 / End / x: / '32bit: / BRA '32bit
+refused|ERR Constant not found|NEWTYPE .t / x.w / End NEWTYPE / NPrint 1 / End / MOVE.l #SizeOf.t,d0
+accepted|1|NEWTYPE .t / x.w / y.w[2] / End NEWTYPE / NPrint 1 / End / MOVE.w .t\x(a0),.t\y[1](a1)
+refused|ERR Syntax error!|NPrint 1 / End / MOVE.l d0,1$
+accepted|5|x.l=5 / MOVE.l x@(a5),d0 / PutReg d0,y.l / NPrint y
+accepted|1|NPrint 1 / End / MOVE.l x@(a5),d0 / x.l=5
+refused|ERR Constant not found|NPrint 1 / End / MOVE.l nope@(a5),d0
+accepted|1|x.l=5 / NPrint 1 / End / MOVE.l #x@,d0
+accepted|1|x.l=5 / NPrint 1 / End / Dc.w x@
+accepted|1|x.l=5 / NPrint 1 / End / MOVE.l x@+4(a5),d0
+refused|ERR Constant not found|x.l=5 / NPrint 1 / End / MOVE.l X@(a5),d0
+refused|ERR Constant not found|x$="a" / NPrint 1 / End / MOVE.l x$@(a5),d0
+accepted|1|x$="a" / NPrint 1 / End / MOVE.l x@(a5),d0
+accepted|1|x.l=5 / Statement go{} / MOVE.l x@(a5),d0 / End Statement / NPrint 1
+refused|ERR Constant not found|Statement go{} / x.l=5 / MOVE.l x@(a4),d0 / End Statement / go{} / NPrint 1
+accepted|1|x.l=5 / Statement go{} / SHARED x / MOVE.l x@(a5),d0 / End Statement / go{} / NPrint 1
+accepted|1|Dim x.l(4) / NPrint 1 / End / MOVE.l x@(a5),d0
+accepted|1|NEWTYPE .t / a.w / End NEWTYPE / x.t\a=5 / NPrint 1 / End / MOVE.w x@(a5),d0
+accepted|0|x.l=5 / NPrint x@
+accepted|1|*x.l=5 / NPrint 1 / End / MOVE.l x@(a5),d0
+refused|ERR Syntax error!|x.l=5 / NPrint 1 / End / MOVE.l x@.w,d0
+refused|ERR Constant not found|x.l=5 / NPrint 1 / End / MOVE.l x.l@(a5),d0
+accepted|5|x SET 5 / NPrint #x
+accepted|6|x SET 5 / x SET 6 / NPrint #x
+accepted|6|x equ 5 / x equ 6 / NPrint #x
+missed|ERR Garbage at the end of line|y NPrint 1
+missed|ERR Garbage at the end of line ! Label not found|Goto y / NPrint 2 / y NPrint 1
+missed|ERR Garbage at the end of line|NPrint 1 / End / y RTS
+missed|ERR Garbage at the end of line|NPrint 1 / End / y Ds.b 4
+missed|ERR Garbage at the end of line ! Constant not found|NPrint 1 / End / BRA y / y NOP
+accepted|1|NPrint 1 / End / x: / 'l NOP / BRA 'l
+refused|ERR Can't convert types|NPrint 1 / End / x: / GetReg d0,x$
+refused|ERR Syntax error!|NPrint 1 / End / MOVE.w x.l,d0 / x: Dc 1
+refused|ERR Syntax error!|#k=5 / NPrint 1 / End / MOVE.w #k.w,d0
+refused|ERR Syntax error!|NPrint 1 / End / JSR x.w / x: RTS

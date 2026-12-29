@@ -191,6 +191,24 @@ views! {
     Binary = BINARY,
     /// An expression in brackets.
     Paren = PAREN,
+    /// An instruction of the 68000, such as `MOVE.w d0,(a0)+`.
+    Instruction = INSTRUCTION,
+    /// `Dc`, `Ds`, `Dcb`, `Even` and the like.
+    AssemblyData = ASSEMBLY_DATA,
+    /// `GetReg d0,x` or `PutReg d0,x`
+    RegisterStatement = REGISTER_STATEMENT,
+    /// The size of an instruction or of its operand, such as `.w`.
+    Size = SIZE,
+    /// A register, such as `d0`.
+    Register = REGISTER,
+    /// Registers such as `d0-d7/a0-a6`.
+    RegisterList = REGISTER_LIST,
+    /// `#5`
+    Immediate = IMMEDIATE,
+    /// An operand that a register points to, such as `(a0)+` or `4(a0,d0.w)`.
+    Indirect = INDIRECT,
+    /// An operand at an address, such as a label or `$100`.
+    Address = ADDRESS,
 }
 
 choices! {
@@ -274,8 +292,30 @@ choices! {
         Call,
         /// `NPrint a,b`
         Command,
+        /// `MOVE.w d0,(a0)+`
+        Instruction,
+        /// `Dc.w 1,2`
+        AssemblyData,
+        /// `GetReg d0,x` or `PutReg d0,x`
+        RegisterStatement,
         /// Anything that the parser does not read yet.
         Unsupported,
+    }
+}
+
+choices! {
+    /// What an instruction works on.
+    Operand {
+        /// `d0`
+        Register,
+        /// `d0-d7/a0-a6`
+        RegisterList,
+        /// `#5`
+        Immediate,
+        /// `(a0)+`
+        Indirect,
+        /// `label`
+        Address,
     }
 }
 
@@ -310,6 +350,8 @@ choices! {
         Binary,
         /// `(x)`
         Paren,
+        /// `name`, a label or a constant in assembly.
+        LabelName,
     }
 }
 
@@ -439,6 +481,13 @@ impl Variable {
     #[must_use]
     pub fn is_pointer(&self) -> bool {
         tokens(&self.0).any(|token| token.text() == "*")
+    }
+
+    /// Whether an `@` follows the name. In AmiBlitz 3, `total@` is not the variable's value
+    /// but its place in memory, counted from the address in `a5`.
+    #[must_use]
+    pub fn is_place(&self) -> bool {
+        tokens(&self.0).any(|token| token.kind() == kinds::AT)
     }
 
     /// The type, if it is written here.
@@ -632,6 +681,116 @@ impl Label {
     #[must_use]
     pub fn is_local(&self) -> bool {
         tokens(&self.0).any(|token| token.kind() == kinds::APOSTROPHE)
+    }
+}
+
+impl Instruction {
+    /// Its name, such as `MOVE`.
+    #[must_use]
+    pub fn name(&self) -> Option<SyntaxToken> {
+        tokens(&self.0).next()
+    }
+
+    /// Its size, if it has one.
+    #[must_use]
+    pub fn size(&self) -> Option<Size> {
+        children(&self.0).next()
+    }
+
+    /// What it works on: none, one or two.
+    pub fn operands(&self) -> impl Iterator<Item = Operand> + use<> {
+        children(&self.0)
+    }
+}
+
+impl AssemblyData {
+    /// `Dc`, `Ds`, `Dcb`, `Even` and the like.
+    #[must_use]
+    pub fn name(&self) -> Option<SyntaxToken> {
+        tokens(&self.0).next()
+    }
+
+    /// The size of each value, if it has one.
+    #[must_use]
+    pub fn size(&self) -> Option<Size> {
+        children(&self.0).next()
+    }
+
+    /// Its values.
+    pub fn values(&self) -> impl Iterator<Item = Expression> + use<> {
+        children(&self.0)
+    }
+}
+
+impl RegisterStatement {
+    /// `GetReg` or `PutReg`.
+    #[must_use]
+    pub fn name(&self) -> Option<SyntaxToken> {
+        tokens(&self.0).next()
+    }
+
+    /// The register.
+    #[must_use]
+    pub fn register(&self) -> Option<Register> {
+        children(&self.0).next()
+    }
+
+    /// The value that the register gets, or the variable that gets the register's value.
+    #[must_use]
+    pub fn value(&self) -> Option<Expression> {
+        children(&self.0).next()
+    }
+}
+
+impl Size {
+    /// Its letter, as the program has it.
+    #[must_use]
+    pub fn name(&self) -> Option<String> {
+        name(&self.0)
+    }
+}
+
+impl Register {
+    /// Its name, as the program has it.
+    #[must_use]
+    pub fn name(&self) -> Option<SyntaxToken> {
+        tokens(&self.0).next()
+    }
+}
+
+impl RegisterList {
+    /// Each register that it names. `d0-d2` names two.
+    pub fn registers(&self) -> impl Iterator<Item = Register> + use<> {
+        children(&self.0)
+    }
+}
+
+impl Immediate {
+    /// The value after `#`.
+    #[must_use]
+    pub fn value(&self) -> Option<Expression> {
+        children(&self.0).next()
+    }
+}
+
+impl Indirect {
+    /// The value before the brackets, as in `4(a0)`.
+    #[must_use]
+    pub fn offset(&self) -> Option<Expression> {
+        children(&self.0).next()
+    }
+
+    /// The registers in the brackets: the base, then the index if there is one.
+    pub fn registers(&self) -> impl Iterator<Item = Register> + use<> {
+        children(&self.0)
+    }
+}
+
+impl Address {
+    /// The label or the number.
+    #[must_use]
+    pub fn value(&self) -> Option<Expression> {
+        children(&self.0).next()
     }
 }
 
@@ -847,10 +1006,14 @@ fn label_name(node: &SyntaxNode) -> Option<String> {
     Some(parts.map(|token| token.text().to_owned()).collect())
 }
 
-/// A constant's name among the node's own tokens. It can start with a digit.
+/// A constant's name among the node's own tokens. It can start with a digit. `width equ 320`
+/// makes one without a `#`.
 fn constant_name(node: &SyntaxNode) -> String {
-    tokens(node)
-        .skip(1)
+    let mut parts = tokens(node).peekable();
+    let has_hash = parts.next_if(|token| token.kind() == kinds::HASH).is_some();
+    let count = if has_hash { usize::MAX } else { 1 };
+    parts
+        .take(count)
         .filter(|token| token.kind() != kinds::AT)
         .take_while(|token| token.kind() != kinds::OPERATOR)
         .map(|token| token.text().to_owned())

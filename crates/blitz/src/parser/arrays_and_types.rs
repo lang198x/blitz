@@ -20,7 +20,7 @@ use lang198x_syntax::DiagnosticKind;
 
 use super::held::{Held, Item, Items};
 use super::{Parser, Skip};
-use crate::Profile;
+use crate::{Profile, kinds};
 
 /// The arrays and the types that have been made so far.
 #[derive(Debug, Default)]
@@ -203,10 +203,21 @@ impl Parser<'_> {
     pub(super) fn path(&mut self) -> Result<(), Skip> {
         let before = self.made.missing.len();
         self.holding.is_text = true;
-        let result = self.expression();
+        let is_variable = matches!(self.peek(0), Some(kinds::IDENT)) || self.at_operator("*");
+        let pointer = if self.at_operator("*") { "*" } else { "" };
+        let place = pointer.len();
+        let is_plain = is_variable && self.peek(place + 1) != Some(kinds::L_PAREN);
+        let variable = is_plain.then(|| format!("{pointer}{}", self.peek_text(place)));
+        let result = if is_variable {
+            self.variable_or_command().map(|found| found.type_of)
+        } else {
+            self.expression().map(|_| None)
+        };
         self.holding.is_text = false;
         self.made.missing.truncate(before);
-        result.map(|_| ())
+        let holds = result?;
+        self.set_path(variable, holds);
+        Ok(())
     }
 
     /// Notes a type. Both versions refuse to make one twice.
@@ -217,6 +228,11 @@ impl Parser<'_> {
         if before.is_some_and(|before| !before && !optional) {
             self.invalid(at, "this type is already in use");
         }
+    }
+
+    /// Whether the program makes this type, or Blitz has it.
+    pub(super) fn has_type(&self, name: &str) -> bool {
+        self.made.types.contains_key(name)
     }
 
     /// Notes one item of a type. Both versions refuse two with one name.

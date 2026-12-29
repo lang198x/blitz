@@ -21,12 +21,14 @@ use held::Holding;
 use names::Names;
 
 mod arrays_and_types;
+mod assembly;
 mod blocks;
 mod command;
 mod declaration;
 mod expression;
 mod held;
 mod names;
+mod numbers;
 mod statement;
 mod structure;
 mod variable;
@@ -70,7 +72,7 @@ pub(crate) fn read(text: &str, profile: Profile, tokens: Vec<Token>) -> Result<P
         tree: TreeBuilder::new(text),
         diagnostics: Vec::new(),
         depth: 0,
-        constant: false,
+        constants: Constants::NotNeeded,
         blocks: Blocks::default(),
         choices: Vec::new(),
         uneven_choice: false,
@@ -118,10 +120,51 @@ struct Skip;
 /// What a value holds, as far as the parser can tell from the program's text.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Type {
+    /// A number, which could be a whole one.
     Number,
+    /// A number of type `.f` or `.d`. An operator that works on bits does not take one.
+    Fraction,
+    /// A number of type `.l` in Blitz Basic 2, which can be given a string's address.
+    Long,
+    /// Whether two values compare as they should.
+    Truth,
     Text,
-    /// A name without a type, or a value from a function. Nothing is checked.
+    /// A number, unless a file that includes this one gives the variable another type.
+    Assumed,
+    /// All of a `NEWTYPE`, and not one of its items.
+    Record,
+    /// Anything. Nothing is checked.
     Unknown,
+}
+
+impl Type {
+    /// What a sum of this and another number is.
+    const fn with(self, other: Self) -> Self {
+        match (self, other) {
+            (Self::Fraction, _) | (_, Self::Fraction) => Self::Fraction,
+            _ => Self::Number,
+        }
+    }
+
+    const fn is_number(self) -> bool {
+        matches!(
+            self,
+            Self::Number | Self::Fraction | Self::Long | Self::Truth
+        )
+    }
+}
+
+/// Which values an expression can have in it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Constants {
+    /// Any value that the program can work out.
+    NotNeeded,
+    /// Only what the compiler can work out: whole numbers and constants.
+    Needed,
+    /// What the assembler can work out for an operand. A name is a label or a constant.
+    Assembly,
+    /// The same for `Dc`, with whether its numbers can have a point.
+    Data { has_point: bool },
 }
 
 struct Parser<'t> {
@@ -135,8 +178,8 @@ struct Parser<'t> {
     tree: TreeBuilder<'t>,
     diagnostics: Vec<Diagnostic>,
     depth: usize,
-    /// Whether only constants can be used here.
-    constant: bool,
+    /// Which values can be used here.
+    constants: Constants,
     names: Names,
     made: Made,
     holding: Holding,

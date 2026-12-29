@@ -5,7 +5,7 @@ use std::ops::Range;
 use lang198x_syntax::SyntaxKind;
 
 use super::arrays_and_types::Missing;
-use super::held::Held;
+use super::held::{Held, TypeOf};
 use super::{Parser, Skip, Type};
 use crate::kinds;
 
@@ -18,6 +18,8 @@ pub(super) struct Variable {
     pub(super) missing: Option<Missing>,
     /// An array with empty brackets, which only a list can have in some places.
     pub(super) empty: Option<(Held, Range<usize>)>,
+    /// Its type, if that is known.
+    pub(super) type_of: Option<TypeOf>,
 }
 
 impl Parser<'_> {
@@ -41,6 +43,7 @@ impl Parser<'_> {
             has_neighbours: false,
             missing: None,
             empty: None,
+            type_of: None,
         };
         let mut inside = None;
         if !self.at(kinds::BACKSLASH) {
@@ -68,9 +71,11 @@ impl Parser<'_> {
             } else {
                 inside = self.use_variable(from..self.last_end());
             }
+            found.holds = self.holds(inside.as_ref(), found.holds);
+        } else {
+            inside = self.path_type();
         }
         while self.at(kinds::BACKSLASH) {
-            found.holds = Type::Unknown;
             found.has_neighbours = true;
             if let Some(missing) = &mut found.missing {
                 missing.must_be_an_array();
@@ -97,7 +102,9 @@ impl Parser<'_> {
                 found.has_neighbours = !(has_place && parser.is_blitz_basic_2());
                 Ok(parser.use_item(holds, at, has_place))
             })?;
+            found.holds = self.holds(inside.as_ref(), Type::Unknown);
         }
+        found.type_of = inside;
         Ok(found)
     }
 
@@ -117,6 +124,7 @@ impl Parser<'_> {
         let pointer = if is_pointer { "*" } else { "" };
         self.last_name = format!("{pointer}{}", &self.text[name_at..self.last_end()]);
         self.last_type = None;
+        self.note_name(false);
         let holds = if has_dollar {
             self.last_type = Some("s".to_owned());
             Type::Text
@@ -130,6 +138,25 @@ impl Parser<'_> {
         };
         // What a pointer holds is an address, whatever its type.
         Ok(if is_pointer { Type::Unknown } else { holds })
+    }
+
+    /// Whether `total@` comes next. In AmiBlitz 3, that is how far a variable of the main
+    /// program is from the address in `a5`, as in `MOVE.l total@(a5),d0`.
+    pub(super) fn is_place_of_a_variable(&self) -> bool {
+        let after = self.ahead(0) + self.name_length();
+        !self.is_blitz_basic_2()
+            && !self.peek_text(0).ends_with('$')
+            && self.tokens.get(after).map(|token| token.kind()) == Some(kinds::AT)
+    }
+
+    pub(super) fn place_of_a_variable(&mut self) -> Result<Type, Skip> {
+        self.node(kinds::VARIABLE, |parser| {
+            let at = parser.here().start;
+            parser.name("the name of a variable is missing")?;
+            parser.note_place(at..parser.last_end());
+            parser.bump();
+            Ok(Type::Number)
+        })
     }
 
     /// How many tokens the name that comes next has.
@@ -187,9 +214,9 @@ impl Parser<'_> {
         self.node(kinds::TYPE_NAME, |parser| {
             parser.expect(kinds::DOT, "a type is missing")?;
             let holds = match parser.peek_text(0) {
-                // A string gives its address to one of these in Blitz Basic 2.
-                "l" if parser.is_blitz_basic_2() => Type::Unknown,
-                "b" | "w" | "l" | "q" | "f" | "d" => Type::Number,
+                "l" if parser.is_blitz_basic_2() => Type::Long,
+                "b" | "w" | "l" | "q" => Type::Number,
+                "f" | "d" => Type::Fraction,
                 "s" => Type::Text,
                 _ => Type::Unknown,
             };
