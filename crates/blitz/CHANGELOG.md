@@ -10,11 +10,15 @@ All notable changes to `lang198x-blitz` are recorded here. The format is based o
 
 ### Added
 
-- read programs that Blitz Basic 2 saved
+- `SavedProgram` reads a program that Blitz Basic 2 saved. It keeps the commands that the
+  file holds, and `file_offset` says where each report is in the file.
 
 ### Fixed
 
-- correct what the recorded trials printed
+- The recorded trials have the right output for 41 programs with procedures in Blitz Basic
+  2.10, and no longer have compiler logs in 11 records of AmiBlitz 3. No verdict changed.
+- The documentation of `Profile` no longer says that Blitz Basic 2.10's grammar and commands
+  are not read.
 
 ## [0.1.5](https://github.com/lang198x/blitz/compare/lang198x-blitz-v0.1.4...lang198x-blitz-v0.1.5) - 2026-12-28
 
