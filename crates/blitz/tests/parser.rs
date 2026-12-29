@@ -117,7 +117,7 @@ fn values_have_views() {
         ("?here", "LabelAddress"),
         ("(.w)-5", "Cast"),
     ] {
-        let before = "Function area{@w,@h}\nEnd Function\nhere:\n";
+        let before = "Dim a(9,9),list(9)\nNEWTYPE .ship\nx.w\nEnd NEWTYPE\nFunction area{@w,@h}\nEnd Function\nhere:\n";
         let all = statements(&format!("{before}x={source}\n"));
         let [.., Statement::Assignment(one)] = &all[..] else {
             panic!("{source}")
@@ -133,8 +133,8 @@ fn values_have_views() {
 
 #[test]
 fn an_assignment_has_a_target_and_values() {
-    let all = statements("Let a.w=5\n\nship\\x=1,2,3\na+1\nb\\x+1,2\nc(1)/2+5:x.w\n");
-    let shown: Vec<_> = all
+    let all = statements("Dim c(3)\nLet a.w=5\n\nship\\x=1,2,3\na+1\nb\\x+1,2\nc(1)/2+5:x.w\n");
+    let shown: Vec<_> = all[1..]
         .iter()
         .map(|one| match one {
             Statement::Assignment(one) => {

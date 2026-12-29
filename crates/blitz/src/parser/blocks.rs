@@ -216,6 +216,7 @@ impl Parser<'_> {
         if self.blocks.procedure.replace((kind, at.clone())).is_some() {
             self.unpaired(at, "a Statement or a Function is still open here");
         }
+        self.made.enter_procedure();
     }
 
     /// Closes a `Statement` or a `Function`. AmiBlitz 3 lets the end of either close the

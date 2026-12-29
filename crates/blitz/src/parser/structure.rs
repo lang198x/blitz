@@ -485,8 +485,11 @@ impl Parser<'_> {
             parser.bump();
             loop {
                 let start = parser.checkpoint();
+                let from = parser.here().start;
                 parser.node(kinds::VARIABLE, Self::typed_name)?;
                 if parser.at(kinds::L_PAREN) {
+                    let name_at = from..parser.last_end();
+                    parser.share_array(name_at);
                     parser.node_at(start, kinds::ARRAY_ITEM, |parser| {
                         parser.any_arguments(kinds::R_PAREN)
                     })?;

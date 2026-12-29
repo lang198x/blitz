@@ -248,7 +248,14 @@ impl Parser<'_> {
         }
         let start = self.checkpoint();
         let from = self.here().start;
-        let target = self.variable()?;
+        let mut target = self.variable_or_command()?;
+        if let Some(mut missing) = target.missing.take() {
+            // `Frob(1)` on its own could be a command, but `Frob(1)=2` could not.
+            if !self.at_statement_end() || has_let {
+                missing.must_be_an_array();
+            }
+            self.note_missing(missing);
+        }
         if self.at_statement_end() && checked {
             self.node_at(whole, kinds::DECLARATION, |_| ());
             return Ok(());

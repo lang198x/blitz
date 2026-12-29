@@ -23,11 +23,15 @@ it.
 - `parse` also checks the program as a whole: that each block has both its ends, that each
   label is there once, and that a procedure comes before its calls and gets the right
   values.
+- `parse` checks that each array and each type is made earlier in the text, that a procedure
+  has `SHARED` for the arrays that it uses, and that no type is made twice.
 - `parse` checks each command and function too: how many values it has, which must be
   strings, arrays or variables, and whether it can be a statement or give a value.
 - `Profile::command` gives what is known of a command: each way to give it values, the
   types, what it gives, and AmiBlitz 3's own line of help. An editor can use it for
   completion and hints.
+- `value_at` says which command and which value a place in the text is in, for hints as
+  someone types. The line can be half finished.
 - `Profile::word` looks up a word. It knows all 4,652 that AmiBlitz 3.15.0 has with the
   libraries that are installed with it, and says which library each comes from.
 
@@ -117,7 +121,13 @@ compiler does the same.
 - **Macros are not expanded, and other files are not opened.** If either could hold what is
   missing, `parse` says "unknown".
 - **Both parts of a `CNIF` are read.** AmiBlitz 3 ignores the part that it leaves out, so it
-  accepts mistakes there that `parse` reports.
+  accepts mistakes there that `parse` reports. An array or a type that is missing there is
+  only "unknown".
+- **A type that the program never makes is "unknown".** AmiBlitz 3 and Blitz Basic 2.10 can
+  load types from a resident file, and a file that includes this one can have it. A type
+  that is made too late is invalid.
+- **`Frob(1)` is "unknown" as a value** if there is no `Dim Frob()`. It could be a function
+  from a library that we do not have. `Frob(1)=2` is invalid.
 - **Assembly is not checked.** That includes the instructions of the floating-point unit and
   the PowerPC, and `Dc`, `GetReg` and the like.
 - **Options are not known.** AmiBlitz 3 can require each variable to be declared, and can let
@@ -138,24 +148,25 @@ compiler does the same.
   [nitrologic/blitz2](https://github.com/nitrologic/blitz2), splits them again, and checks
   that we find every command that has a name. We also find some that the files do not hold,
   mostly names such as `date$` that are commands in 2.10.
-- **Against Blitz Basic 2.10's own compiler.** We compiled and ran 1,509 small programs in
+- **Against Blitz Basic 2.10's own compiler.** We compiled and ran 1,638 small programs in
   its editor. [`trials-2.10.txt`](crates/blitz/tests/trials-2.10.txt) records them. `parse`
-  accepts 771 of the 772 that it accepted, and misses 112 of the 737 that it refused. The
-  other one has a mistake in a part that `CNIF` leaves out.
+  accepts 818 of the 819 that it accepted. Of the 819 that it refused, it calls 665
+  invalid, 84 have something "unknown", and it misses 70. The accepted one that we refuse has a mistake in a part that `CNIF` leaves out.
 - **Nothing is lost.** CI splits every text program that comes with AmiBlitz 3, and
   checks that no byte is missing.
-- **Against AmiBlitz 3 itself.** We compiled and ran 857 small programs in AmiBlitz 3.15.0,
+- **Against AmiBlitz 3 itself.** We compiled and ran 995 small programs in AmiBlitz 3.15.0,
   in the Emu198x emulator. [`trials.txt`](crates/blitz/tests/trials.txt) records what
-  each one did, and a test compares it with what `parse` says. It accepts 433 of the 436
+  each one did, and a test compares it with what `parse` says. It accepts 486 of the 489
   that AmiBlitz 3 accepted. One of the others has a mistake in a part that `CNIF` leaves
-  out, and two use a number as a variable. It misses 67 of the 421 that AmiBlitz 3 refused.
+  out, and two use a number as a variable. Of the 506 that AmiBlitz 3 refused, it
+  calls 395 invalid, 61 have something "unknown", and it misses 50.
 - **Against real programs.** `parse` calls something invalid in 82 of the 1,096 programs
   that come with AmiBlitz 3. Most of those are C headers that were never fully converted.
-  It does so in 8 of the 239 public Blitz Basic 2 programs, read as saved. Those we looked
+  It does so in 9 of the 239 public Blitz Basic 2 programs, read as saved. Those we looked
   into use an older version's syntax or have a mistake that 2.10 refuses too.
 
-`parse` does not check whether a name, a type or an array exists, or whether a number is
-too big.
+`parse` does not check whether a variable or an item of a type exists, whether an array has
+the right type or number of sizes, or whether a number is too big.
 
 ## Licence
 

@@ -337,7 +337,7 @@ impl<'t> Parser<'t> {
             }
             "*" => {
                 self.only_constants()?;
-                self.variable().map(|found| found.holds)
+                self.value_of_a_variable()
             }
             _ => Err(self.unexpected("a value is missing")),
         }
@@ -373,9 +373,17 @@ impl<'t> Parser<'t> {
                 Err(self.unexpected("a value cannot start with _ in Blitz Basic 2"))
             }
             Some(kinds::IDENT) if self.is_call() => self.call(true),
-            Some(kinds::IDENT | kinds::BACKSLASH) => self.variable().map(|found| found.holds),
+            Some(kinds::IDENT | kinds::BACKSLASH) => self.value_of_a_variable(),
             _ => Err(self.unexpected("a value is missing")),
         }
+    }
+
+    fn value_of_a_variable(&mut self) -> Result<Type, Skip> {
+        let found = self.variable_or_command()?;
+        if let Some(missing) = found.missing {
+            self.note_missing(missing);
+        }
+        Ok(found.holds)
     }
 
     /// Reads a value that starts with one of Blitz's words.

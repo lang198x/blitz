@@ -23,7 +23,8 @@
 //! [`ast`] has a typed view of each. Blocks can overlap in Blitz, so the tree has no node for a whole block:
 //! each `If`, `Next` or `End Select` is a statement of its own.
 //!
-//! [`Profile::command`] says what a command takes and gives.
+//! [`Profile::command`] says what a command takes and gives. [`value_at`] says which command
+//! and which value a place in the text is in, for an editor's hints.
 //!
 //! [`SavedProgram`] reads a program that Blitz Basic 2 saved with a number for each command,
 //! and says where each place in its listing is in the file.
@@ -38,6 +39,7 @@ mod lexer;
 mod parser;
 mod profile;
 mod saved;
+mod value_at;
 mod words;
 
 pub use commands::{Command, Form, Value, ValueType};
@@ -45,4 +47,5 @@ pub use lexer::{Token, lex};
 pub use parser::{ParseError, parse};
 pub use profile::Profile;
 pub use saved::SavedProgram;
+pub use value_at::{ValueAt, value_at};
 pub use words::Word;

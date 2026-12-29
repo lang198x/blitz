@@ -191,7 +191,7 @@ impl Parser<'_> {
                 Ok(())
             },
             "ClrInt" | "OPTIMIZE" => Self::constant_expression,
-            "USEPATH" | "USEPATH2" => |parser: &mut Self| parser.expression().map(|_| ()),
+            "USEPATH" | "USEPATH2" => Self::path,
             "Free" | "Use" => |parser: &mut Self| {
                 parser.object()?;
                 parser.number()
