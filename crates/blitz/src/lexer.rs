@@ -51,6 +51,11 @@ pub fn lex(text: &str, profile: Profile) -> Vec<Token> {
     } else {
         Vec::new()
     };
+    split(text, profile, places)
+}
+
+/// Splits a program whose words are known already. AmiBlitz 3 finds its own.
+pub(crate) fn split(text: &str, profile: Profile, places: Vec<(Range<usize>, Word)>) -> Vec<Token> {
     let mut lexer = Lexer {
         text,
         profile,
@@ -78,7 +83,8 @@ struct Lexer<'t> {
     /// Whether this line has had a `;`. Blitz looks for no words after one, even where
     /// `:@` ends the comment.
     after_a_comment: bool,
-    /// The words that Blitz Basic 2's editor finds, and where. Empty for AmiBlitz 3.
+    /// The words that Blitz Basic 2's editor finds or that its file holds, and where. Empty
+    /// for AmiBlitz 3.
     places: Peekable<IntoIter<(Range<usize>, Word)>>,
 }
 

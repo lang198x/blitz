@@ -2,8 +2,9 @@
 //!
 //! The rules come from `compile_term` in AmiBlitz 3's compiler, and each was tried in
 //! AmiBlitz 3.15.0. Blitz Basic 2.10 has nearly the same grammar. What it does differently
-//! was tried in Blitz Basic 2.10, and stands beside each rule. The parser reads the parts listed in the crate's documentation. It
-//! reports every other statement as unsupported, and goes on after it.
+//! was tried in Blitz Basic 2.10, and stands beside each rule. The parser reads the parts
+//! listed in the crate's documentation. It reports every other statement as unsupported, and
+//! goes on after it.
 
 use std::{error::Error, fmt, ops::Range};
 
@@ -47,7 +48,11 @@ const MAX_DEPTH: usize = 128;
 ///
 /// Returns an error if the text is 4 GiB or longer.
 pub fn parse(text: &str, profile: Profile) -> Result<Parse, ParseError> {
-    let tokens = lex(text, profile);
+    read(text, profile, lex(text, profile))
+}
+
+/// Reads a program that is split into tokens already.
+pub(crate) fn read(text: &str, profile: Profile, tokens: Vec<Token>) -> Result<Parse, ParseError> {
     let mut parser = Parser {
         text,
         ignored: ignored(&tokens, !profile.is_blitz_basic_2()),

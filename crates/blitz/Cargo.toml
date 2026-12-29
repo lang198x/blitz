@@ -1,6 +1,6 @@
 [package]
 name = "lang198x-blitz"
-description = "Reads Blitz Basic source for Lang198x: AmiBlitz 3, and the words of Blitz Basic 2."
+description = "Reads Blitz Basic source for Lang198x: AmiBlitz 3 and Blitz Basic 2."
 version = "0.1.5"
 edition.workspace = true
 license.workspace = true
