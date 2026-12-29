@@ -463,7 +463,9 @@ impl Parser<'_> {
         loop {
             is_optional |= self.eat(kinds::AT);
             let at = self.here();
+            let start = self.here().start;
             let takes = self.node(kinds::VARIABLE, Self::typed_name)?;
+            self.use_variable(start..self.last_end());
             found.takes.push(takes);
             // Blitz Basic 2.10 reads the `@`, but still needs the value.
             found.needed += usize::from(!is_optional || self.is_blitz_basic_2());
@@ -493,6 +495,8 @@ impl Parser<'_> {
                     parser.node_at(start, kinds::ARRAY_ITEM, |parser| {
                         parser.any_arguments(kinds::R_PAREN)
                     })?;
+                } else {
+                    parser.share_variable(from..parser.last_end());
                 }
                 if !parser.eat(kinds::COMMA) {
                     return Ok(After::End);

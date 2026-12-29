@@ -217,7 +217,11 @@ impl Parser<'_> {
             if parser.at_word("Else") {
                 parser.bump();
             }
+            let has_variables = parser.at_word("PutReg") || parser.at_word("GetReg");
             while !parser.at_statement_end() {
+                if has_variables {
+                    parser.note_type();
+                }
                 parser.bump();
             }
         });
@@ -255,6 +259,11 @@ impl Parser<'_> {
                 missing.must_be_an_array();
             }
             self.note_missing(missing);
+        }
+        if let Some((held, at)) = target.empty.take()
+            && !self.at_statement_end()
+        {
+            self.check_list(&held, at);
         }
         if self.at_statement_end() && checked {
             self.node_at(whole, kinds::DECLARATION, |_| ());

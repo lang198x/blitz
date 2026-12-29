@@ -217,6 +217,7 @@ impl Parser<'_> {
             self.unpaired(at, "a Statement or a Function is still open here");
         }
         self.made.enter_procedure();
+        self.holding.enter_procedure();
     }
 
     /// Closes a `Statement` or a `Function`. AmiBlitz 3 lets the end of either close the

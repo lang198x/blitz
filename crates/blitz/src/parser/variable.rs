@@ -5,6 +5,7 @@ use std::ops::Range;
 use lang198x_syntax::SyntaxKind;
 
 use super::arrays_and_types::Missing;
+use super::held::Held;
 use super::{Parser, Skip, Type};
 use crate::kinds;
 
@@ -15,6 +16,8 @@ pub(super) struct Variable {
     pub(super) has_neighbours: bool,
     /// An array that is not made before this.
     pub(super) missing: Option<Missing>,
+    /// An array with empty brackets, which only a list can have in some places.
+    pub(super) empty: Option<(Held, Range<usize>)>,
 }
 
 impl Parser<'_> {
@@ -37,17 +40,33 @@ impl Parser<'_> {
             holds: Type::Unknown,
             has_neighbours: false,
             missing: None,
+            empty: None,
         };
+        let mut inside = None;
         if !self.at(kinds::BACKSLASH) {
             let from = self.here().start;
             found.holds = self.node(kinds::VARIABLE, Self::typed_name)?;
             if self.at(kinds::L_PAREN) {
                 found.has_neighbours = !self.is_blitz_basic_2();
-                found.missing = self.missing_array(from..self.last_end());
+                let at = from..self.last_end();
+                found.missing = self.missing_array(at.clone());
+                let held = self.array();
+                if let Some(held) = &held {
+                    inside = self.use_array(held, at.clone());
+                }
                 // A list has empty brackets.
-                self.node_at(start, kinds::ARRAY_ITEM, |parser| {
+                let places = self.node_at(start, kinds::ARRAY_ITEM, |parser| {
                     parser.any_arguments(kinds::R_PAREN)
                 })?;
+                if let Some(held) = held {
+                    if places == 0 {
+                        found.empty = Some((held, at));
+                    } else {
+                        self.check_places(&held, places, at);
+                    }
+                }
+            } else {
+                inside = self.use_variable(from..self.last_end());
             }
         }
         while self.at(kinds::BACKSLASH) {
@@ -56,21 +75,27 @@ impl Parser<'_> {
             if let Some(missing) = &mut found.missing {
                 missing.must_be_an_array();
             }
-            self.node_at(start, kinds::FIELD, |parser| {
+            if let Some((held, at)) = found.empty.take() {
+                self.check_list(&held, at);
+            }
+            let holds = inside.take();
+            inside = self.node_at(start, kinds::FIELD, |parser| {
                 parser.bump();
                 // `\\x` uses the second path, from `USEPATH2`.
                 if parser.touches(kinds::BACKSLASH) {
                     parser.not_in_blitz_basic_2("Blitz Basic 2 has only one path")?;
                     parser.bump();
                 }
+                let from = parser.here().start;
                 parser.plain_name("the name of an item is missing")?;
+                let at = from..parser.last_end();
                 let has_place = parser.eat(kinds::L_BRACK);
                 if has_place {
                     parser.expression()?;
                     parser.expect(kinds::R_BRACK, "] is missing")?;
                 }
                 found.has_neighbours = !(has_place && parser.is_blitz_basic_2());
-                Ok(())
+                Ok(parser.use_item(holds, at, has_place))
             })?;
         }
         Ok(found)
@@ -91,10 +116,13 @@ impl Parser<'_> {
         }
         let pointer = if is_pointer { "*" } else { "" };
         self.last_name = format!("{pointer}{}", &self.text[name_at..self.last_end()]);
+        self.last_type = None;
         let holds = if has_dollar {
+            self.last_type = Some("s".to_owned());
             Type::Text
         } else if self.at(kinds::DOT) {
             let (holds, at) = self.new_type_name()?;
+            self.last_type = Some(self.text[at.clone()].to_owned());
             self.check_type(at, is_pointer);
             holds
         } else {
@@ -171,8 +199,8 @@ impl Parser<'_> {
         })
     }
 
-    /// Reads values in brackets, which can be empty.
-    pub(super) fn any_arguments(&mut self, end: SyntaxKind) -> Result<(), Skip> {
+    /// Reads values in brackets, which can be empty, and counts them.
+    pub(super) fn any_arguments(&mut self, end: SyntaxKind) -> Result<usize, Skip> {
         if self.peek(1) != Some(end) {
             return self.arguments(end);
         }
@@ -180,19 +208,21 @@ impl Parser<'_> {
             parser.bump();
             parser.bump();
         });
-        Ok(())
+        Ok(0)
     }
 
-    /// Reads one value or more in brackets, up to `end`.
-    pub(super) fn arguments(&mut self, end: SyntaxKind) -> Result<(), Skip> {
+    /// Reads one value or more in brackets, up to `end`, and counts them.
+    pub(super) fn arguments(&mut self, end: SyntaxKind) -> Result<usize, Skip> {
         self.node(kinds::ARGUMENTS, |parser| {
             parser.bump();
-            loop {
+            for count in 1.. {
                 parser.expression()?;
                 if !parser.eat(kinds::COMMA) {
-                    return parser.expect(end, "a comma or the closing bracket is missing");
+                    parser.expect(end, "a comma or the closing bracket is missing")?;
+                    return Ok(count);
                 }
             }
+            Err(Skip)
         })
     }
 }
