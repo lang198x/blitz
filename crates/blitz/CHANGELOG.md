@@ -6,6 +6,12 @@ All notable changes to `lang198x-blitz` are recorded here. The format is based o
 
 ## [Unreleased]
 
+## [0.1.7](https://github.com/lang198x/blitz/compare/lang198x-blitz-v0.1.6...lang198x-blitz-v0.1.7) - 2026-12-29
+
+### Added
+
+- report missing arrays and types, and find the value at a place
+
 ## [0.1.6](https://github.com/lang198x/blitz/compare/lang198x-blitz-v0.1.5...lang198x-blitz-v0.1.6) - 2026-12-29
 
 ### Added
