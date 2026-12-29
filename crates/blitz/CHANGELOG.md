@@ -6,6 +6,12 @@ All notable changes to `lang198x-blitz` are recorded here. The format is based o
 
 ## [Unreleased]
 
+## [0.1.9](https://github.com/lang198x/blitz/compare/lang198x-blitz-v0.1.8...lang198x-blitz-v0.1.9) - 2026-12-29
+
+### Added
+
+- check assembly, constants, numbers and the types of values
+
 ## [0.1.8](https://github.com/lang198x/blitz/compare/lang198x-blitz-v0.1.7...lang198x-blitz-v0.1.8) - 2026-12-29
 
 ### Added
