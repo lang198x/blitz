@@ -25,7 +25,10 @@
 //!
 //! [`Profile::command`] says what a command takes and gives.
 //!
-//! Source arrives as text. Blitz reads bytes, so decode a file with
+//! [`SavedProgram`] reads a program that Blitz Basic 2 saved with a number for each command,
+//! and says where each place in its listing is in the file.
+//!
+//! Any other source arrives as text. Blitz reads bytes, so decode a file with
 //! [`lang198x_syntax::decode`] and [`Latin1`](lang198x_syntax::CharSet::Latin1) first.
 
 pub mod ast;
@@ -34,10 +37,12 @@ pub mod kinds;
 mod lexer;
 mod parser;
 mod profile;
+mod saved;
 mod words;
 
 pub use commands::{Command, Form, Value, ValueType};
 pub use lexer::{Token, lex};
 pub use parser::{ParseError, parse};
 pub use profile::Profile;
+pub use saved::SavedProgram;
 pub use words::Word;

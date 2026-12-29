@@ -58,8 +58,32 @@ differences in version 2.10:
 - **Text in `Data$` without quotes goes on to the next comma,** even past a colon.
 - **`SHARED` only works in a procedure.**
 
+**Programs that call their own procedures may need `RunErrsOff` first.** On our copies of
+version 2.10, the debugger file `defaultdbug` is older than the debug library, and has no
+part for procedures. With the debugger on, a program stops at its first call.
+
 `Profile::command` has no line of help for this version. A listing shows a command that has
 no name as its number, such as `?$9B01?`, and `parse` says "unknown" for it.
+
+### Saved programs
+
+Blitz Basic 2 saves a program with a number for each command. `SavedProgram` reads such a
+file directly:
+
+```rust
+use lang198x_blitz::SavedProgram;
+
+let bytes = std::fs::read("Example.bb2")?;
+let program = SavedProgram::new(&bytes);
+for problem in program.parse()?.diagnostics() {
+    let at = program.file_offset(problem.range().start());
+    println!("byte {at:?}: {}", problem.message());
+}
+```
+
+The file says which words are commands. So a program from before version 2.10 can use a
+name such as `date$`, though that is a command when it is typed into 2.10. The original
+compiler does the same.
 
 ## What the reports mean
 
@@ -117,8 +141,7 @@ no name as its number, such as `?$9B01?`, and `parse` says "unknown" for it.
 - **Against Blitz Basic 2.10's own compiler.** We compiled and ran 1,509 small programs in
   its editor. [`trials-2.10.txt`](crates/blitz/tests/trials-2.10.txt) records them. `parse`
   accepts 771 of the 772 that it accepted, and misses 112 of the 737 that it refused. The
-  other one has a mistake in a part that `CNIF` leaves out. Calls of a program's own
-  procedures did not come back in the emulator, so we only know that they compile.
+  other one has a mistake in a part that `CNIF` leaves out.
 - **Nothing is lost.** CI splits every text program that comes with AmiBlitz 3, and
   checks that no byte is missing.
 - **Against AmiBlitz 3 itself.** We compiled and ran 857 small programs in AmiBlitz 3.15.0,
@@ -128,8 +151,8 @@ no name as its number, such as `?$9B01?`, and `parse` says "unknown" for it.
   out, and two use a number as a variable. It misses 67 of the 421 that AmiBlitz 3 refused.
 - **Against real programs.** `parse` calls something invalid in 82 of the 1,096 programs
   that come with AmiBlitz 3. Most of those are C headers that were never fully converted.
-  It does so in 21 of the 239 public Blitz Basic 2 programs, mostly because an older
-  program uses a name that is a command in 2.10.
+  It does so in 8 of the 239 public Blitz Basic 2 programs, read as saved. Those we looked
+  into use an older version's syntax or have a mistake that 2.10 refuses too.
 
 `parse` does not check whether a name, a type or an array exists, or whether a number is
 too big.

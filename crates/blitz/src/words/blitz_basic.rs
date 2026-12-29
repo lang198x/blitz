@@ -45,6 +45,16 @@ fn by_letter() -> &'static HashMap<u8, Vec<Word>> {
     })
 }
 
+/// The word with this number.
+pub(crate) fn numbered(number: u16) -> Option<Word> {
+    let command = Version::BlitzBasic2_10.command(number)?;
+    Some(Word {
+        name: command.name(),
+        number,
+        library: None,
+    })
+}
+
 /// Finds a word. Capital letters do not matter.
 pub(crate) fn find(name: &str) -> Option<Word> {
     let first = name.bytes().next()?.to_ascii_lowercase();
