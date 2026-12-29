@@ -4,8 +4,8 @@
 # result|output or message|program
 #
 # accepted: it compiled. What it printed comes next, on one line and cut to 40 characters.
-#           That can be empty, and it is for a program that calls its own procedure: those
-#           calls did not come back in the emulator, so only compiling was tried.
+#           That can be empty. A program with procedures ran with RunErrsOff before it,
+#           because the debugger on our copy of 2.10 has no part for procedures.
 # refused:  it did not compile, and our parser says so too.
 # missed:   it did not compile, but our parser does not call it invalid.
 # strict:   it compiled, but our parser calls it invalid.
@@ -137,7 +137,7 @@ refused|Can't Convert Types|a.w="x":NPrint a
 refused|Syntax Error|a.w=5:NPrint Peek .w (&a)
 missed|Type Not Found|a.nope=5:NPrint a
 refused|Syntax Error|NPrint Abs(1,2)
-accepted||Function.w f{x.w,y.w} / Function Return x*y / End Function / NPrint f{2,3}+1," ",f {2,4}
+accepted|7 8|Function.w f{x.w,y.w} / Function Return x*y / End Function / NPrint f{2,3}+1," ",f {2,4}
 refused|Syntax Error|NPrint (.w)(3+4)
 accepted|5|NEWTYPE .t / *n.t:x.w / End NEWTYPE / a.t\x=5:b.t\n=a:NPrint b\n\x
 refused|Garbage at End of Line|#a=5:#a+1:NPrint #a
@@ -162,7 +162,7 @@ accepted|x|DEFTYPE .s a:a="x":NPrint a
 refused|Illegal Constant Expression|#a=Pi:NPrint #a
 refused|No Terminating Quote|a$="abc / NPrint a$
 missed|Syntax Error|\x=5
-accepted||Function.w f{} / Function Return 4 / End Function / NPrint f{}
+accepted|4|Function.w f{} / Function Return 4 / End Function / NPrint f{}
 missed|Numeric Over Flow|NPrint 4294967295," ",99999999999
 refused|Syntax Error|Function.w f{x.w,y.w} / Function Return 4 / End Function / NPrint f{1,}
 refused|Syntax Error|NPrint (.s)5
@@ -192,13 +192,13 @@ accepted|-1|#a=(1+2)*3=9:NPrint #a
 accepted|1|NEWTYPE .t / x.w / End NEWTYPE / a.t\x:NPrint 1
 accepted|5|*p.w=5:NPrint *p
 refused|Syntax Error|Print=3:NPrint 1
-accepted||Function.w f{x.w} / Function Return x / End Function / NPrint f{2}*3
+accepted|6|Function.w f{x.w} / Function Return x / End Function / NPrint f{2}*3
 refused|Syntax Error|Dim a.w(3):NPrint a(1}
 refused|Illegal Constant Expression|NEWTYPE .t / x.w[1.5] / End NEWTYPE / NPrint SizeOf.t
 accepted|-1|here / NPrint ?here<>0
 accepted|9|NPrint ((1+2))*(3)
 accepted|2|#a=SizeOf.w:NPrint #a
-accepted||Function.s f{x.w} / Function Return "q" / End Function / NPrint f{2}+"z"
+accepted|qz|Function.s f{x.w} / Function Return "q" / End Function / NPrint f{2}+"z"
 refused|Garbage at End of Line|NPrint ?Print
 accepted|-1 0|a=5:NPrint a< =5," ",a= <5
 refused|Syntax Error|NEWTYPE .t / Print.w:x.w / End NEWTYPE / NPrint SizeOf.t
@@ -385,10 +385,10 @@ refused|Syntax Error|Statement hi{(a.w)} / End Statement
 refused|Unterminated Procedure|Statement hi{} / NPrint 1 / Statement ho{} / End Statement / End Statement
 refused|Syntax Error|Function.w two{} / Function Return / End Function / NPrint two{}
 refused|Garbage at End of Line|Goto .here / NPrint 1 / .here / NPrint 2
-accepted||Statement hi{} / NPrint 1 / End Function / hi{}
-accepted||Statement hi{a.w} / NPrint a / End Statement / hi{5}
+accepted|1|Statement hi{} / NPrint 1 / End Function / hi{}
+accepted|5|Statement hi{a.w} / NPrint a / End Statement / hi{5}
 refused|Garbage at End of Line|x: / 'a: / NPrint 1 / y: / 'a: / NPrint 2 / Goto 'b / 'b
-accepted||Function.s two{} / Function Return "x" / End Function / NPrint two{}
+accepted|x|Function.s two{} / Function Return "x" / End Function / NPrint two{}
 accepted|5|Restore d / Read a / NPrint a / d: / Data 5
 refused|Duplicate Label|here: / NPrint 1 / here: / NPrint 2
 refused|Illegal End Procedure|End Statement
@@ -398,10 +398,10 @@ refused|Syntax Error|Statement hi{a.w} / NPrint a / End Statement / hi{}
 accepted|2|Goto x / x:y: / NPrint 2
 refused|Type Mismatch|Statement hi{} / Function Return 2 / End Statement / hi{}
 refused|Illegal End Procedure|Function Return 2
-accepted||Statement hi{a.w} / Shared b / NPrint a+b / End Statement / b=3 / hi{5}
-accepted||Statement hi{} / AsmExit / End Statement / hi{} / NPrint 1
+accepted|8|Statement hi{a.w} / Shared b / NPrint a+b / End Statement / b=3 / hi{5}
+accepted|1|Statement hi{} / AsmExit / End Statement / hi{} / NPrint 1
 accepted|2|a=2 / On a Goto x,y / NPrint 9 / x: / NPrint 1 / y: / NPrint 2
-accepted||Statement hi{} / NPrint 1 / Statement Return / NPrint 2 / End Statement / hi{}
+accepted|1|Statement hi{} / NPrint 1 / Statement Return / NPrint 2 / End Statement / hi{}
 refused|Label not Found|Goto Here / NPrint 1 / here: / NPrint 2
 refused|Syntax Error|1: / NPrint 1
 refused|Garbage at End of Line|Gosub sub / NPrint 2 / End / sub: / NPrint 1 / Return
@@ -412,10 +412,10 @@ missed|Syntax Error|Statement hi{a.w} / Shared b(),c / NPrint a+b(1) / End State
 refused|Illegal End Procedure|AsmExit
 refused|Syntax Error|Statement hi{a.w} / NPrint a / End Statement / hi{1,2}
 accepted|1|a=1 / a: / NPrint 1
-accepted||Statement hi{}:NPrint 1:End Statement:hi{}
-accepted||Function.w two{} / Function Return 2 / End Function / NPrint two{}
-accepted||Function.w two{} / Function Return 2 / End Function / NPrint two{}+two{}
-accepted||Function.w two{} / End Function / NPrint two{}
+accepted|1|Statement hi{}:NPrint 1:End Statement:hi{}
+accepted|2|Function.w two{} / Function Return 2 / End Function / NPrint two{}
+accepted|4|Function.w two{} / Function Return 2 / End Function / NPrint two{}+two{}
+accepted|0|Function.w two{} / End Function / NPrint two{}
 refused|Label not Found|Goto / NPrint 1
 refused|Label not Found|Restore nowhere
 accepted|2 9|a=2 / On a Gosub x,y / NPrint 9 / End / x: / NPrint 1 / Return / y: / NPrint 2 / Return
@@ -425,8 +425,8 @@ refused|Garbage at End of Line|Statement hi{} NPrint 1 / End Statement / hi{}
 accepted|1|here:NPrint 1
 refused|Shared outside of Procedure|Shared a / a=1 / NPrint a
 refused|Procedure not found|hi{} / Statement hi{} / NPrint 1 / End Statement
-accepted||Statement hi{a$} / NPrint a$ / End Statement / hi{"x"}
-accepted||Statement hi{a.w,@b.w} / NPrint a+b / End Statement / hi{5,6}
+accepted|x|Statement hi{a$} / NPrint a$ / End Statement / hi{"x"}
+accepted|5|Statement hi{a.w,@b.w} / NPrint a+b / End Statement / hi{5,6}
 accepted|1|CNIF 1=1 / NPrint 1 / CELSE / NPrint 2 / CEND
 accepted|1 3|CNIF 1=1 / NPrint 1 / CELSE / NPrint 2 / CELSE / NPrint 3 / CEND
 refused|Syntax Error|End For
@@ -535,7 +535,7 @@ refused|If Without End If|Statement hi{} / If 1 / End Statement / hi{}
 refused|Shared outside of Procedure|SHARED a.w,b.l / a=1 / NPrint a
 refused|Not Enough Parameters|Statement hi{a.w,@b.w,c.w} / NPrint a / End Statement / hi{5} / hi{5,6} / hi{5,6,7}
 refused|Garbage at End of Line|.x NPrint 1
-accepted||Statement hi{a} / NPrint a / End Statement / hi{5}
+accepted|5|Statement hi{a} / NPrint a / End Statement / hi{5}
 refused|Garbage at End of Line|Goto 'x / NPrint 1 / 'x / NPrint 2
 accepted|1 2|Gosub work / NPrint 2 / End / .work: / NPrint 1 / Return
 refused|Syntax Error|Statement hi / NPrint 1 / End Statement
@@ -551,8 +551,8 @@ refused|Illegal Local Name|.'x / NPrint 1
 refused|Not Enough Parameters|Statement hi{a.w,@b.w} / NPrint a / End Statement / hi{5}
 accepted|1 2|x: / 'a / NPrint 1 / y: / 'a / NPrint 2
 accepted|1|a=1 / If a Goto x Else Goto y / x: / NPrint 1 / End / y: / NPrint 2
-accepted||Statement hi{*a.b} / NPrint 1 / End Statement / hi{5}
-accepted||Statement hi{a.w} / SHARED b / NPrint a+b / End Statement / b=3 / hi{5}
+accepted|1|Statement hi{*a.b} / NPrint 1 / End Statement / hi{5}
+accepted|8|Statement hi{a.w} / SHARED b / NPrint a+b / End Statement / b=3 / hi{5}
 accepted||Statement hi{} / For i=1 To 2 / End Statement / Next / hi{}
 refused|End Condition without Condition|If 1 Then / Else / NPrint 1
 missed|Type Not Found|Function.t two{} / End Function
@@ -563,24 +563,24 @@ missed|Garbage at End of Line|SYNTAX 1 / a.w=1 / NPrint a
 accepted|2|If 0 Then NPrint 1 Else If 1 Then NPrint 2 Else NPrint 3
 accepted|1|For i=1 To 2 / For j=1 To 2 / Next / Next i / NPrint 1
 accepted||Statement hi{} / Return / End Statement / hi{}
-accepted||Function.w two{} / Function Return 2 / End Statement / NPrint two{}
+accepted|2|Function.w two{} / Function Return 2 / End Statement / NPrint two{}
 refused|Illegal Local Name|Statement hi{} / 'a / NPrint 1 / End Statement / hi{}
 refused|Garbage at End of Line|Statement hi{a.w} / NPrint a / End Statement / hi{5} NPrint 2
 refused|End Condition without Condition|a=2 / If a=1 Then NPrint 1 / Else NPrint 2
 refused|Syntax Error|Select 1 / Case 1 / NPrint 1 / Case 1+1 / End Select NPrint 2
 refused|End Condition without Condition|a=1 / While a=1 a=2 / Wend / NPrint a
 accepted|1|INCDIR / NPrint 1
-accepted||Function.w two{a.w} / Function Return a / End Function / NPrint two{two{4}}
-accepted||NEWTYPE.t / x.w / End NEWTYPE / Function.w two{*a.t} / Function Return *a\x / End Function / DEFTYPE.t v / v\x=4 / NPrint two{v}
+accepted|4|Function.w two{a.w} / Function Return a / End Function / NPrint two{two{4}}
+accepted|4|NEWTYPE.t / x.w / End NEWTYPE / Function.w two{*a.t} / Function Return *a\x / End Function / DEFTYPE.t v / v\x=4 / NPrint two{v}
 accepted|3|If 1 / For i=1 To 2 / End If / Next / NPrint i
 accepted|1|ClrErr / NPrint 1
-accepted||Function .w two{} / Function Return 2 / End Function / NPrint two{}
-accepted||Function two{} / Function Return 2 / End Function / NPrint two{}
+accepted|2|Function .w two{} / Function Return 2 / End Function / NPrint two{}
+accepted|2|Function two{} / Function Return 2 / End Function / NPrint two{}
 accepted|1|If 1 Then NPrint 1: Else NPrint 2
 refused|Garbage at End of Line|x: / Goto 'a / NPrint 1 / 'a / NPrint 2
 refused|Not Enough Parameters|Statement hi{a.w,b.w} / NPrint a / End Statement / hi{5}
 accepted|1|If 1 / If 1 / NPrint 1 / End If:End If
-accepted||Function$ two{} / Function Return "x" / End Function / NPrint two{}
+accepted|x|Function$ two{} / Function Return "x" / End Function / NPrint two{}
 accepted|1|Select 1 / Case 1+0 / NPrint 1 / End Select
 accepted|1|If 1:If 1 Then NPrint 1 / End If
 refused|Syntax Error|IncBin / NPrint 1
@@ -588,14 +588,14 @@ refused|Garbage at End of Line|x: / On 1 Goto 'a,'b / 'a / NPrint 1 / 'b / NPrin
 refused|Syntax Error|Statement hi{@a.w} / NPrint 1 / End Statement / hi{}
 refused|Syntax Error|Select 1 / Case 1 / End Select NPrint 2
 refused|Syntax Error|Function.w FAST two{} / Function Return 2 / End Function / NPrint two{}
-accepted||Function.w two{} / Statement Return / End Function / NPrint two{}
+accepted|-32736|Function.w two{} / Statement Return / End Function / NPrint two{}
 refused|Garbage at End of Line|x: / 'a NPrint 1
 accepted|1|If 1 Then:NPrint 1
 accepted|1|Repeat / If 1 / Until 1 / End If / NPrint 1
-accepted||Function.w two{} / If 1 Then Function Return 3 / Function Return 2 / End Function / NPrint two{}
+accepted|3|Function.w two{} / If 1 Then Function Return 3 / Function Return 2 / End Function / NPrint two{}
 missed|Illegal Type|NEWTYPE.t / x.w / End NEWTYPE / Function.t two{} / End Function / NPrint 1
 missed|Illegal number of Dimensions|Statement hi{a.w} / SHARED b(),c / NPrint a+c / End Statement / Dim b(2) / hi{5}
-accepted||Statement hi{a.w}:NPrint a:End Statement / hi{5}:NPrint 2
+accepted|5 2|Statement hi{a.w}:NPrint a:End Statement / hi{5}:NPrint 2
 refused|Syntax Error|Statement hi{a()} / NPrint 1 / End Statement
 accepted||If 1 Then While 0 / NPrint 1 / Wend
 refused|If Without End If|If 1 Then If 1 / NPrint 1
@@ -603,8 +603,8 @@ accepted|1|x: / 'a:NPrint 1
 refused|Syntax Error|Statement hi{a.w / NPrint 1 / End Statement
 accepted|1|Select 1 / Case 1 / Repeat / Case 2 / Until 1 / End Select / NPrint 1
 accepted|1 2|If 1 Then For i=1 To 2 / NPrint i / Next
-accepted||b=3 / Statement hi{} / SHARED b / NPrint b / End Statement / hi{}
-accepted||Statement hi{} / x: / 'a / NPrint 1 / End Statement / hi{}
+accepted|3|b=3 / Statement hi{} / SHARED b / NPrint b / End Statement / hi{}
+accepted|1|Statement hi{} / x: / 'a / NPrint 1 / End Statement / hi{}
 refused|Garbage at End of Line|x: / Restore 'a / Read b / NPrint b / 'a / Data 7
 accepted||Statement hi{} / Select 1 / End Statement / Case 1 / End Select / hi{}
 refused|Garbage at End of Line|Object m / End Object / NPrint 1
@@ -654,13 +654,13 @@ accepted|1|. / NPrint 1
 refused|Syntax Error|For 1 To 3 / NPrint 1 / Next
 accepted|1|x:. / NPrint 1
 accepted|3|a=0 / While a<3 Then a+1 / NPrint a
-accepted||Statement hi{SearchString$} / NPrint 1 / End Statement / hi{"a"}
+accepted|1|Statement hi{SearchString$} / NPrint 1 / End Statement / hi{"a"}
 refused|Syntax Error|InitBank(0,100,65536) / NPrint 1
 refused|Syntax Error|NPrint Bank()
 accepted|a|SearchString$="a" / NPrint SearchString$
 refused|Syntax Error|NPrint Mid$("abc")
 accepted|12a|NPrint 1,2,"a"
-accepted||Statement hi{b$} / NPrint b$ / End Statement / hi{"a"}
+accepted|a|Statement hi{b$} / NPrint b$ / End Statement / hi{"a"}
 refused|Garbage at End of Line|Print 1 NPrint 2
 refused|Syntax Error|NPrint
 refused|Syntax Error|NPrint Bank
@@ -915,11 +915,11 @@ refused|Not Enough Parameters|Statement go{a.w,b.w} / NPrint a / End Statement /
 accepted|7|If 1=2 Then NPrint 6:NPrint 8 Else NPrint 7
 accepted|6 8|If 1=1 / NPrint 6 / Else / NPrint 7 / Else / NPrint 8 / EndIf
 accepted|2|While a<2:a+1:Wend:NPrint a
-accepted||Statement go{a.w} / NPrint a / Statement Return / End Statement / go{1}
-accepted||Function go{a.w} / Function Return a*2 / End Function / NPrint go{4}
+accepted|1|Statement go{a.w} / NPrint a / Statement Return / End Statement / go{1}
+accepted|8|Function go{a.w} / Function Return a*2 / End Function / NPrint go{4}
 refused|Illegal Procedure Call|Function go{} / End Function / go{}
-accepted||Function$ go{a.w} / Function Return "x" / End Function / NPrint go{4}
-accepted||Function.f go{a.w} / Function Return 1.5 / End Function / NPrint go{4}
+accepted|x|Function$ go{a.w} / Function Return "x" / End Function / NPrint go{4}
+accepted|1.5|Function.f go{a.w} / Function Return 1.5 / End Function / NPrint go{4}
 refused|Procedure not found|go{} / Statement go{} / End Statement
 refused|Garbage at End of Line|.@a / NPrint 1
 refused|Garbage at End of Line|.a NPrint 1
@@ -929,7 +929,7 @@ refused|Garbage at End of Line|Goto 10 / End / 10:NPrint 1
 refused|Garbage at End of Line|Goto 10 / End / 10 NPrint 1
 accepted|1|.a:NPrint 1
 accepted|1|a:NPrint 1
-accepted||Function.w go{a.w} / Function Return 3 / End Statement / NPrint go{4}
+accepted|3|Function.w go{a.w} / Function Return 3 / End Statement / NPrint go{4}
 refused|Illegal Local Name|NPrint 1:'x
 missed|Syntax Error|NPrint 1:@NPrint 2
 refused|Syntax Error|#a=5:NPrint @#a," ",@#b
@@ -1026,7 +1026,7 @@ accepted||Pop Gosub
 refused|Syntax Error|End foo
 refused|Syntax Error|End d0
 accepted||End
-accepted||Statement go{} / SHARED a / NPrint a / End Statement / a=4:go{}
+accepted|4|Statement go{} / SHARED a / NPrint a / End Statement / a=4:go{}
 accepted|0|NPrint NoA7
 accepted|3.141592|NPrint Pi
 accepted|2|NPrint SizeOf.w
@@ -1436,8 +1436,8 @@ accepted|1|Statement go{} / NEWTYPE .t / x.w / End NEWTYPE / End Statement / NPr
 accepted|1|Statement go{} / Dim a(3) / End Statement / NPrint 1
 accepted||Statement go{} / Macro x / End Macro / End Statement
 accepted||Function go{a} / Function Return a / End Function / a=go{1}
-accepted||Function go{a} / Function Return a / End Function / a=go{1}+go{2}:NPrint 1
-accepted||Function.w go{a.w} / Function Return a / End Function / If go{1} Then NPrint 1
+accepted|1|Function go{a} / Function Return a / End Function / a=go{1}+go{2}:NPrint 1
+accepted|1|Function.w go{a.w} / Function Return a / End Function / If go{1} Then NPrint 1
 accepted||Statement go{a.w} / End Statement / go{1}:go{2} / go {3}
 accepted|1|Statement go {a.w} / End Statement / NPrint 1
 refused|Syntax Error|Statement go{a.w} / End Statement / go{}
@@ -1508,7 +1508,7 @@ refused|Bad Data|Data (1)
 refused|Bad Data|Data &a
 accepted|6|#a=5 / b.l=#a:c.l=#a+1:NPrint c
 accepted|1|Data a:Read b:NPrint 1
-accepted||Statement _go{} / End Statement / _go{}:NPrint 1
+accepted|1|Statement _go{} / End Statement / _go{}:NPrint 1
 refused|Bad Data|Data 1,,2
 refused|Bad Data|Data 1,
 refused|Can't Convert Types|a.l=5+"x"

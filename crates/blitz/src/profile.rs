@@ -36,8 +36,7 @@ impl Profile {
     ///
     /// The words come from
     /// [`format198x-commodore-amiga-blitz`](https://docs.rs/format198x-commodore-amiga-blitz).
-    /// Only [`lex`](crate::lex) reads this version so far: [`parse`](crate::parse) reports
-    /// that it does not know the grammar.
+    /// [`SavedProgram`](crate::SavedProgram) reads a program that this version saved.
     pub const BLITZ_BASIC_2_10: Self = Self {
         name: "Blitz Basic 2.10",
         language: Language::BlitzBasic2,
@@ -66,8 +65,8 @@ impl Profile {
 
     /// Finds a command or a function, as [`word`](Self::word) finds a word.
     ///
-    /// It gives `None` for a processor instruction such as `MOVE`, and for every word of
-    /// Blitz Basic 2, whose values are not known here yet.
+    /// It gives `None` for a word whose values are not known, such as AmiBlitz 3's processor
+    /// instruction `MOVE`.
     #[must_use]
     pub fn command(self, name: &str) -> Option<Command> {
         self.word(name).and_then(|word| self.command_of(word))
