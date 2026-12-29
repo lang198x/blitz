@@ -113,11 +113,11 @@ fn values_have_views() {
         ("area{}", "Call"),
         ("SizeOf.ship\\x", "SizeOf"),
         ("SizeOf a", "SizeOf"),
-        ("&a(1)", "AddressOf"),
+        ("&a(1,2)", "AddressOf"),
         ("?here", "LabelAddress"),
         ("(.w)-5", "Cast"),
     ] {
-        let before = "Dim a(9,9),list(9)\nNEWTYPE .ship\nx.w\nEnd NEWTYPE\nFunction area{@w,@h}\nEnd Function\nhere:\n";
+        let before = "Dim a(9,9),list(9)\nNEWTYPE .ship\nx.w\nshots.ship[3]\nEnd NEWTYPE\nDEFTYPE .ship ship\nFunction area{@w,@h}\nEnd Function\nhere:\n";
         let all = statements(&format!("{before}x={source}\n"));
         let [.., Statement::Assignment(one)] = &all[..] else {
             panic!("{source}")
@@ -133,8 +133,10 @@ fn values_have_views() {
 
 #[test]
 fn an_assignment_has_a_target_and_values() {
-    let all = statements("Dim c(3)\nLet a.w=5\n\nship\\x=1,2,3\na+1\nb\\x+1,2\nc(1)/2+5:x.w\n");
-    let shown: Vec<_> = all[1..]
+    let all = statements(
+        "NEWTYPE .t\nx.w\nEnd NEWTYPE\nDEFTYPE .t ship,b\nDim c(3)\nLet a.w=5\n\nship\\x=1,2,3\na+1\nb\\x+1,2\nc(1)/2+5:x.w\n",
+    );
+    let shown: Vec<_> = all[3..]
         .iter()
         .map(|one| match one {
             Statement::Assignment(one) => {
@@ -209,7 +211,7 @@ fn a_newtype_has_fields() {
 
 #[test]
 fn declarations_have_views() {
-    let all = statements("DEFTYPE .w a,*b\nDim KEEP a.w(3),List b(#n,2)\n#6x#=5\n");
+    let all = statements("DEFTYPE .w a,*b\nDim KEEP a.w(3),b(#n,2)\n#6x#=5\n");
     let [
         Statement::DefType(kind),
         Statement::Dim(dim),
@@ -243,9 +245,9 @@ fn declarations_have_views() {
 #[test]
 fn parts_of_values_have_names() {
     let all = statements(
-        "Function area{w,h}\nEnd Function\nx=Abs(1)\nx=area{1,2}\nx=ship\\x\nx=\\x\nx=#a\nx=b.w\n",
+        "NEWTYPE .t\nx.w\nEnd NEWTYPE\nDEFTYPE .t ship\nFunction area{w,h}\nEnd Function\nx=Abs(1)\nx=area{1,2}\nx=ship\\x\nx=\\x\nx=#a\nx=b.w\n",
     );
-    let values = all.iter().skip(2).map(|one| match one {
+    let values = all.iter().skip(4).map(|one| match one {
         Statement::Assignment(one) => one.values().next().expect("a value"),
         other => panic!("{other:?}"),
     });

@@ -437,9 +437,12 @@ impl<'t> Parser<'t> {
                 parser.variable()?;
                 return Ok(Type::Number);
             }
-            parser.type_name()?;
+            let (_, name) = parser.new_type_name()?;
+            parser.check_type(name.clone(), false);
             if parser.eat(kinds::BACKSLASH) {
+                let start = parser.here().start;
                 parser.plain_name("the name of an item is missing")?;
+                parser.use_item_of(&name, start..parser.last_end());
             }
             Ok(Type::Number)
         })

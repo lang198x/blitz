@@ -18,6 +18,7 @@ use std::{
 
 use lang198x_syntax::DiagnosticKind;
 
+use super::held::{Held, Item, Items};
 use super::{Parser, Skip};
 use crate::Profile;
 
@@ -25,13 +26,15 @@ use crate::Profile;
 #[derive(Debug, Default)]
 pub(super) struct Made {
     /// The arrays of the main program. `a`, `a$` and `*a` are three names.
-    arrays: HashSet<String>,
+    arrays: HashMap<String, Held>,
     /// Those of them that `SHARED` in the main program gives to every procedure.
     shared: HashSet<String>,
     /// The arrays of the open procedure, with those that its own `SHARED` names.
-    own: HashSet<String>,
+    own: HashMap<String, Held>,
     /// Each type, with whether a `CNIF` could leave it out.
     types: HashMap<String, bool>,
+    /// The items of each `NEWTYPE` that is complete.
+    items: HashMap<String, Items>,
     /// Whether an item of a `NEWTYPE` is being read.
     pub(super) in_newtype: bool,
     /// What was not made when the program used it.
@@ -85,6 +88,10 @@ impl Made {
         }
     }
 
+    fn is_built_in(&self, name: &str) -> bool {
+        name.len() == 1 && "bwlqfsd".contains(name) && self.types.contains_key(name)
+    }
+
     pub(super) fn enter_procedure(&mut self) {
         self.own.clear();
     }
@@ -95,18 +102,47 @@ impl Made {
         let name = name.trim_end_matches('$');
         let both = [name.to_owned(), format!("{name}$")];
         let mut found = both.to_vec();
-        found.retain(|name| self.arrays.contains(name));
+        found.retain(|name| self.arrays.contains_key(name));
         found
     }
 }
 
 impl Parser<'_> {
-    pub(super) fn define_array(&mut self, name: String) {
-        if self.procedure().is_some() {
-            self.made.own.insert(name);
+    /// Notes the array whose name was read last. `sizes` is `None` if they have a mistake.
+    pub(super) fn define_array(&mut self, sizes: Option<usize>, is_list: bool, at: Range<usize>) {
+        let name = self.last_name.clone();
+        let in_procedure = self.procedure().is_some();
+        let arrays = if in_procedure {
+            &self.made.own
         } else {
-            self.made.arrays.insert(name);
+            &self.made.arrays
+        };
+        let before = arrays.get(&name).cloned();
+        let held = self.new_array(before.as_ref(), sizes, is_list, at);
+        let arrays = if in_procedure {
+            &mut self.made.own
+        } else {
+            &mut self.made.arrays
+        };
+        arrays.insert(name, held);
+    }
+
+    /// What is known of the array whose name was read last, if it is made.
+    pub(super) fn array(&self) -> Option<Held> {
+        let Made {
+            arrays,
+            shared,
+            own,
+            ..
+        } = &self.made;
+        let name = &self.last_name;
+        if self.procedure().is_none() {
+            return arrays.get(name).cloned();
         }
+        own.get(name).cloned().or_else(|| {
+            let is_shared = shared.contains(name);
+            is_shared.then(|| arrays.get(name).cloned().unwrap_or_default())
+        })
     }
 
     /// Reads the array whose name was read last as one of a `SHARED`. In a procedure it lets
@@ -117,16 +153,21 @@ impl Parser<'_> {
         let is_missing = found.is_empty();
         let in_procedure = self.procedure().is_some();
         let is_optional = self.in_a_choice();
+        if let Some(held) = self.made.arrays.get(&name).cloned() {
+            self.use_array(&held, at.clone());
+        }
         let made = &mut self.made;
-        let names = if in_procedure {
-            &mut made.own
-        } else {
-            &mut made.shared
-        };
-        names.extend(found);
+        // One report of a missing one is enough.
+        let missing = is_missing.then(|| name.clone());
+        for name in found.into_iter().chain(missing) {
+            if in_procedure {
+                let held = made.arrays.get(&name).cloned().unwrap_or_default();
+                made.own.insert(name, held);
+            } else {
+                made.shared.insert(name);
+            }
+        }
         if is_missing {
-            // One report is enough.
-            names.insert(name.clone());
             made.missing.push(Missing {
                 name,
                 at,
@@ -140,12 +181,7 @@ impl Parser<'_> {
     pub(super) fn missing_array(&self, at: Range<usize>) -> Option<Missing> {
         let name = &self.last_name;
         let in_procedure = self.procedure().is_some();
-        let is_made = if in_procedure {
-            self.made.own.contains(name) || self.made.shared.contains(name)
-        } else {
-            self.made.arrays.contains(name)
-        };
-        (!is_made).then(|| Missing {
+        self.array().is_none().then(|| Missing {
             name: name.clone(),
             at,
             thing: if name.starts_with('*') {
@@ -166,7 +202,9 @@ impl Parser<'_> {
     /// it is used.
     pub(super) fn path(&mut self) -> Result<(), Skip> {
         let before = self.made.missing.len();
+        self.holding.is_text = true;
         let result = self.expression();
+        self.holding.is_text = false;
         self.made.missing.truncate(before);
         result.map(|_| ())
     }
@@ -179,6 +217,43 @@ impl Parser<'_> {
         if before.is_some_and(|before| !before && !optional) {
             self.invalid(at, "this type is already in use");
         }
+    }
+
+    /// Notes one item of a type. Both versions refuse two with one name.
+    pub(super) fn define_item(
+        &mut self,
+        items: &mut HashMap<String, Item>,
+        at: &Range<usize>,
+        item: Item,
+    ) {
+        let text = &self.text[at.clone()];
+        // `\x` finds `*x.w` and `x$` too.
+        let name = text.trim_start_matches('*').trim_start();
+        let name = name.split('.').next().unwrap_or_default();
+        let name = name.trim_end().trim_end_matches('$').to_owned();
+        if items.insert(name, item).is_some() {
+            self.invalid(at, "this type has an item with this name already");
+        }
+    }
+
+    pub(super) fn define_items(&mut self, at: &Range<usize>, items: Items) {
+        let items = items.filter(|_| !self.in_a_choice());
+        let name = self.text[at.clone()].to_owned();
+        self.made.items.insert(name, items);
+    }
+
+    /// Finds an item of a type, or says why there is none. `None` means that we cannot tell.
+    pub(super) fn find_item(&self, name: &str, item: &str) -> Option<Result<Item, String>> {
+        if self.made.types.get(name).copied()? {
+            return None;
+        }
+        let Some(items) = self.made.items.get(name) else {
+            let is_own = !self.made.is_built_in(name);
+            // A `NEWTYPE` that has no end is not complete.
+            return (!is_own).then(|| Err(format!("the type .{name} has no items")));
+        };
+        let found = items.as_ref()?.get(item).cloned();
+        Some(found.ok_or_else(|| format!("the type .{name} has no item {item}")))
     }
 
     /// Checks that a type is made before its use.
@@ -220,7 +295,7 @@ impl Parser<'_> {
                     (kind, format!("there is no Dim {name}() before this"))
                 }
                 Thing::Array { in_procedure } | Thing::ArrayOrCommand { in_procedure } => {
-                    let is_made = self.made.arrays.contains(&name);
+                    let is_made = self.made.arrays.contains_key(&name);
                     if is_made && in_procedure {
                         let message = format!("this procedure needs SHARED {name}()");
                         (self.names.missing(), message)

@@ -17,6 +17,7 @@ use crate::{Profile, Token, Word, kinds, lex};
 
 use arrays_and_types::Made;
 use blocks::{Blocks, Choice};
+use held::Holding;
 use names::Names;
 
 mod arrays_and_types;
@@ -24,6 +25,7 @@ mod blocks;
 mod command;
 mod declaration;
 mod expression;
+mod held;
 mod names;
 mod statement;
 mod structure;
@@ -60,7 +62,9 @@ pub(crate) fn read(text: &str, profile: Profile, tokens: Vec<Token>) -> Result<P
         ignored: ignored(&tokens, !profile.is_blitz_basic_2()),
         names: Names::new(&tokens),
         made: Made::new(profile),
+        holding: Holding::default(),
         last_name: String::new(),
+        last_type: None,
         tokens,
         next: 0,
         tree: TreeBuilder::new(text),
@@ -77,6 +81,7 @@ pub(crate) fn read(text: &str, profile: Profile, tokens: Vec<Token>) -> Result<P
     parser.end_blocks();
     parser.end_names();
     parser.end_arrays_and_types();
+    parser.end_misfits();
     parser.spaces();
     parser.tree.finish_node();
     let tree = parser.tree.finish().map_err(ParseError::Build)?;
@@ -134,8 +139,11 @@ struct Parser<'t> {
     constant: bool,
     names: Names,
     made: Made,
+    holding: Holding,
     /// The last name that was read with its type, with its `*` and without its type.
     last_name: String,
+    /// The type that the program gave with it.
+    last_type: Option<String>,
     blocks: Blocks,
     /// Each `CNIF` that is open.
     choices: Vec<Choice>,
