@@ -265,7 +265,7 @@ accepted|8|NEWTYPE .t / x.w ;:@ y.l:Print.w / End NEWTYPE / NPrint SizeOf.t
 accepted|1|a=1 ;:@ NPrint 5 / NPrint a
 accepted|1|a=1 ;:@ rubbish 1 2 ( / NPrint a
 missed|You need 'newsyntax' mode for that|a=1:@ rubbish 1 2 ( / NPrint a
-accepted|--- /private/tmp/claude-501/s/952328647494/scratchpad/keep/wb/rs1/d0.res/P/fo21.log file_Open: Unable to read "Blitz3:System/token_mapping_libs.txt" : object not found! The Debug handler `Defaultdbug` was not found. Debugging is not possible. === Compiling "d0.hdf.d:P/fo21.ab3"... Pass 1... Compiler Error #1 in <d0.hdf.d:P/fo21.ab3>:  Line 3: 'Next' without 'For'   --> i Compiling done Compiler Error #2 in <d0.hdf.d:P/fo21.ab3>:  Line 2: 'For' without 'Next'   --> j 5 line(s) compiled, 2 error(s)! A unknow error happend! === Compiling finished.|For a$="a" To "b" / Next
+accepted||For a$="a" To "b" / Next
 refused|'Next' without 'For'|For i=1 To 3 / NPrint i / Next j
 refused|Duplicate For...Next error.|For i=1 To 2 / For i=1 To 2 / Next / Next
 accepted|5|a=1 / If a=1 / NPrint 5 / End If
@@ -303,7 +303,7 @@ refused|Illegal nested condition|a=1 / If a=1 / NPrint 5 / Wend
 refused|Garbage at the end of line|a=1 / If a=1 / NPrint 5 / EndIf NPrint 6
 accepted|5|a=1 / If a=1 Then NPrint 5
 accepted|6|a=2 / If a=1 / NPrint 5 / Else NPrint 6 / End If
-accepted|--- /private/tmp/claude-501/s/952328647494/scratchpad/keep/wb/rs1/d2.res/P/rp5.log file_Open: Unable to read "Blitz3:System/token_mapping_libs.txt" : object not found! The Debug handler `Defaultdbug` was not found. Debugging is not possible. === Compiling "d2.hdf.d:P/rp5.ab3"... Pass 1... Compiling done Pass 2... Compiling done ---------------------------------------------------------------- Used size for linked blitzlibs: 0 bytes. 8 line(s) compiled, 0 errors. Saving executable as "Ram Disk:rp5.exe". Writing to file Ram Disk:rp5.exe Writing 87 offsets to RELOC32 hunk ... === Compiling finished.|a=0 / Repeat / For i=1 To 2 / a+1 / Until a=3 / Next / NPrint a
+accepted||a=0 / Repeat / For i=1 To 2 / a+1 / Until a=3 / Next / NPrint a
 accepted|3|a=0 / Repeat / a+1 / If a=3 Then Pop Repeat:Goto out / Forever / out: / NPrint a
 refused|Illegal nested condition|a=0 / While a<3 / a+1 / End If / NPrint a
 refused|Garbage at the end of line|a=0 / While a<3 / a+1 / Wend NPrint a
@@ -345,7 +345,7 @@ accepted|1 2 3|For i=1 To 3 / NPrint i / Next i
 refused|Syntax error!|For i.w=1 To 3 / Next i.w / NPrint i
 refused|'Next' without 'For'|Next
 accepted|6|a=2 / If a=1 / NPrint 5 / Else / NPrint 6 / Else / NPrint 7 / End If
-accepted|--- /private/tmp/claude-501/s/952328647494/scratchpad/keep/wb/rs1/d5.res/P/if24.log file_Open: Unable to read "Blitz3:System/token_mapping_libs.txt" : object not found! The Debug handler `Defaultdbug` was not found. Debugging is not possible. === Compiling "d5.hdf.d:P/if24.ab3"... Pass 1... Compiling done Pass 2... Compiling done ---------------------------------------------------------------- Used size for linked blitzlibs: 0 bytes. 3 line(s) compiled, 0 errors. Saving executable as "Ram Disk:if24.exe". Writing to file Ram Disk:if24.exe Writing 89 offsets to RELOC32 hunk ... === Compiling finished.|a=2 / If a=1 Then If a=2 Then NPrint 5 Else NPrint 6
+accepted||a=2 / If a=1 Then If a=2 Then NPrint 5 Else NPrint 6
 accepted|5 6|a=1 / If a=1 Then NPrint 5:NPrint 6 Else NPrint 7:NPrint 8
 accepted|5 6|a=1 / If a=1 / NPrint 5 / End If ; done / NPrint 6
 refused|'If' without 'End If'|a=1 / If a=1:NPrint 5
@@ -367,7 +367,7 @@ refused|Label not found|a=2 / On a Goto / NPrint 1
 accepted|2|Goto here / NPrint 1 / here / NPrint 2
 accepted|a|Data$ "a","b" / Read a$ / NPrint a$
 refused|Garbage at the end of line|Goto here+4 / here: / NPrint 1
-accepted|--- /private/tmp/claude-501/s/952328647494/scratchpad/keep/wb/rs2/d1.res/P/la8.log file_Open: Unable to read "Blitz3:System/token_mapping_libs.txt" : object not found! The Debug handler `Defaultdbug` was not found. Debugging is not possible. === Compiling "d1.hdf.d:P/la8.ab3"... Pass 1... Compiler Error #1 in <d1.hdf.d:P/la8.ab3>:  Line 3: Illegal local name   --> 'x Compiling done Compiler Error #2 in <d1.hdf.d:P/la8.ab3>:  Line 1: Label not found   --> 'x 5 line(s) compiled, 2 error(s)! A unknow error happend! === Compiling finished.|Return
+accepted||Return
 accepted|1|Function.w two{} / Function Return 2 / End Function / two{} / NPrint 1
 refused|Can't convert types|Function.w two{} / Function Return "x" / End Function / NPrint two{}
 refused|Label not found|a=2 / On a Goto x, / x: / NPrint 1
@@ -430,7 +430,7 @@ accepted|1|CNIF 1=1 AND 2=2 / NPrint 1 / CEND
 accepted|2|CSIF "a"="b" / NPrint 1 / CELSE / NPrint 2 / CEND
 accepted|1|#a=1 / CNIF #a=1 / NPrint 1 / CEND
 refused|Syntax error!|End For
-missed|You can only include tokenized files (.bb2 |.bb)|INCLUDE "nofile" / NPrint 1
+missed|You can only include tokenized files (.bb2 !.bb)|INCLUDE "nofile" / NPrint 1
 accepted|2|SetErr:NPrint 1:End SetErr:NPrint 2
 missed|Garbage at the end of line|Syntax 1 / a.w=1 / NPrint a
 refused|Illegal constant expression|SetInt / a+1 / End SetInt
@@ -447,7 +447,7 @@ accepted|1|If 1 / CNIF 1=1 / End If / CEND / NPrint 1
 accepted|1|#a=1 / CNIF #a / NPrint 1 / CEND
 refused|Syntax error!|End NPrint 1
 refused|Syntax error!|End Repeat
-accepted|--- /private/tmp/claude-501/s/952328647494/scratchpad/keep/wb/rs3/d1.res/P/ma14.log file_Open: Unable to read "Blitz3:System/token_mapping_libs.txt" : object not found! The Debug handler `Defaultdbug` was not found. Debugging is not possible. === Compiling "d1.hdf.d:P/ma14.ab3"... Pass 1... Compiling done Pass 2... Compiling done ---------------------------------------------------------------- Used size for linked blitzlibs: 0 bytes. 5 line(s) compiled, 0 errors. Saving executable as "Ram Disk:ma14.exe". Writing to file Ram Disk:ma14.exe Writing 86 offsets to RELOC32 hunk ... === Compiling finished.|SetErr / NPrint 1
+accepted||SetErr / NPrint 1
 accepted|1|Macro m ; note / NPrint 1 / End Macro / !m
 accepted|5|Macro m / NPrint `1 / End Macro / !m{5}
 accepted|5|Macro m / NPrint `1 / End Macro / !m {5}
@@ -461,10 +461,10 @@ refused|Illegal constant expression|a=1 / CNIF a=1 / NPrint 1 / CEND
 accepted|1|NPrint 1 / End ; bye
 refused|'End' condition without condition|End While
 accepted|1|ClrInt 5 / NPrint 1
-missed|You can only include tokenized files (.bb2 |.bb)|XINCLUDE "nofile" / NPrint 1
+missed|You can only include tokenized files (.bb2 !.bb)|XINCLUDE "nofile" / NPrint 1
 accepted|1|OPTIMIZE 1 / NPrint 1
 refused|'End SetErr' without 'SetErr'|End SetErr
-accepted|--- /private/tmp/claude-501/s/952328647494/scratchpad/keep/wb/rs3/d2.res/P/ma21.log file_Open: Unable to read "Blitz3:System/token_mapping_libs.txt" : object not found! The Debug handler `Defaultdbug` was not found. Debugging is not possible. === Compiling "d2.hdf.d:P/ma21.ab3"... Pass 1... Compiling done Pass 2... Compiling done ---------------------------------------------------------------- Used size for linked blitzlibs: 0 bytes. 5 line(s) compiled, 0 errors. Saving executable as "Ram Disk:ma21.exe". Writing to file Ram Disk:ma21.exe Writing 86 offsets to RELOC32 hunk ... === Compiling finished.|Macro m{a} / NPrint 1 / End Macro
+accepted||Macro m{a} / NPrint 1 / End Macro
 accepted|1|Macro m / NPrint 1 / End Macro / ! m
 accepted|5|Macro m:NPrint `1:End Macro / !m{5}
 accepted|5|Macro m / 5 / End Macro / NPrint !m
@@ -474,14 +474,14 @@ accepted|1|CNIF 1=2 / CERR "no" / CEND / NPrint 1
 refused|Syntax error!|CNIF 1=1 Then NPrint 1 / CEND
 accepted|1|CNIF (1+1)*2=4 / NPrint 1 / CEND
 refused|'CEND' without 'CNIF/CSIF'|NPrint 1 / CEND
-accepted|--- /private/tmp/claude-501/s/952328647494/scratchpad/keep/wb/rs3/d3.res/P/en9.log file_Open: Unable to read "Blitz3:System/token_mapping_libs.txt" : object not found! The Debug handler `Defaultdbug` was not found. Debugging is not possible. === Compiling "d3.hdf.d:P/en9.ab3"... Pass 1... Compiling done Pass 2... Compiling done ---------------------------------------------------------------- Used size for linked blitzlibs: 0 bytes. 3 line(s) compiled, 0 errors. Saving executable as "Ram Disk:en9.exe". Writing to file Ram Disk:en9.exe Writing 88 offsets to RELOC32 hunk ... === Compiling finished.|If 1 Then End
+accepted||If 1 Then End
 accepted|1|NPrint 1 / End:NPrint 2
 accepted|1|SetErr / If 1 / End SetErr / End If / NPrint 1
 missed|Can't open include file|IncBin "nofile" / NPrint 1
 accepted|1|USEPATH a / NPrint 1
 accepted|2|SetInt 5 / a+1 / End SetInt / NPrint 2
 accepted|1|Macro m / Macro n / NPrint 1 / End Macro / End Macro / !m / !n
-accepted|--- /private/tmp/claude-501/s/952328647494/scratchpad/keep/wb/rs3/d3.res/P/ma22.log file_Open: Unable to read "Blitz3:System/token_mapping_libs.txt" : object not found! The Debug handler `Defaultdbug` was not found. Debugging is not possible. === Compiling "d3.hdf.d:P/ma22.ab3"... Pass 1... Compiling done Pass 2... Compiling done ---------------------------------------------------------------- Used size for linked blitzlibs: 0 bytes. 6 line(s) compiled, 0 errors. Saving executable as "Ram Disk:ma22.exe". Writing to file Ram Disk:ma22.exe Writing 87 offsets to RELOC32 hunk ... === Compiling finished.|Macro m / NPrint 1 / End Macro:!m
+accepted||Macro m / NPrint 1 / End Macro:!m
 accepted|3 4|Macro m / If 1 Then NPrint 3 / NPrint 4 / End Macro / !m
 accepted|5|Macro m NPrint `1 End Macro / !m{5}
 refused|Syntax error!|Pop / NPrint 1
@@ -578,7 +578,7 @@ accepted|1|ClrErr / NPrint 1
 accepted|1|If 1 Then NPrint 1: Else NPrint 2
 accepted|1|If 1 / If 1 / NPrint 1 / End If:End If
 accepted|x|Function$ two{} / Function Return "x" / End Function / NPrint two{}
-missed|You can only include tokenized files (.bb2 |.bb)|INCLUDE nofile / NPrint 1
+missed|You can only include tokenized files (.bb2 !.bb)|INCLUDE nofile / NPrint 1
 refused|Label not found|x: / Goto 'a / NPrint 1 / 'a / NPrint 2
 refused|Not enough parameters|Statement hi{a.w,b.w} / NPrint a / End Statement / hi{5}
 accepted|1|Select 1 / Case 1+0 / NPrint 1 / End Select
@@ -594,7 +594,7 @@ accepted|2|Function.w FAST two{} / Function Return 2 / End Function / NPrint two
 accepted|1|x: / 'a NPrint 1
 accepted|5 2|Statement hi{a.w}:NPrint a:End Statement / hi{5}:NPrint 2
 accepted|1|Repeat / If 1 / Until 1 / End If / NPrint 1
-accepted|--- /private/tmp/claude-501/s/952328647494/scratchpad/keep/wb/rs5/d3.res/P/fu19.log file_Open: Unable to read "Blitz3:System/token_mapping_libs.txt" : object not found! The Debug handler `Defaultdbug` was not found. Debugging is not possible. === Compiling "d3.hdf.d:P/fu19.ab3"... Pass 1... Compiling done Pass 2... Compiling done ---------------------------------------------------------------- Used size for linked blitzlibs: 0 bytes. 7 line(s) compiled, 0 errors. Saving executable as "Ram Disk:fu19.exe". Writing to file Ram Disk:fu19.exe Writing 87 offsets to RELOC32 hunk ... === Compiling finished.|If 1 Then While 0 / NPrint 1 / Wend
+accepted||If 1 Then While 0 / NPrint 1 / Wend
 accepted|1|NEWTYPE.t / x.w / End NEWTYPE / Function.t two{} / End Function / NPrint 1
 accepted|1|x: / 'a:NPrint 1
 missed|Illegal number of dimensions|Statement hi{a.w} / SHARED b(),c / NPrint a+c / End Statement / Dim b(2) / hi{5}
@@ -605,7 +605,7 @@ refused|'If' without 'End If'|If 1 Then If 1 / NPrint 1
 refused|Syntax error!|Statement hi{a.w / NPrint 1 / End Statement
 accepted|3|b=3 / Statement hi{} / SHARED b / NPrint b / End Statement / hi{}
 accepted|1|Statement hi{} / x: / 'a / NPrint 1 / End Statement / hi{}
-accepted|--- /private/tmp/claude-501/s/952328647494/scratchpad/keep/wb/rs5/d5.res/P/st53.log file_Open: Unable to read "Blitz3:System/token_mapping_libs.txt" : object not found! The Debug handler `Defaultdbug` was not found. Debugging is not possible. === Compiling "d5.hdf.d:P/st53.ab3"... Pass 1... Compiling done Pass 2... Compiling done ---------------------------------------------------------------- Used size for linked blitzlibs: 0 bytes. 7 line(s) compiled, 0 errors. Saving executable as "Ram Disk:st53.exe". Writing to file Ram Disk:st53.exe Writing 14 offsets to RELOC32 hunk ... === Compiling finished.|Statement hi{} / Repeat / End Statement / Until 1 / hi{}
+accepted||Statement hi{} / Repeat / End Statement / Until 1 / hi{}
 accepted||Statement hi{} / Select 1 / End Statement / Case 1 / End Select / hi{}
 accepted|11 12 21 22|For i=1 To 2:For j=1 To 2:NPrint i*10+j:Next j,i
 refused|Label not found|x: / Restore 'a / Read b / NPrint b / 'a / Data 7
@@ -783,7 +783,7 @@ missed|Type not found|Data.zz 5 / NPrint 1
 accepted|1|RunErrsOn / RunErrsOff / LastRunErrsMode / NPrint 1
 accepted|1|WBStartup / NPrint 1
 accepted|1|SYNTAX 0 / NPrint 1
-accepted|--- /private/tmp/claude-501/s/952328647494/scratchpad/keep/wb/rs9xac/d4.res/P/co129.log file_Open: Unable to read "Blitz3:System/token_mapping_libs.txt" : object not found! The Debug handler `Defaultdbug` was not found. Debugging is not possible. === Compiling "d4.hdf.d:P/co129.ab3"... Pass 1... Compiling done Pass 2... Compiling done ---------------------------------------------------------------- Used size for linked blitzlibs: 0 bytes. 2 line(s) compiled, 0 errors. Saving executable as "Ram Disk:co129.exe". Writing to file Ram Disk:co129.exe Writing 109 offsets to RELOC32 hunk ... === Compiling finished.|If 1 InitBank 0,9,0 Else NPrint 2
+accepted||If 1 InitBank 0,9,0 Else NPrint 2
 refused|'End' condition without condition|NPrint "a" / End If 1
 refused|Bad data|Data 5, / NPrint 1
 accepted|1|VWait / NPrint 1
