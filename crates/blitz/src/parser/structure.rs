@@ -5,6 +5,8 @@ use std::ops::Range;
 
 use lang198x_syntax::SyntaxKind;
 
+use lang198x_syntax::DiagnosticKind;
+
 use super::blocks::{Condition, Procedure};
 use super::names::Signature;
 use super::{Parser, Skip, Type};
@@ -22,7 +24,7 @@ pub(super) enum After {
 /// How many values a procedure can take in Blitz Basic 2.10.
 const MOST_VALUES: usize = 6;
 
-type Read = Result<After, Skip>;
+pub(super) type Read = Result<After, Skip>;
 
 impl Parser<'_> {
     /// Reads a statement of the structure, or gives `None` for any other word.
@@ -348,6 +350,17 @@ impl Parser<'_> {
         self.plain_name("the name of a label is missing")
     }
 
+    /// Reads the name of a local label after its apostrophe. It can start with a number in
+    /// AmiBlitz 3, as in `'1` or `'32bit`.
+    pub(super) fn local_name(&mut self) -> Result<(), Skip> {
+        let is_number = self.at(kinds::INTEGER);
+        self.label_word()?;
+        if is_number && self.touches(kinds::IDENT) {
+            self.bump();
+        }
+        Ok(())
+    }
+
     /// Whether a label comes next. Its colon can be missing.
     pub(super) fn is_label(&self) -> bool {
         match self.peek(0) {
@@ -382,11 +395,21 @@ impl Parser<'_> {
             }
             let is_local = parser.eat(kinds::APOSTROPHE);
             let from = from.unwrap_or_else(|| parser.here());
-            parser.label_word()?;
+            if is_local {
+                parser.local_name()?;
+            } else {
+                parser.label_word()?;
+            }
             let end = parser.last_end();
             let name = &parser.text[from.start..end];
             parser.define_label(name, is_local, &(start..end));
             let has_colon = parser.eat(kinds::COLON);
+            let is_plain =
+                parser.text[start..end].starts_with(|one: char| one.is_alphabetic() || one == '_');
+            if !parser.is_blitz_basic_2() && is_plain && !has_colon && !parser.at_statement_end() {
+                let message = "this label needs a colon without AmiBlitz 3's option for new syntax";
+                parser.report(DiagnosticKind::Unknown, &(start..end), message);
+            }
             if parser.is_blitz_basic_2() && !has_colon {
                 return Ok(After::End);
             }
@@ -431,6 +454,8 @@ impl Parser<'_> {
                 gives = Type::Text;
             } else if is_function && parser.at(kinds::DOT) {
                 gives = parser.type_name()?;
+            } else if is_function {
+                gives = parser.holds_usual();
             }
             parser.set_gives(gives);
             if parser.peek_text(0) == "FAST" && !parser.is_blitz_basic_2() {
@@ -465,7 +490,18 @@ impl Parser<'_> {
             let at = self.here();
             let start = self.here().start;
             let takes = self.node(kinds::VARIABLE, Self::typed_name)?;
-            self.use_variable(start..self.last_end());
+            let type_of = self.use_variable(start..self.last_end());
+            let mut takes = self.holds(type_of.as_ref(), takes);
+            // In both versions, a string can give its address to one of these.
+            if takes == Type::Number && type_of.is_some_and(|one| one.is_long()) {
+                takes = Type::Long;
+            }
+            if takes == Type::Record {
+                self.invalid(
+                    &(start..self.last_end()),
+                    "a procedure takes a NEWTYPE by its address, as in *a.ship",
+                );
+            }
             found.takes.push(takes);
             // Blitz Basic 2.10 reads the `@`, but still needs the value.
             found.needed += usize::from(!is_optional || self.is_blitz_basic_2());

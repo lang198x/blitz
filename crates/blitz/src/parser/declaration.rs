@@ -107,6 +107,7 @@ impl Parser<'_> {
                             last_type = given.clone().or(last_type);
                             let item = Item {
                                 holds: last_type.clone(),
+                                is_pointer: parser.text[at.clone()].starts_with('*'),
                                 has_count: *has_count,
                             };
                             parser.define_item(items, at, item);

@@ -103,8 +103,7 @@ fn an_array_has_a_type() {
     both("Dim a.w(3)\na(1)=2\na.w(1)=2\n", &[]);
     let message = "a() has the type .w, and not .l";
     both("Dim a.w(3)\na.l(1)=2\n", &[(Invalid, "a.l", message)]);
-    // A new `Dim` can change it, but then neither type works everywhere.
-    both("Dim a.w(3)\nDim a.l(3)\na.l(1)=2\n", &[]);
+    both("Dim a.w(3)\nDim a.l(3)\n", &[(Invalid, "a.l", message)]);
 }
 
 #[test]
@@ -150,11 +149,8 @@ fn a_path_is_only_text() {
 }
 
 #[test]
-fn a_statement_that_is_not_read_can_give_a_type() {
+fn putreg_can_give_a_type() {
     for name in ["a", "*a"] {
-        let source = format!("{T}PutReg d0,{name}.t\nNPrint {name}\\x\n");
-        let found = parse(&source, Profile::BLITZ_BASIC_2_10).expect("a tree");
-        let kinds: Vec<_> = found.diagnostics().iter().map(|one| one.kind()).collect();
-        assert_eq!(kinds, [DiagnosticKind::Unsupported], "{source}");
+        with_a_type(&format!("PutReg d0,{name}.t\nNPrint {name}\\x\n"), &[]);
     }
 }

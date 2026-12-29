@@ -176,13 +176,13 @@ fn a_macro_could_hold_the_other_half_of_a_block() {
 #[test]
 fn only_one_part_of_a_choice_is_compiled() {
     // Each part starts the block, and one end closes it.
-    statements("CNIF #a\nIf 1\nCELSE\nIf 2\nCEND\nEnd If\n");
-    statements("CNIF #a\nx:\nCELSE\nx:\nCEND\n");
-    let twice = "CNIF #a\nStatement s{}\nEnd Statement\nCELSE\n\
+    statements("#a=1\nCNIF #a\nIf 1\nCELSE\nIf 2\nCEND\nEnd If\n");
+    statements("#a=1\nCNIF #a\nx:\nCELSE\nx:\nCEND\n");
+    let twice = "#a=1\nCNIF #a\nStatement s{}\nEnd Statement\nCELSE\n\
                  Statement s{b}\nEnd Statement\nCEND\ns{1}\n";
     statements(twice);
     // Only one part starts the block, so nobody can say whether it is open.
-    let source = "CNIF #a\nIf 1\nCEND\n";
+    let source = "#a=1\nCNIF #a\nIf 1\nCEND\n";
     check(source, Unknown, "End If is missing");
 }
 
@@ -201,7 +201,7 @@ fn macros_stay_as_words() {
 #[test]
 fn block_statements_have_views() {
     let all = statements(
-        "If a=1\nEnd If\nWhile b\nWend\nRepeat\nUntil c\nSelect d\nCase 5\nEnd Select\n\
+        "#e=1\nIf a=1\nEnd If\nWhile b\nWend\nRepeat\nUntil c\nSelect d\nCase 5\nEnd Select\n\
          CNIF #e\nCEND\n",
     );
     let values = all.iter().filter_map(|one| match one {

@@ -9,8 +9,7 @@ The [design](https://github.com/lang198x/lang198x/blob/main/docs/plans/blitz-fro
 says what will be built, in which order, and what is left out.
 
 Status: early. It reads the Blitz language and the commands of each version's own
-libraries, for AmiBlitz 3.15.0 and Blitz Basic 2.10. It keeps assembly but does not check
-it.
+libraries, and 68000 assembly, for AmiBlitz 3.15.0 and Blitz Basic 2.10.
 
 ## What it does
 
@@ -26,7 +25,12 @@ it.
 - `parse` checks that each array and each type is made earlier in the text, that a procedure
   has `SHARED` for the arrays that it uses, and that no type is made twice.
 - `parse` checks that each variable and array keeps its type, that an array keeps its number
-  of sizes, and that each item, such as `x` in `ship\x`, is in the type.
+  of sizes, and that each item, such as `x` in `ship\x`, is in the type. It follows
+  `USEPATH`, so it checks `\x` too.
+- `parse` checks that strings and numbers are not mixed, that each constant is made before
+  its use, and that numbers are not too big.
+- `parse` reads the assembly in a program. It checks each instruction's size and operands,
+  the numbers that must fit in it, and the labels that it uses.
 - `parse` checks each command and function too: how many values it has, which must be
   strings, arrays or variables, and whether it can be a statement or give a value.
 - `Profile::command` gives what is known of a command: each way to give it values, the
@@ -128,15 +132,22 @@ compiler does the same.
 - **A type that the program never makes is "unknown".** AmiBlitz 3 and Blitz Basic 2.10 can
   load types from a resident file, and a file that includes this one can have it. A type
   that is made too late is invalid.
+- **A constant that the program never makes is "unknown",** for the same reasons.
+- **A constant is not worked out.** `ADDQ #a,d0` is not checked if `#a` is 9.
 - **A variable that the program never gives a type has an "unknown" one.** Both originals
   use the last `DEFTYPE`, or `.q`. But a file that includes this one can give it another
   type, so `a=1` and then `a.w=2` is only "unknown".
 - **`Frob(1)` is "unknown" as a value** if there is no `Dim Frob()`. It could be a function
   from a library that we do not have. `Frob(1)=2` is invalid.
-- **Assembly is not checked.** That includes the instructions of the floating-point unit and
-  the PowerPC, and `Dc`, `GetReg` and the like.
-- **Options are not known.** AmiBlitz 3 can require each variable to be declared, and can let
-  a jump leave a procedure. The program does not say which options it needs.
+- **Only 68000 instructions are read,** with the few of the 68020's that AmiBlitz 3 adds to
+  them. Those of the floating-point unit and the PowerPC are "unsupported".
+- **How far a jump goes is not checked.** `BRA.s` can only reach a label that is near.
+- **`Dc.s 1.5` and `Dc.d 1.5` have had no trial.** `parse` accepts them because AmiBlitz 3's
+  source does, but they stopped the compiler in our emulator.
+- **Options are not known.** AmiBlitz 3 can require each variable to be declared. It can also
+  let a jump leave a procedure, a number have more digits, or a label do without its colon
+  before a command. The program does not say which options it needs, so the last three are
+  "unknown".
 
 ## How it was checked
 
@@ -153,26 +164,23 @@ compiler does the same.
   [nitrologic/blitz2](https://github.com/nitrologic/blitz2), splits them again, and checks
   that we find every command that has a name. We also find some that the files do not hold,
   mostly names such as `date$` that are commands in 2.10.
-- **Against Blitz Basic 2.10's own compiler.** We compiled and ran 1,801 small programs in
+- **Against Blitz Basic 2.10's own compiler.** We compiled and ran 2,705 small programs in
   its editor. [`trials-2.10.txt`](crates/blitz/tests/trials-2.10.txt) records them. `parse`
-  accepts 893 of the 894 that it accepted. Of the 907 that it refused, it calls 744
-  invalid, 99 have something "unknown", and it misses 64. The accepted one that we refuse
+  accepts 1,314 of the 1,315 that it accepted. Of the 1,390 that it refused, it calls 1,195
+  invalid, 165 have something "unknown", and it misses 30. The accepted one that we refuse
   has a mistake in a part that `CNIF` leaves out.
 - **Nothing is lost.** CI splits every text program that comes with AmiBlitz 3, and
   checks that no byte is missing.
-- **Against AmiBlitz 3 itself.** We compiled and ran 1,158 small programs in AmiBlitz 3.15.0,
+- **Against AmiBlitz 3 itself.** We compiled and ran 2,089 small programs in AmiBlitz 3.15.0,
   in the Emu198x emulator. [`trials.txt`](crates/blitz/tests/trials.txt) records what
-  each one did, and a test compares it with what `parse` says. It accepts 561 of the 564
-  that AmiBlitz 3 accepted. One of the others has a mistake in a part that `CNIF` leaves
-  out, and two use a number as a variable. Of the 594 that AmiBlitz 3 refused, it
-  calls 471 invalid, 75 have something "unknown", and it misses 48.
-- **Against real programs.** `parse` calls something invalid in 82 of the 1,096 programs
+  each one did, and a test compares it with what `parse` says. It accepts 1,017 of the
+  1,022 that AmiBlitz 3 accepted. One of the others has a mistake in a part that `CNIF`
+  leaves out, three use a number as a variable, and one is `Dc.l x(a0)`. Of the 1,067 that
+  AmiBlitz 3 refused, it calls 883 invalid, 150 have something "unknown", and it misses 34.
+- **Against real programs.** `parse` calls something invalid in 89 of the 1,096 programs
   that come with AmiBlitz 3. Most of those are C headers that were never fully converted.
   It does so in 9 of the 239 public Blitz Basic 2 programs, read as saved. Those we looked
   into use an older version's syntax or have a mistake that 2.10 refuses too.
-
-`parse` does not check the items after `USEPATH`, whether a value fits the item that it goes
-to, or whether a number is too big.
 
 ## Licence
 
@@ -183,7 +191,8 @@ The words of Blitz Basic 2.10 come from
 which has only names, numbers and the types of values. Nothing is copied from the source of
 Blitz Basic 2, which states no licence.
 
-The tables of words and commands, with their help, are made from
+The tables of words, commands and instructions, with their help, are made from
 [AmiBlitz 3](https://github.com/AmiBlitz/AmiBlitz3), which is also GPL-2.0-or-later, by
-[`scripts/amiblitz-words.py`](scripts/amiblitz-words.py) and
-[`scripts/amiblitz-commands.py`](scripts/amiblitz-commands.py).
+[`scripts/amiblitz-words.py`](scripts/amiblitz-words.py),
+[`scripts/amiblitz-commands.py`](scripts/amiblitz-commands.py) and
+[`scripts/amiblitz-instructions.py`](scripts/amiblitz-instructions.py).

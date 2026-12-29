@@ -201,6 +201,25 @@ kinds! {
     BINARY,
     /// An expression in brackets.
     PAREN,
+    /// An instruction of the 68000, such as `MOVE.w d0,(a0)+`, with its operands.
+    INSTRUCTION,
+    /// `Dc`, `Ds`, `Dcb`, `Even` and the like, which put data in the program. `BSS` and
+    /// `Chip` too, which say where AmiBlitz 3 puts it.
+    ASSEMBLY_DATA,
+    /// `GetReg d0,x` or `PutReg d0,x`, which moves a value between Blitz and a register.
+    REGISTER_STATEMENT,
+    /// The size of an instruction or of its operand, such as `.w`.
+    SIZE,
+    /// A register, such as `d0`, `sp` or `pc`.
+    REGISTER,
+    /// Registers such as `d0-d7/a0-a6`.
+    REGISTER_LIST,
+    /// `#5`, a value that is in the instruction itself.
+    IMMEDIATE,
+    /// An operand that a register points to, such as `(a0)+` or `4(a0,d0.w)`.
+    INDIRECT,
+    /// An operand at an address, such as a label or `$100`.
+    ADDRESS,
 }
 
 /// Returns the name of a kind, such as `"WORD"`, or `None` for a number that is not a

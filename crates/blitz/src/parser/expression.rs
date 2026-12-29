@@ -2,9 +2,9 @@
 
 use std::ops::Range;
 
-use lang198x_syntax::Checkpoint;
+use lang198x_syntax::{Checkpoint, DiagnosticKind};
 
-use super::{Parser, Skip, Type};
+use super::{Constants, Parser, Skip, Type};
 use crate::kinds;
 
 /// The last of the built-in words that never give a value. AmiBlitz 3 refuses it, and
@@ -27,6 +27,14 @@ const OPERATORS: [&[&str]; 8] = [
     &["BitTst", "BitSet", "BitClr", "BitChg"],
 ];
 const COMPARISONS: usize = 2;
+
+/// The operators that work on the bits of whole numbers. Neither version takes a number of
+/// type `.f` for one.
+const ON_BITS: [&str; 17] = [
+    "AND", "OR", "EOR", "&", "|", "LSL", "ASL", "LSR", "ASR", "ROL", "ROR", "<<", ">>", "BitTst",
+    "BitSet", "BitClr", "BitChg",
+];
+const WHOLE: &str = "this needs a whole number, and not one of type .f";
 
 /// The operators that Blitz Basic 2.10 does not have. It works out the others in the same
 /// order.
@@ -73,9 +81,9 @@ impl<'t> Parser<'t> {
 
     /// Reads an expression that can only use numbers and other constants.
     pub(super) fn constant_expression(&mut self) -> Result<(), Skip> {
-        self.constant = true;
+        self.constants = Constants::Needed;
         let result = self.expression();
-        self.constant = false;
+        self.constants = Constants::NotNeeded;
         result.map(|_| ())
     }
 
@@ -137,16 +145,23 @@ impl<'t> Parser<'t> {
         const TOGETHER: &str = "a string and a number cannot go together";
         const ONLY_JOIN: &str = "strings can only be joined with + or compared";
         if operator == "+" || priority == COMPARISONS {
-            if matches!(
-                (left, right),
-                (Type::Text, Type::Number) | (Type::Number, Type::Text)
-            ) {
+            let is_mixed = |one: Type, other: Type| one == Type::Text && other.is_number();
+            if is_mixed(left, right) || is_mixed(right, left) {
                 self.invalid(right_at, TOGETHER);
                 return Type::Unknown;
             }
+            let pair = [left, right];
+            if pair.contains(&Type::Text) && pair.contains(&Type::Assumed) {
+                self.note_misfit(right_at.clone(), TOGETHER.to_owned(), false);
+                return Type::Unknown;
+            }
             return match (left, right) {
-                _ if priority == COMPARISONS => Type::Number,
-                (Type::Unknown, other) | (other, _) => other,
+                _ if priority == COMPARISONS => Type::Truth,
+                (Type::Record, _) => Type::Number,
+                (left, right) if left.is_number() && right.is_number() => {
+                    self.sum(left, right, right_at)
+                }
+                (Type::Unknown | Type::Assumed, other) | (other, _) => other,
             };
         }
         for (side, at) in [(left, left_at), (right, right_at)] {
@@ -155,12 +170,56 @@ impl<'t> Parser<'t> {
                 return Type::Unknown;
             }
         }
+        if !ON_BITS.contains(&operator) {
+            return self.sum(left, right, right_at);
+        }
+        if left == Type::Truth || right == Type::Truth {
+            // `If a.f AND a<2` works.
+            return Type::Number;
+        }
+        // Blitz Basic 2 sometimes makes a written number whole. That depends on what the
+        // value is for, so it is not checked.
+        let can_be_whole = self.is_blitz_basic_2() && self.is_written(left_at);
+        if can_be_whole && (left == Type::Fraction || self.is_written(right_at)) {
+            return Type::Number;
+        }
+        if left == Type::Fraction {
+            self.invalid(left_at, WHOLE);
+        } else if right == Type::Fraction {
+            self.invalid(right_at, WHOLE);
+        }
         Type::Number
+    }
+
+    /// What the sum of two numbers is. One that is written after an operator takes the type of
+    /// the value before it.
+    fn sum(&self, left: Type, right: Type, right_at: &Range<usize>) -> Type {
+        if self.is_written(right_at) {
+            left.with(Type::Number)
+        } else {
+            left.with(right)
+        }
+    }
+
+    /// Whether a value is a number that is written in the program.
+    fn is_written(&self, at: &Range<usize>) -> bool {
+        self.text[at.clone()].starts_with(|one: char| one.is_ascii_digit() || one == '.')
     }
 
     pub(super) fn operand(&mut self) -> Result<Type, Skip> {
         match self.peek(0) {
             _ if self.is_a_split_number() => self.literal(),
+            Some(kinds::L_PAREN) if self.constants == Constants::Assembly => {
+                Err(self.unexpected("a value in assembly cannot have brackets"))
+            }
+            Some(kinds::IDENT) if self.is_place_of_a_variable() => self.place_of_a_variable(),
+            Some(kinds::IDENT) if self.is_in_assembly() && self.peek_text(0) == "SizeOf" => {
+                Err(self.unexpected("AmiBlitz 3 does not see the word SizeOf just after a #"))
+            }
+            Some(kinds::APOSTROPHE | kinds::IDENT) if self.is_in_assembly() => {
+                self.name_in_assembly()?;
+                Ok(Type::Number)
+            }
             Some(kinds::L_PAREN) if self.peek(1) == Some(kinds::DOT) => {
                 self.not_in_blitz_basic_2("Blitz Basic 2 cannot change the type of a value")?;
                 self.cast()
@@ -180,7 +239,10 @@ impl<'t> Parser<'t> {
                 self.literal()
             }
             Some(kinds::HASH) => {
-                self.node(kinds::CONSTANT, Self::constant_name)?;
+                let (name, at) = self.node(kinds::CONSTANT, |parser| {
+                    parser.measured(Self::constant_name)
+                })?;
+                self.use_constant(name, &at);
                 Ok(Type::Number)
             }
             // `@#name` asks whether there is such a constant.
@@ -188,7 +250,7 @@ impl<'t> Parser<'t> {
                 self.not_in_blitz_basic_2("Blitz Basic 2 cannot ask for a constant like this")?;
                 self.node(kinds::CONSTANT, |parser| {
                     parser.bump();
-                    parser.constant_name()
+                    parser.constant_name().map(|_| ())
                 })?;
                 Ok(Type::Number)
             }
@@ -217,7 +279,12 @@ impl<'t> Parser<'t> {
 
     fn literal(&mut self) -> Result<Type, Skip> {
         let kind = self.peek(0);
-        if kind != Some(kinds::INTEGER) {
+        let is_known = match kind {
+            Some(kinds::STRING) => self.is_in_assembly(),
+            Some(kinds::DECIMAL) => self.constants == Constants::Data { has_point: true },
+            _ => kind == Some(kinds::INTEGER),
+        };
+        if !is_known {
             self.only_constants()?;
         }
         if kind == Some(kinds::UNTERMINATED_STRING) {
@@ -228,8 +295,18 @@ impl<'t> Parser<'t> {
         if ends_with_a_point && !has_more {
             return Err(self.unexpected("a digit is missing after the point"));
         }
+        if self.is_too_big(false) {
+            self.unexpected("this number is too big");
+        } else if self.is_too_big(true) {
+            let here = self.here();
+            let message = "this number is too big without AmiBlitz 3's option for the FPU";
+            self.report(DiagnosticKind::Unknown, &here, message);
+        }
         let gives = match kind {
+            // The assembler takes a string for the number that its letters make.
+            Some(kinds::STRING) if self.is_in_assembly() => Type::Number,
             Some(kinds::STRING | kinds::UNTERMINATED_STRING) => Type::Text,
+            Some(kinds::DECIMAL) => Type::Fraction,
             _ => Type::Number,
         };
         let is_binary = self.peek_text(0).starts_with('%');
@@ -299,11 +376,13 @@ impl<'t> Parser<'t> {
             }
     }
 
-    /// Reads a constant's name with its `#`.
-    pub(super) fn constant_name(&mut self) -> Result<(), Skip> {
+    /// Reads a constant's name with its `#`, and gives the name without it.
+    pub(super) fn constant_name(&mut self) -> Result<&'t str, Skip> {
         self.expect(kinds::HASH, "# is missing")?;
+        let start = self.here().start;
         if self.is_blitz_basic_2() {
-            return self.plain_name("the name of a constant is missing");
+            self.plain_name("the name of a constant is missing")?;
+            return Ok(&self.text[start..self.last_end()]);
         }
         // `#@name` gives the constant the next free number.
         self.eat(kinds::AT);
@@ -319,7 +398,7 @@ impl<'t> Parser<'t> {
         if self.touches(kinds::HASH) {
             self.bump();
         }
-        Ok(())
+        Ok(self.text[start..self.last_end()].trim_start_matches('@'))
     }
 
     /// Reads what an operator can be when no value comes before it.
@@ -345,12 +424,19 @@ impl<'t> Parser<'t> {
 
     fn unary(&mut self, value: fn(&mut Self) -> Result<Type, Skip>) -> Result<Type, Skip> {
         self.node(kinds::UNARY, |parser| {
+            let is_not = parser.peek_text(0) == "NOT";
             parser.bump();
             let (value, at) = parser.deeper(|parser| parser.measured(value))?;
             if value == Type::Text {
                 parser.invalid(&at, "a number is needed here");
+            } else if is_not && value == Type::Fraction {
+                parser.invalid(&at, WHOLE);
             }
-            Ok(Type::Number)
+            Ok(if is_not {
+                Type::Number
+            } else {
+                value.with(Type::Number)
+            })
         })
     }
 
@@ -434,7 +520,17 @@ impl<'t> Parser<'t> {
         self.node(kinds::SIZE_OF, |parser| {
             parser.bump();
             if !parser.at(kinds::DOT) {
-                parser.variable()?;
+                parser.check_known();
+                let after = parser.peek(parser.name_length());
+                let has_type = parser.at(kinds::IDENT) && after == Some(kinds::DOT);
+                let has_more = parser.at(kinds::IDENT)
+                    && matches!(after, Some(kinds::L_PAREN | kinds::BACKSLASH));
+                let ((), at) = parser.measured(|parser| parser.variable().map(|_| ()))?;
+                if has_type {
+                    parser.invalid(&at, "SizeOf takes a variable without its type");
+                } else if has_more {
+                    parser.invalid(&at, "SizeOf takes only a whole variable");
+                }
                 return Ok(Type::Number);
             }
             let (_, name) = parser.new_type_name()?;
@@ -448,11 +544,23 @@ impl<'t> Parser<'t> {
         })
     }
 
+    /// Whether a value of the assembler is being read.
+    pub(super) const fn is_in_assembly(&self) -> bool {
+        matches!(self.constants, Constants::Assembly | Constants::Data { .. })
+    }
+
     /// Refuses the next token where only constants can be used.
     fn only_constants(&mut self) -> Result<(), Skip> {
-        if self.constant && !self.at_statement_end() {
-            return Err(self.unexpected("only numbers and constants can be used here"));
+        let message = match self.constants {
+            Constants::NotNeeded => return Ok(()),
+            Constants::Needed => "only numbers and constants can be used here",
+            Constants::Assembly | Constants::Data { .. } => {
+                "only numbers, constants and labels can be used here"
+            }
+        };
+        if self.at_statement_end() {
+            return Ok(());
         }
-        Ok(())
+        Err(self.unexpected(message))
     }
 }

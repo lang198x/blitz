@@ -19,7 +19,8 @@
 //!
 //! [`parse`] builds a syntax tree, and says what is wrong and what is not read yet. For both
 //! versions it reads expressions, assignments, variables, constants, `DEFTYPE`, `Dim`, `NEWTYPE`,
-//! blocks, labels, jumps, procedures, macros, conditional compiling, commands and functions.
+//! blocks, labels, jumps, procedures, macros, conditional compiling, commands, functions and
+//! 68000 assembly.
 //! [`ast`] has a typed view of each. Blocks can overlap in Blitz, so the tree has no node for a whole block:
 //! each `If`, `Next` or `End Select` is a statement of its own.
 //!
@@ -34,6 +35,7 @@
 
 pub mod ast;
 mod commands;
+mod instructions;
 pub mod kinds;
 mod lexer;
 mod parser;

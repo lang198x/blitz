@@ -9,7 +9,7 @@ use std::{iter::Peekable, ops::Range, vec::IntoIter};
 use lang198x_syntax::SyntaxKind;
 
 use crate::words::blitz_basic;
-use crate::{Profile, Word, kinds};
+use crate::{Profile, Word, instructions, kinds};
 
 /// A piece of a program: what it is, and where.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -66,7 +66,12 @@ pub(crate) fn split(text: &str, profile: Profile, places: Vec<(Range<usize>, Wor
     let mut tokens = Vec::new();
     while lexer.at < text.len() {
         let start = lexer.at;
-        let (kind, word) = lexer.next();
+        let is_size = lexer.peek(0).is_ascii_alphabetic() && comes_before_a_size(&tokens);
+        let (kind, word) = if is_size {
+            (lexer.take(1, kinds::IDENT), None)
+        } else {
+            lexer.next()
+        };
         tokens.push(Token {
             kind,
             range: start..lexer.at,
@@ -74,6 +79,18 @@ pub(crate) fn split(text: &str, profile: Profile, places: Vec<(Range<usize>, Wor
         });
     }
     tokens
+}
+
+/// Whether the next letter is the size of an instruction. Blitz reads only one letter there,
+/// so `MOVE.ld0,a1` is `MOVE.l d0,a1`.
+fn comes_before_a_size(tokens: &[Token]) -> bool {
+    let mut before = tokens.iter().rev();
+    if before.next().map(Token::kind) != Some(kinds::DOT) {
+        return false;
+    }
+    let word = before.find(|token| token.kind() != SyntaxKind::WHITESPACE);
+    word.and_then(Token::word)
+        .is_some_and(|word| instructions::takes_a_size(word.name()))
 }
 
 struct Lexer<'t> {

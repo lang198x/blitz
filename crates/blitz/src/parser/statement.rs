@@ -45,6 +45,8 @@ impl Parser<'_> {
         // The body of a macro can have `!` and `` ` `` in it.
         if self.uses_a_macro() && !self.at_word("Macro") && !self.at_word("Else") {
             self.guess_block();
+            // It could have a `USEPATH` in it.
+            self.lose_path();
             return self.set_aside(DiagnosticKind::Unknown, MACRO);
         }
         if self.has_an_unnamed_command() && !self.at_word("Else") {
@@ -61,7 +63,7 @@ impl Parser<'_> {
             Some(kinds::IDENT) if self.is_call() => self.call(false).map(|_| After::End),
             Some(kinds::IDENT) => match self.peek(1) {
                 Some(kinds::IDENT) if is_equate(self.peek_text(1)) => {
-                    return self.unsupported("assembly is not read yet");
+                    self.equate().map(|()| After::End)
                 }
                 _ if self.is_an_unknown_command() => {
                     let message = format!("{} is not a command that we know", self.peek_text(0));
@@ -82,9 +84,13 @@ impl Parser<'_> {
                             Some(command) if !command.word().is_built_in() => self.command(command),
                             _ => match self.built_in(word) {
                                 Some(result) => result.map(|()| After::End),
-                                None => {
-                                    return self.unsupported(&format!("{word} is not read yet"));
-                                }
+                                None => match self.assembly(word) {
+                                    Some(result) => result,
+                                    None => {
+                                        let message = format!("{word} is not read yet");
+                                        return self.unsupported(&message);
+                                    }
+                                },
                             },
                         },
                     },
@@ -253,6 +259,7 @@ impl Parser<'_> {
         let start = self.checkpoint();
         let from = self.here().start;
         let mut target = self.variable_or_command()?;
+        let target_at = from..self.last_end();
         if let Some(mut missing) = target.missing.take() {
             // `Frob(1)` on its own could be a command, but `Frob(1)=2` could not.
             if !self.at_statement_end() || has_let {
@@ -277,6 +284,9 @@ impl Parser<'_> {
         } else {
             Ok(target.holds)
         };
+        if target.holds == Type::Record {
+            self.invalid(&target_at, WHOLE_NEWTYPE);
+        }
         self.node_at(whole, kinds::ASSIGNMENT, |parser| {
             first?;
             if !is_short {
@@ -313,9 +323,13 @@ impl Parser<'_> {
         value: Type,
         at: &std::ops::Range<usize>,
     ) {
+        const NUMBER: &str = "a number is needed here";
+        const TEXT: &str = "a string is needed here";
         match (target, value) {
-            (Type::Number, Type::Text) => self.invalid(at, "a number is needed here"),
-            (Type::Text, Type::Number) => self.invalid(at, "a string is needed here"),
+            (Type::Number | Type::Fraction, Type::Text) => self.invalid(at, NUMBER),
+            (Type::Text, value) if value.is_number() => self.invalid(at, TEXT),
+            (Type::Assumed, Type::Text) => self.note_misfit(at.clone(), NUMBER.to_owned(), false),
+            (Type::Text, Type::Assumed) => self.note_misfit(at.clone(), TEXT.to_owned(), false),
             _ => {}
         }
     }
@@ -323,7 +337,8 @@ impl Parser<'_> {
     /// `#width=320`. AmiBlitz 3 also takes a name without a value.
     fn constant_definition(&mut self) -> Result<(), Skip> {
         self.node(kinds::CONSTANT_DEFINITION, |parser| {
-            parser.constant_name()?;
+            let name = parser.constant_name()?;
+            parser.define_constant(name);
             if parser.at_statement_end() {
                 return Ok(());
             }
@@ -335,6 +350,9 @@ impl Parser<'_> {
         })
     }
 }
+
+/// What is said of a `NEWTYPE` that is given a value without the name of an item.
+pub(super) const WHOLE_NEWTYPE: &str = "all of a NEWTYPE cannot be given a value at once";
 
 /// Whether a token ends every statement.
 pub(super) fn is_separator(kind: SyntaxKind) -> bool {
